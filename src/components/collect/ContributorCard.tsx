@@ -109,8 +109,8 @@ export default function ContributorCard({ stats, username, theme, avatarUrl, sid
           </div>
           {stats.repos?.length ? (
             <div className={s.stamps}>
-              {stats.repos.slice(0, 4).map((repo) => (
-                <RepoStamp key={repo.owner + repo.name} repo={repo} year={stats.year} size={116} live={live} />
+              {stats.repos.slice(0, 2).map((repo) => (
+                <RepoStamp key={repo.owner + repo.name} repo={repo} year={stats.year} size={254} live={live} />
               ))}
             </div>
           ) : (
