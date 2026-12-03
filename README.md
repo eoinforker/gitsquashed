@@ -1,56 +1,84 @@
-# gitsquashed
+<p align="center"><img src="docs/mark.png" alt="The gitsquashed mark: a cream postage stamp on a dark tile, with a lowercase g and a pink full stop over drifting ribbons of colour" width="112"></p>
 
-Your year on GitHub, squashed into a card. Live at [gitsquashed.com](https://gitsquashed.com).
+<h1 align="center">gitsquashed</h1>
 
-Type a username. The site plays the year back as a short story, gives it an unofficial job title, and leaves you with a card to keep or post. No sign-in, and it only reads public activity.
+<p align="center"><b>Your year on GitHub, squashed into a card.</b><br>Type a username. The year plays back as a short story, gets an unofficial job title, and leaves you with something to keep or post.</p>
 
-<p>
-  <img src="docs/card.jpg" width="260" alt="The contributor card: a profile photo, the title Director of No Days Off, contributions and longest streak" />
-  <img src="docs/back.jpg" width="260" alt="The back of the card: every day of the year as a square, the streaks, the languages and a stamp for each repository" />
-  <img src="docs/year.jpg" width="260" alt="The year: the contribution calendar painted as ribbons behind a stamp of the profile photo, with four facts below" />
+<p align="center">
+<a href="https://gitsquashed.com/">Site</a> ·
+<a href="#what-you-get">What you get</a> ·
+<a href="#how-it-works">How it works</a> ·
+<a href="#what-is-kept">What is kept</a> ·
+<a href="#working-on-it">Working on it</a>
 </p>
 
-These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
+<p align="center"><img src="docs/cards.jpg" alt="Three share images for one profile: the contributor card with a photo, the title Director of No Days Off, contributions and longest streak; the year, with the contribution calendar painted as ribbons behind a stamp of the photo and four facts below; and the back of the card, with every day as a square, the streaks, the languages and a stamp for each repository" width="900"></p>
+
+## What it is
+
+gitsquashed reads one person's public activity on GitHub for the year and turns it into three things: a tap-through story, a contributor card with two sides, and a picture of the whole year. Each can be saved as an image in three sizes and five colours.
+
+It is **free**, with no sign-in and no account. It only reads what is already public on a GitHub profile, and it is open source under the MIT licence.
+
+This repository is the whole product: the site, the API behind it and the code that draws every card.
+
+Status, 3 December 2026: live at [gitsquashed.com](https://gitsquashed.com). It covers 2026 only for now. The cards above are [@eoinforker](https://github.com/eoinforker)'s, with real numbers.
 
 ## What you get
 
-- **A story first.** Every profile opens with a tap-through of the year: the total, the biggest day, the longest streak, the languages, the repositories. It can be skipped or replayed.
-- **An unofficial title.** A job title worked out from how the year actually went: weekends, streaks, one big month, one repository that took everything.
-- **A card with two sides.** The front carries the photo, the title and the headline numbers. The back shows every day as a square, with the details.
-- **Stamps.** Each repository you pushed to gets a stamp. The picture is matched to words in the repository's name and description, and sits over that repository's own year.
-- **The year as a picture.** The contribution calendar painted as ribbons: busy weeks glow and quiet ones stay dark. No two come out the same.
-- **Three designs, three sizes, five colours.** The card, the back and the year, each as a story (1080 x 1920), a post (1080 x 1350) or a square (1080 x 1080), in `violet`, `pink`, `lime`, `sky` or `sun`. Save, copy or share straight from a phone.
-- **Share links.** `/<username>` opens that person's year directly.
+| | What it shows | Where |
+|---|---|---|
+| The story | The total, the biggest day, the longest streak, the languages, the repositories and the title, one slide at a time | Opens first on every profile. It can be skipped or replayed |
+| The card | The profile photo, the unofficial title, contributions and longest streak | The front of the card |
+| The back | Every day of the year as a square, days shown up, biggest day, streak, languages and four stamps | Tap the card to flip it |
+| The year | The contribution calendar painted as ribbons, with four facts underneath | The third share design |
+| Stamps | One for each repository pushed to, with a picture matched to its name | On the back and in the story |
 
-The site covers 2026 only for now.
+Every share design comes as a story (1080 x 1920), a post (1080 x 1350) or a square (1080 x 1080), in `violet`, `pink`, `lime`, `sky` or `sun`. `/<username>` opens that person's year directly, so a link can be sent to someone with their own card waiting.
 
-## Where the numbers come from
+## How it works
 
-Everything on a card is calculated from the public contribution data GitHub returns for that username. The one exception is the "top X% of github" line, which is an estimate: it comes from fixed thresholds on the year's total, not from a comparison with other users, and the card says "roughly".
+- **The numbers.** One request to GitHub's GraphQL API returns the year's contribution calendar, the repositories committed to and their languages. Everything on a card is worked out from that response.
+- **The title.** `src/lib/persona.ts` reads how the year actually went (weekends, streaks, one big month, one repository that took everything) and picks from a pool of titles for that pattern. The pick is fixed by the first weeks of the calendar, so it does not change every time you push.
+- **The stamps.** Each repository's name and description are matched against several hundred keyword pictures. The picture sits over that repository's own year, painted from its weekly commits.
+- **The year as a picture.** The calendar is painted as ribbons on a canvas: busy weeks glow and quiet ones stay dark. No two come out the same.
+- **The images.** A share design is an ordinary part of the page. `src/lib/exportImage.ts` renders it to a PNG in the browser, so nothing is drawn on a server.
+- **The rank line.** "Top X% of github" is an estimate from fixed thresholds on the year's total, not a comparison with other users, and the card says "roughly".
 
-## Run it
+A profile's number here will often be lower than the one on its GitHub page. GitHub shows the last twelve months; gitsquashed counts from 1 January.
 
-1. Create a GitHub personal access token. It needs no scopes: the site reads public data only, so leave every box unticked.
-2. Put it in a file named `.env.local`:
+## What is kept
 
-   ```bash
-   GITHUB_TOKEN=<your_token_here>
-   ```
+- **No account and no analytics script.** There is nothing to sign in to, and the only thing remembered in the browser is whether sound was switched off.
+- **One row per event.** When a profile is squashed or a card is shared, the site writes one row to a D1 database (`events`): what happened, the GitHub username, the year and the visitor's country. No IP address or other detail about the visitor is kept.
+- **The last answer for each profile.** The same database keeps the most recent response for each username looked up (`snapshots`), so a repeat lookup returns at once and is refreshed in the background after three hours. All of it is public GitHub data.
+- **The token stays on the server.** The GitHub token is a secret in the Worker. It is never sent to the browser and needs no scopes, because the site reads public data only.
 
-3. Install and start:
+## Working on it
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+```
+src/pages/index.tsx          the home page
+src/pages/[username].tsx     a profile: loading screen, story, then the card
+src/pages/api/               stats (GitHub), avatar (the photo, same origin), event (the counter)
+src/components/story/        the story
+src/components/collect/      the contributor card, its back and the flip
+src/components/card/         the share designs, the stamps and shared pieces
+src/lib/                     the numbers, the titles, the sounds, the image export, the name
+public/stamps/               the pictures the stamps choose from
+docs/                        the README's images
+```
+
+**Run it.** Create a GitHub personal access token with every box left unticked, then:
+
+```bash
+echo "GITHUB_TOKEN=<your_token_here>" > .env.local
+npm install
+npm run dev
+```
 
 Open http://localhost:3000. Without a token the home page still shows an example card with made-up numbers.
 
-## Deploy to Cloudflare Workers
-
-The repo is set up for Workers (`wrangler.jsonc` and `open-next.config.ts`).
-
-From your machine:
+**Deploy it.** The repo is set up for Cloudflare Workers (`wrangler.jsonc` and `open-next.config.ts`):
 
 ```bash
 npm run deploy
@@ -59,26 +87,12 @@ npx wrangler secret put GITHUB_TOKEN
 
 Or connect the repository under Workers & Pages in the Cloudflare dashboard, with `npm run build` as the build command and `npx wrangler deploy` as the deploy command, then add `GITHUB_TOKEN` as a secret in the Worker's settings.
 
-Before sharing your own copy widely:
+**Before sharing your own copy widely:**
 
-- **Keep the token scopeless.** It is only ever a secret in the Worker. It is never sent to the browser and should never be committed.
-- **Add a rate limiting rule** for `/api/*` in the Cloudflare dashboard. Every new username costs one point of the token's hourly GitHub allowance (5,000), so an unlimited endpoint can be run dry by a script.
-- **Create your own D1 database** and put its id in `wrangler.jsonc`, or remove the binding. The site works the same without it.
+- Add a rate limiting rule for `/api/*` in the Cloudflare dashboard. Every new username costs one point of the token's hourly GitHub allowance (5,000), so an open endpoint can be run dry by a script.
+- Create your own D1 database and put its id in `wrangler.jsonc`, or remove the binding. The site works the same without it.
 
-## How it is put together
-
-- `src/pages/index.tsx`: the home page.
-- `src/pages/[username].tsx`: a profile, from the loading screen through the story to the card.
-- `src/pages/api/stats.ts`: fetches a year from GitHub and keeps the answer.
-- `src/pages/api/avatar.ts`: serves the profile photo from this origin, so a card can be saved as an image.
-- `src/pages/api/event.ts`: the usage counter.
-- `src/lib/stats.ts` and `src/lib/persona.ts`: the numbers, the facts and the unofficial title.
-- `src/components/story/`: the story.
-- `src/components/collect/` and `src/components/card/`: the card, its back, the stamps and the year.
-- `src/lib/exportImage.ts`: turns a design into a PNG.
-- `src/lib/brand.ts`: the name and the year, in one place.
-
-## API
+## The API
 
 ```
 GET /api/stats?username=<github-username>
@@ -86,11 +100,9 @@ GET /api/stats?username=<github-username>
 
 Returns the year's totals, streaks, calendar, languages and repositories as JSON. `topLanguages` are the top three languages of the repositories committed to that year, weighted by commits. With fewer than three public commits they fall back to the main language of the user's repositories.
 
-## What is kept
+## The mark
 
-When a profile is squashed or a card is shared, the site writes one row to a D1 database (`events`): what happened, the GitHub username, the year, and the visitor's country. No IP address or other detail about the visitor is kept.
-
-The same database keeps the last answer for each profile looked up (`snapshots`), so a repeat lookup returns at once and is refreshed in the background after three hours. All of it is public GitHub data.
+A postage stamp: cream perforated paper around a dark field of drifting ribbons, with a lowercase g and a pink full stop. The stamps on every card are made the same way, so the icon, the cards and the site share one look.
 
 ## Credits and licence
 
@@ -100,3 +112,5 @@ MIT. See `LICENSE`.
 - The site is set in Allo by Josh Puckett, under the SIL Open Font License (`public/fonts/allo`).
 - Keyword pictures on the stamps and the link glyphs are from [Phosphor Icons](https://github.com/phosphor-icons/core), under the MIT licence.
 - A few stamps use moving pictures from [ascii.rest](https://github.com/bas3line/ascii) by bas3line, under the MIT licence.
+
+<p align="center"><sub>gitsquashed. Your year on GitHub, squashed.</sub></p>
