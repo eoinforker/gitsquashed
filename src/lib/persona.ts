@@ -62,7 +62,7 @@ export function persona(s: Stats): Persona {
   }
   if (weekend >= 30) {
     return make(
-      ["Weekend Shift Supervisor", "Saturday Night Committer", "Head of Sunday Operations", "Out-of-Hours Engineer", "Weekend Warden", "Brunch Abstainer", "Seven-Day Weekender", "Director of Days Off"],
+      ["Weekend Shift Supervisor", "Saturday Night Committer", "Head of Sunday Operations", "Out-of-Hours Engineer", "Weekend Warden", "Brunch Abstainer", "Seven-Day Weekender", "Director of No Days Off"],
       `${weekend}% of your year happened on a Saturday or Sunday. Everyone else was at brunch.`
     );
   }

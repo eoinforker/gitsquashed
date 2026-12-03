@@ -449,6 +449,7 @@ body {
 /* ---------- home: one loud picture, one field, then the goods ---------- */
 
 .hm {
+  position: relative;
   overflow-x: hidden;
   overflow-x: clip;
 }
@@ -646,7 +647,9 @@ body {
   color: #fff;
 }
 @media (max-width: 700px) {
+  /* on a phone it stays with the top of the page, so it never rides over the card */
   .hm-rail {
+    position: absolute;
     flex-direction: row;
     right: 14px;
     top: 12px;
@@ -834,6 +837,21 @@ body {
   padding-bottom: 34px;
   font-size: 14px;
   color: rgba(239, 234, 224, 0.75);
+}
+@media (max-width: 560px) {
+  .hm-foot {
+    margin-top: 56px;
+  }
+  .hm-foot-in {
+    padding-top: 88px;
+  }
+  .hm-foot-col {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .hm-foot-end {
+    padding-top: 64px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hm-field,
