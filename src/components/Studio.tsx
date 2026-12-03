@@ -1,3 +1,4 @@
+import { track } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
 import Card, { CARD_W, FORMATS, Format, Layout, SHARE, THEMES, Theme } from "@/components/Card";
 import { BRAND } from "@/lib/brand";
@@ -57,6 +58,7 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
   const filename = `${BRAND.toLowerCase()}-${username}-${stats.year}-${layout}${format === "post" ? "" : `-${format}`}.png`;
   const link = () => `${window.location.origin}/${username}`;
 
+  const what = `${layout}:${format}:${theme}`;
   const makeImage = () => elementToPng(card.current!, CARD_W, height);
 
   const run = async (work: () => Promise<void>) => {
@@ -73,6 +75,7 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
 
   const share = () =>
     run(async () => {
+      track("share", username, stats.year, what);
       const blob = await makeImage();
       const file = new File([blob], filename, { type: "image/png" });
       const text = `my ${stats.year}, squashed.`;
@@ -86,11 +89,13 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
 
   const save = () =>
     run(async () => {
+      track("save", username, stats.year, what);
       downloadBlob(await makeImage(), filename);
     });
 
   const copyImage = () =>
     run(async () => {
+      track("copy", username, stats.year, what);
       const blob = await makeImage();
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       flash("image copied.");
@@ -98,6 +103,7 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
 
   const copyLink = () =>
     run(async () => {
+      track("link", username, stats.year, what);
       await navigator.clipboard.writeText(link());
       flash("link copied.");
     });

@@ -1,10 +1,12 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import CardStage from "@/components/collect/CardStage";
 import { RepoStamp } from "@/components/card/Stamp";
 import { BRAND, BRAND_PREFIX, BRAND_WORD, TAGLINE } from "@/lib/brand";
 import { demoStats } from "@/lib/demo";
+import type { Stats } from "@/lib/stats";
 
 /** Made-up repositories for the stamp shelf, named to show the range of pictures. */
 const SHELF = [
@@ -26,12 +28,31 @@ const SOCIALS: { brand: string; label: string; href: string; paths: string[] }[]
   { brand: "instagram", label: "Eoin on Instagram", href: "https://www.instagram.com/eoin.fr/", paths: ["M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"] },
 ];
 
+/** Well-known public profiles shown on the example card, one at a time. */
+const FEATURED = ["torvalds", "sindresorhus", "mitchellh", "shadcn", "karpathy", "antirez"];
+
 export default function Home() {
   const router = useRouter();
   const thisYear = new Date().getUTCFullYear();
   const [input, setInput] = useState("");
   const [year, setYear] = useState(thisYear);
   const demo = useMemo(() => demoStats(thisYear), [thisYear]);
+  // The example card shows a real public profile once its numbers arrive; until then, a made-up one.
+  const [turn, setTurn] = useState(0);
+  const [real, setReal] = useState<{ username: string; stats: Stats } | null>(null);
+  useEffect(() => setTurn(Math.floor(Math.random() * FEATURED.length)), []);
+  useEffect(() => {
+    const username = FEATURED[turn % FEATURED.length];
+    let live = true;
+    fetch(`/api/stats?username=${username}`)
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((stats: Stats) => live && stats.calendarData?.length && setReal({ username, stats }))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [turn]);
+
   const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
 
   const submit = (e: React.FormEvent) => {
@@ -123,8 +144,23 @@ export default function Home() {
               </div>
 
               <div className="hm-card" data-theme="violet">
-                <CardStage stats={demo} username="ada" theme="violet" />
-                <div className="pg-show-note">an example, with made-up numbers</div>
+                {real ? (
+                  <CardStage key={real.username} stats={real.stats} username={real.username} avatarUrl={`/api/avatar?username=${real.username}`} theme="violet" />
+                ) : (
+                  <CardStage stats={demo} username="ada" theme="violet" />
+                )}
+                <div className="pg-show-note">
+                  {real ? (
+                    <>
+                      <Link href={`/${real.username}`}>@{real.username}&rsquo;s real {real.stats.year}</Link>
+                      <button type="button" onClick={() => setTurn((n) => n + 1)}>
+                        show another
+                      </button>
+                    </>
+                  ) : (
+                    "an example, with made-up numbers"
+                  )}
+                </div>
               </div>
             </div>
           </div>

@@ -93,3 +93,7 @@ MIT. The stats API began as the Git Wrapped API by gabriel-pineda, also MIT. See
 The site ships with Allo by Josh Puckett, under the SIL Open Font License (`public/fonts/allo`). Licensed faces are picked up from `public/fonts/licensed` when their files are there; that folder is not kept in the repository. See its `README.txt` for the file names.
 
 Keyword pictures on the stamps and the link glyphs are from [Phosphor Icons](https://github.com/phosphor-icons/core), under the MIT licence. A few stamps use moving pictures from [ascii.rest](https://github.com/bas3line/ascii) by bas3line, under the MIT licence.
+
+## Usage counts
+
+When a profile is squashed or a card is shared, the site writes one row to a D1 database (`events`): what happened, the GitHub username, the year, and the visitor's country. No IP address or other detail about the visitor is kept. The binding is `DB` in `wrangler.jsonc`; without it the site works the same and counts nothing.

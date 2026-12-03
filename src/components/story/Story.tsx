@@ -253,16 +253,18 @@ function Calendar(props: SlideProps) {
 
 function Biggest({ stats }: SlideProps) {
   const best = bestDay(stats);
-  const count = String(best.count);
+  const count = fmt(best.count);
   return (
     <div className={`${s.body} ${s.center}`}>
-      <div className={`${s.pop} ${s.burstSpot}`} style={at(1250)}>
-        <Px w={150} h={150}>
-          <Burst size={150} fill="var(--pop)" points={16}>
-            <span className={`uw-type ${s.burstText}`}>{best.label}</span>
-          </Burst>
-        </Px>
-      </div>
+      {best.count > 0 && (
+        <div className={`${s.pop} ${s.burstSpot}`} style={at(1250)}>
+          <Px w={150} h={150}>
+            <Burst size={150} fill="var(--pop)" points={16}>
+              <span className={`uw-type ${s.burstText}`}>{best.label}</span>
+            </Burst>
+          </Px>
+        </div>
+      )}
       <div className={`${s.in} ${s.lead}`} style={at(100)}>
         your biggest day
       </div>
@@ -303,7 +305,7 @@ function Streak({ stats }: SlideProps) {
         {gap} <span>{gap === 1 ? "day" : "days"}</span>
       </div>
       <div className={`${s.in} ${s.line}`} style={at(2100)}>
-        {gap >= 3 ? "welcome back." : gap > 0 ? "you barely left." : "you never left."}
+        {stats.totalCommits === 0 ? "and counting." : gap >= 3 ? "welcome back." : gap > 0 ? "you barely left." : "you never left."}
       </div>
     </div>
   );

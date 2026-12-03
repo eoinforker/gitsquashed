@@ -8,6 +8,13 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gitsquashed",
+      "database_id": "8ccce528-1e85-4c97-bc83-614f6ab34087"
+    }
+  ],
   "observability": {
     "enabled": true
   }

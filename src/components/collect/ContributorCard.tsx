@@ -97,7 +97,7 @@ export default function ContributorCard({ stats, username, theme, avatarUrl, sid
             {(
               [
                 ["showed up", `${activeDays(stats)} days · ${showUpRate(stats)}%`],
-                ["biggest day", `${fmt(best.count)} on ${best.label}`],
+                ["biggest day", best.count > 0 ? `${fmt(best.count)} on ${best.label}` : "still to come"],
                 ["longest streak", `${stats.longestStreak} days`],
                 ["fluent in", stats.topLanguages.slice(0, 3).join(", ") || "nothing yet"],
               ] as [string, string][]

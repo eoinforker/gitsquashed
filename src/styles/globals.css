@@ -775,3 +775,21 @@ body {
   border-radius: 22px;
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
 }
+
+.pg-show-note a,
+.pg-show-note button {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--dim);
+  text-underline-offset: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+.pg-show-note button {
+  margin-left: 14px;
+  color: var(--dim);
+}
+.pg-show-note a:hover,
+.pg-show-note button:hover {
+  color: #d6f06a;
+}

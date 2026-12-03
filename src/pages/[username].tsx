@@ -11,6 +11,7 @@ import Card, { CARD_W, FORMATS } from "@/components/Card";
 import type { Format, Layout, Theme } from "@/components/Card";
 import { BRAND, BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
 import type { Stats } from "@/lib/stats";
+import { track } from "@/lib/track";
 
 const WAITING = [
   "reading the whole year",
@@ -74,6 +75,7 @@ export default function UserPage() {
         if (cancelled) return;
         setStats(data);
         setPhase("story");
+        track("squash", username, data.year);
       } catch (err: any) {
         if (cancelled) return;
         setError(err.message || "Couldn't load that profile.");
