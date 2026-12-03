@@ -24,7 +24,6 @@ These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 - **Sound.** Put an audio file at `public/music/track.mp3` and the story plays it on a loop, with a button to switch it off. Without the file there is no sound and no button.
 - **A story first.** Every profile opens with a short tap-through story of the year before the card. It can be skipped or replayed.
 - **An unofficial title.** Each year gets a job title worked out from how it actually went: weekends, streaks, comebacks, one big month.
-- **Code twins.** Add a second username to get a card for the pair, with a score for how alike the two years were.
 - **Share links.** `/<username>` opens that person's year directly. Add `?year=2025` for an earlier one.
 - **Three sizes.** Story (1080 x 1920, the default), post (1080 x 1350) and square (1080 x 1080). Save, copy or share straight from a phone.
 - **Five colours.** `violet`, `pink`, `lime`, `sky` and `sun`.
@@ -91,4 +90,4 @@ MIT. The stats API began as the Git Wrapped API by gabriel-pineda, also MIT. See
 
 ## Credits
 
-The creatures on the stamps are drawn by [ASCII Life Engine](https://github.com/howdeploy/ascii-life-engine) by howdeploy, used under the MIT licence. Its licence is in `public/vendor/ascii-life.LICENSE.txt`.
+The creatures on the stamps are drawn by a lightly modified copy of [ASCII Life Engine](https://github.com/howdeploy/ascii-life-engine) by howdeploy, used under the MIT licence. Its licence is in `public/vendor/ascii-life.LICENSE.txt`.

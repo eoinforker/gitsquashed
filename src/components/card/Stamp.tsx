@@ -105,7 +105,7 @@ export function RepoStamp({ repo, year, size, live = true }: { repo: Repo; year:
         <div style={{ position: "absolute", left: m, top: m, width: iw, height: ih - band, overflow: "hidden" }}>
           <AsciiLife
             scene={scene}
-            options={{ palette, count, seed: (seed % 997) + 1, cols: size < 150 ? 17 : 26, size: size < 150 ? 3.4 : 2.5, farDepth: 0.85, fog: 0.1, pointer: "none", fps: 24, maxDpr: 2, background: sky, bloom: 0.35 }}
+            options={{ palette, count, seed: (seed % 997) + 1, cols: size < 150 ? 17 : 26, size: size < 150 ? 3.4 : 2.5, farDepth: 0.85, fog: 0.1, pointer: "none", stay: true, fps: 24, maxDpr: 2, background: sky, bloom: 0.35 }}
           />
         </div>
       )}

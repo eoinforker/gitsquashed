@@ -62,6 +62,7 @@
     pointer: 'flee',      // реакция на наведение: 'flee' | 'attract' | 'none'
     tapAction: null,      // что делает клик: имя из scene.taps, 'splash', 'none'; null = действие сцены по умолчанию
     seed: 1,
+    stay: false,          // keep creatures inside the frame instead of wrapping (added for gitsquashed)
     glyphs: ' .:;/=+*%#@'
   };
 
@@ -143,6 +144,20 @@
 
   // Перенос через край. Возвращает true, если существо телепортировалось.
   function wrap(e, c, m) {
+    // Added for gitsquashed: with the `stay` option, creatures turn back towards the middle
+    // near an edge and never leave the frame, so a small box always has something in it.
+    if (e.o.stay) {
+      var pad = Math.min(e.cols, e.rows) * 0.24;
+      if (c.x < pad || c.x > e.cols - pad || c.y < pad || c.y > e.rows - pad) {
+        var d = Math.atan2(e.rows / 2 - c.y, e.cols / 2 - c.x) - c.a;
+        while (d > PI) d -= TAU;
+        while (d < -PI) d += TAU;
+        c.a += d * 0.09;
+      }
+      c.x = Math.max(pad * 0.3, Math.min(e.cols - pad * 0.3, c.x));
+      c.y = Math.max(pad * 0.3, Math.min(e.rows - pad * 0.3, c.y));
+      return false;
+    }
     var x = c.x, y = c.y;
     if (c.x < -m) c.x = e.cols + m; else if (c.x > e.cols + m) c.x = -m;
     if (c.y < -m) c.y = e.rows + m; else if (c.y > e.rows + m) c.y = -m;

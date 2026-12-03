@@ -4,7 +4,6 @@ import { useRouter } from "next/router";
 import { useEffect, useMemo, useState } from "react";
 import Studio from "@/components/Studio";
 import CardStage from "@/components/collect/CardStage";
-import TwinFinder from "@/components/TwinFinder";
 import LiveField from "@/components/story/LiveField";
 import { INKS } from "@/components/card/layouts/Melt";
 import Story from "@/components/story/Story";
@@ -145,7 +144,6 @@ export default function UserPage() {
                 <Studio key={design} design={design} stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} />
               </div>
             </div>
-            <TwinFinder stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} />
             <div className="pg-again">
               <Link href="/">squash someone else</Link>
             </div>
