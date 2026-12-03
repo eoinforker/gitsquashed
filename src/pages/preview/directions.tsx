@@ -257,7 +257,7 @@ export default function Page() {
   }, [user]);
   const props: P = {
     stats,
-    username: user || "ada",
+    username: user || "yourname",
     theme,
     avatarUrl: user ? `/api/avatar?username=${user}` : undefined,
   };

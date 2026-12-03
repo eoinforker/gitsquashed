@@ -28,7 +28,7 @@ export default function Page() {
   return (
     <Story
       stats={stats}
-      username={user || "ada"}
+      username={user || "yourname"}
       avatarUrl={user ? `/api/avatar?username=${user}` : undefined}
       theme={theme}
       calendar={query.cal === "ribbons" ? "ribbons" : "days"}

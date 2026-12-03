@@ -15,7 +15,7 @@ const SHELF = [
   "salmon-run", "rocket-notes", "tiny-robot", "void", "lotus", "train-times", "otter-space",
 ].map((name, i) => ({
   name,
-  owner: "ada",
+  owner: "yourname",
   commits: 12 + ((i * 97 + 31) % 480),
   language: null,
   weeks: Array.from({ length: 53 }, (_, w) => Math.max(0, Math.round(9 * Math.exp(-Math.pow((w - ((i * 11) % 50)) / (4 + (i % 5)), 2)) + ((w * (i + 2)) % 7 === 0 ? 2 : 0)))),
@@ -83,10 +83,10 @@ export default function Home() {
         <meta name="description" content="Your year on GitHub as a short story and a card worth posting. No sign-in." />
         <meta property="og:title" content={`${BRAND} · ${TAGLINE}`} />
         <meta property="og:description" content="Type a GitHub username. Get your year as a short story and a card worth posting." />
-        <meta property="og:image" content="https://gitsquashed.com/og-2026.jpg" />
+        <meta property="og:image" content="https://gitsquashed.com/og-card.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta name="twitter:image" content="https://gitsquashed.com/og-2026.jpg" />
+        <meta name="twitter:image" content="https://gitsquashed.com/og-card.jpg" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="gitsquashed" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -157,7 +157,7 @@ export default function Home() {
                 {real ? (
                   <CardStage key={real.username} stats={real.stats} username={real.username} avatarUrl={`/api/avatar?username=${real.username}`} theme="violet" reveal />
                 ) : fallback ? (
-                  <CardStage stats={demo} username="ada" theme="violet" reveal />
+                  <CardStage stats={demo} username="yourname" theme="violet" reveal />
                 ) : (
                   <div className="hm-card-wait" />
                 )}

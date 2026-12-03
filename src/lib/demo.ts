@@ -53,12 +53,12 @@ export function demoStats(year = new Date().getUTCFullYear()): Stats {
     starsEarned: 1284,
     topLanguages: ["TypeScript", "Rust", "Python"],
     repos: ([
-      { name: "analytical-engine", owner: "ada", commits: 412, language: "Rust" },
-      { name: "notes-on-menabrea", owner: "ada", commits: 268, language: "TypeScript" },
-      { name: "bernoulli", owner: "ada", commits: 151, language: "Python" },
-      { name: "punch-cards", owner: "babbage", commits: 96, language: "TypeScript" },
-      { name: "difference-engine", owner: "babbage", commits: 54, language: "Rust" },
-      { name: "dotfiles", owner: "ada", commits: 23, language: null },
+      { name: "pocket-radio", owner: "yourname", commits: 412, language: "Rust" },
+      { name: "night-bus", owner: "yourname", commits: 268, language: "TypeScript" },
+      { name: "paper-planes", owner: "yourname", commits: 151, language: "Python" },
+      { name: "plant-diary", owner: "a-friend", commits: 96, language: "TypeScript" },
+      { name: "lighthouse", owner: "a-friend", commits: 54, language: "Rust" },
+      { name: "dotfiles", owner: "yourname", commits: 23, language: null },
     ] as { name: string; owner: string; commits: number; language: string | null }[]).map((repo, i) => ({
       ...repo,
       // a made-up rhythm for each one: a busy stretch somewhere in the year

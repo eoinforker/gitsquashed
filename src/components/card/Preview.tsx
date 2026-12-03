@@ -32,7 +32,7 @@ export default function Preview({ Layout }: { Layout: ComponentType<LayoutProps>
       <div className="uw-card" data-theme={theme} style={{ width: CARD_W, height: CARD_H }}>
         <Layout
           stats={stats}
-          username={stress ? "a-rather-long-username" : "ada"}
+          username={stress ? "a-rather-long-username" : "yourname"}
           theme={theme}
         />
       </div>
