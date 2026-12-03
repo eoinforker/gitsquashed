@@ -18,9 +18,7 @@ const INKS: Record<Theme, number[][]> = {
  * Paints the contribution calendar as a soft contour map: each week is a column, each weekday
  * a row, busy stretches become bright rings. Returns a data URL so it survives image export.
  */
-function paintYear(stats: Stats, theme: Theme): string {
-  const W = 540;
-  const H = 400;
+export function paintYear(stats: Stats, theme: Theme, W = 540, H = 400, fadeFrom = 0.92): string {
   const cols = heatColumns(stats);
   const nx = cols.length;
   const at = (x: number, y: number) => cols[Math.max(0, Math.min(nx - 1, x))][Math.max(0, Math.min(6, y))] / 4;
@@ -71,7 +69,7 @@ function paintYear(stats: Stats, theme: Theme): string {
       const from = inks[Math.floor(turn) % inks.length];
       const to = inks[(Math.floor(turn) + 1) % inks.length];
       const mix = smooth(turn - Math.floor(turn));
-      const fade = smooth(Math.min(1, Math.max(0, (0.92 - v) / 0.4)));
+      const fade = smooth(Math.min(1, Math.max(0, (fadeFrom - v) / 0.4)));
       const k = lit * fade;
       const i = (py * W + px) * 4;
       // Film grain, baked in so it survives export: stronger where the picture is lit.
