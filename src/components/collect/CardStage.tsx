@@ -20,6 +20,18 @@ export default function CardStage({ reveal = false, ...card }: Props) {
   const [scale, setScale] = useState(0.5);
   const [flipped, setFlipped] = useState(false);
   const moved = useRef(false);
+  // The spin-in plays once. After that the class comes off, so nothing can set it going again,
+  // and until then the card ignores the pointer and the phone's tilt.
+  const [arrived, setArrived] = useState(!reveal);
+  const settled = useRef(!reveal);
+  useEffect(() => {
+    if (settled.current) return;
+    const done = window.setTimeout(() => {
+      settled.current = true;
+      setArrived(true);
+    }, 1550);
+    return () => window.clearTimeout(done);
+  }, []);
 
   useEffect(() => {
     const el = frame.current;
@@ -44,7 +56,7 @@ export default function CardStage({ reveal = false, ...card }: Props) {
   // On phones, follow the way the phone is held.
   useEffect(() => {
     const onTilt = (e: DeviceOrientationEvent) => {
-      if (e.gamma === null || e.beta === null) return;
+      if (e.gamma === null || e.beta === null || !settled.current) return;
       tilt.current?.classList.add(s.live);
       lean(Math.max(-1, Math.min(1, e.gamma / 28)), Math.max(-1, Math.min(1, (e.beta - 45) / 28)));
     };
@@ -53,6 +65,7 @@ export default function CardStage({ reveal = false, ...card }: Props) {
   }, []);
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!settled.current) return;
     const box = e.currentTarget.getBoundingClientRect();
     moved.current = true;
     tilt.current?.classList.add(s.live);
@@ -75,7 +88,7 @@ export default function CardStage({ reveal = false, ...card }: Props) {
         role="button"
         aria-label="Flip the card"
       >
-        <div ref={tilt} className={`${s.tilt} ${reveal ? s.reveal : ""}`}>
+        <div ref={tilt} className={`${s.tilt} ${arrived ? "" : s.reveal}`}>
           <div className={`${s.flip} ${flipped ? s.flipped : ""}`}>
             {(["front", "back"] as const).map((side) => (
               <div key={side} className={`${s.face} ${side === "back" ? s.faceBack : ""}`}>
