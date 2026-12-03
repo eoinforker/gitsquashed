@@ -87,6 +87,3 @@ GET /api/stats?username=<github-username>&year=<year>
 ## Licence
 
 MIT. The stats API began as the Git Wrapped API by gabriel-pineda, also MIT. See `LICENSE`.
-
-## Credits
-
