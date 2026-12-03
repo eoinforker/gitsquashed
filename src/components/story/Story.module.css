@@ -750,6 +750,7 @@
   width: 130%;
   height: 120%;
   animation: drift 13s ease-in-out infinite alternate;
+  image-rendering: auto;
 }
 @keyframes drift {
   from {
@@ -840,4 +841,129 @@
 .dayPanel .line {
   margin-top: calc(var(--u) * 2);
   font-size: calc(var(--u) * 4.4);
+}
+
+/* each backdrop moves in its own way */
+.k_tunnel img,
+.k_frame img {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  animation: breatheIn 7s ease-in-out infinite alternate;
+}
+@keyframes breatheIn {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.16);
+  }
+}
+.k_rays img {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  animation: raysOut 5.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--shift, 0ms);
+}
+@keyframes raysOut {
+  from {
+    opacity: 0;
+    transform: scale(0.35) rotate(-14deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.3) rotate(5deg);
+  }
+}
+.k_months img {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  animation: monthsUp 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes monthsUp {
+  from {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.k_sweep img {
+  left: -5%;
+  top: -5%;
+  width: 115%;
+  height: 115%;
+  animation: sweep 9s ease-in-out infinite alternate;
+}
+@keyframes sweep {
+  from {
+    transform: translate(3%, 4%);
+  }
+  to {
+    transform: translate(-4%, -4%);
+  }
+}
+
+/* the setup line before a slide plays */
+.tease {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--u) * 12);
+  text-align: center;
+  font-size: calc(var(--u) * 6.6);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  pointer-events: none;
+  animation: tease 1.9s ease both;
+}
+@keyframes tease {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 3));
+  }
+  18%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * -3));
+  }
+}
+.still .tease {
+  display: none;
+}
+
+/* centred slides */
+.center .land,
+.center .slam {
+  transform-origin: center;
+}
+.center .chipRow,
+.center .dots {
+  justify-content: center;
+}
+.center .plate {
+  align-self: center;
+}
+.center .line {
+  margin-left: auto;
+  margin-right: auto;
 }

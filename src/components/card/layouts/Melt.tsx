@@ -6,7 +6,7 @@ import type { LayoutProps, Theme } from "../types";
 import s from "./Melt.module.css";
 
 /** The colours each colourway's ribbons run through, as red, green, blue. */
-const INKS: Record<Theme, number[][]> = {
+export const INKS: Record<Theme, number[][]> = {
   violet: [[124, 92, 255], [80, 220, 230], [255, 90, 120], [190, 230, 70]],
   pink: [[255, 110, 180], [255, 190, 70], [130, 100, 255], [90, 220, 210]],
   lime: [[200, 235, 60], [60, 200, 160], [120, 100, 255], [255, 120, 150]],
@@ -18,7 +18,7 @@ const INKS: Record<Theme, number[][]> = {
  * Paints the contribution calendar as a soft contour map: each week is a column, each weekday
  * a row, busy stretches become bright rings. Returns a data URL so it survives image export.
  */
-export function paintYear(stats: Stats, theme: Theme, W = 540, H = 400, fadeFrom = 0.92, seed = 0): string {
+export function paintYear(stats: Stats, theme: Theme, W = 1080, H = 800, fadeFrom = 0.92, seed = 0, grainy = true): string {
   const cols = heatColumns(stats);
   const nx = cols.length;
   const at = (x: number, y: number) => cols[Math.max(0, Math.min(nx - 1, x))][Math.max(0, Math.min(6, y))] / 4;
@@ -74,7 +74,7 @@ export function paintYear(stats: Stats, theme: Theme, W = 540, H = 400, fadeFrom
       const k = lit * fade;
       const i = (py * W + px) * 4;
       // Film grain, baked in so it survives export: stronger where the picture is lit.
-      const grain = (Math.random() - 0.5) * (14 + 60 * k);
+      const grain = grainy ? (Math.random() - 0.5) * (10 + 34 * k) : 0;
       for (let c = 0; c < 3; c++) {
         const base = [21, 20, 25][c];
         image.data[i + c] = base + ((from[c] * (1 - mix) + to[c] * mix) - base) * k + grain;
@@ -86,12 +86,12 @@ export function paintYear(stats: Stats, theme: Theme, W = 540, H = 400, fadeFrom
 }
 
 /** Dark card: the year melted into a contour map, the profile stamp on top, four facts below. */
-const FIELD_H = { story: 600, post: 400, square: 280 };
+const FIELD_H = { story: 1200, post: 800, square: 560 };
 const STAMP = { story: 560, post: 430, square: 300 };
 
 export default function Melt({ stats, username, theme, avatarUrl, format = "post" }: LayoutProps) {
   const [field, setField] = useState("");
-  useEffect(() => setField(paintYear(stats, theme, 540, FIELD_H[format])), [stats, theme, format]);
+  useEffect(() => setField(paintYear(stats, theme, 1080, FIELD_H[format])), [stats, theme, format]);
   const who = persona(stats);
   const languages = stats.topLanguages.slice(0, 3);
 

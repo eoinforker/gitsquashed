@@ -12,7 +12,8 @@ import {
 import { persona } from "@/lib/persona";
 import type { Theme } from "@/components/card/types";
 import { Arch, Burst, Grain, Wordmark } from "@/components/card/parts";
-import { paintYear } from "@/components/card/layouts/Melt";
+import { INKS, paintYear } from "@/components/card/layouts/Melt";
+import { FieldKind, inkText, paintField } from "@/lib/fields";
 import s from "./Story.module.css";
 
 export interface StoryProps {
@@ -28,7 +29,21 @@ export interface StoryProps {
 
 const SLIDES = 8;
 /** How long each slide plays, in ms. The last one waits for the viewer. */
-const DURATIONS = [5000, 6500, 7000, 5500, 6000, 6000, 8000, Infinity];
+const DURATIONS = [5000, 8400, 7000, 7400, 6000, 6000, 9900, Infinity];
+/** A line that sets a slide up, alone on the dark, before the slide plays. */
+const TEASES: (string | null)[] = [
+  null,
+  "you were busy this year. we counted.",
+  null,
+  "one day got out of hand.",
+  null,
+  null,
+  "all of that earns you a job title.",
+  null,
+];
+const TEASE_MS = 1900;
+/** What sits behind each slide. "year" is the ribbons painted from the calendar. */
+const BACKDROPS: (FieldKind | "year" | null)[] = ["tunnel", "year", null, "rays", "months", "sweep", "frame", "tunnel"];
 /** Holding longer than this pauses instead of navigating. */
 const HOLD_MS = 220;
 
@@ -125,7 +140,7 @@ function Total({ stats, still, shift }: SlideProps) {
   const { value, done } = useCountUp(stats.totalCommits, 1300, !still, 650 + shift);
   const final = fmt(stats.totalCommits);
   return (
-    <div className={s.body}>
+    <div className={`${s.body} ${s.center}`}>
       <div className={`${s.in} ${s.lead}`} style={at(100)}>
         this year you made
       </div>
@@ -220,7 +235,7 @@ function Biggest({ stats }: SlideProps) {
   const best = bestDay(stats);
   const count = String(best.count);
   return (
-    <div className={s.body}>
+    <div className={`${s.body} ${s.center}`}>
       <div className={`${s.pop} ${s.burstSpot}`} style={at(1250)}>
         <Px w={150} h={150}>
           <Burst size={150} fill="var(--pop)" points={16}>
@@ -316,9 +331,9 @@ function Languages({ stats }: SlideProps) {
 
 function Verdict({ stats }: SlideProps) {
   const p = persona(stats);
-  const size = p.title.length <= 14 ? 17 : p.title.length <= 24 ? 14 : p.title.length <= 34 ? 11.5 : 9.6;
+  const size = p.title.length <= 14 ? 15 : p.title.length <= 24 ? 12.5 : p.title.length <= 34 ? 10.5 : 9;
   return (
-    <div className={s.body}>
+    <div className={`${s.body} ${s.center}`}>
       <div className={`${s.pop} ${s.verdictBurst}`} style={at(1550)}>
         <Px w={120} h={120}>
           <Burst size={120} fill="var(--pop)" points={14}>
@@ -392,11 +407,23 @@ export default function Story(props: StoryProps) {
   const [still, setStill] = useState(false);
   const [scale, setScale] = useState(390 / 480);
 
-  // Four takes on the year's ribbons, shared between the slides.
-  const [fields, setFields] = useState<string[]>([]);
+  // One backdrop per slide, each in its own pair of the colourway's inks.
+  const [fields, setFields] = useState<(string | null)[]>([]);
+  const inks = INKS[theme];
+  const slideInks = (i: number) => [inks[i % 4], inks[(i + 1) % 4], inks[(i + 2) % 4]];
   useEffect(() => {
-    setFields([0, 1, 2, 3].map((seed) => paintYear(props.stats, theme, 270, 540, 9, seed)));
-  }, [props.stats, theme]);
+    setFields(
+      BACKDROPS.map((kind, i) =>
+        kind === null && props.calendar !== "ribbons"
+          ? null
+          : kind === "year" || kind === null
+            ? paintYear(props.stats, theme, 360, 780, 9, i, false)
+            : paintField(kind, slideInks(i), props.stats)
+      )
+    );
+    // slideInks only depends on the theme.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.stats, theme, props.calendar]);
 
   const stage = useRef<HTMLDivElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
@@ -543,19 +570,21 @@ export default function Story(props: StoryProps) {
           const Body = BODIES[i];
           const leaving = i !== index;
           const entering = !leaving && arriving;
-          const shift = entering ? ARRIVE_MS : 0;
+          const tease = still || frozen.current ? null : TEASES[i];
+          const shift = (entering ? ARRIVE_MS : 0) + (tease ? TEASE_MS : 0);
           return (
             <div
               key={i}
               className={`${s.slide} ${s["bg" + i]} ${leaving ? s.leave : ""} ${entering ? s.enter : ""}`}
-              style={{ ["--shift" as string]: `${shift}ms` }}
+              style={{ ["--shift" as string]: `${shift}ms`, ["--fg" as string]: inkText(inks[i % 4]), ["--pop" as string]: inkText(inks[i % 4]) }}
             >
               <div className={s.sheet} />
-              {!(i === 2 && props.calendar !== "ribbons") && (
-                <div className={`${s.figure} ${s.ribbons} ${s["m" + i]}`} aria-hidden>
-                  {fields.length > 0 && <img src={fields[i % 4]} alt="" />}
+              {fields[i] && (
+                <div className={`${s.figure} ${s.ribbons} ${s["k_" + (BACKDROPS[i] ?? "year")]} ${BACKDROPS[i] === "year" || BACKDROPS[i] === null ? s["m" + i] : ""}`} aria-hidden>
+                  <img src={fields[i]!} alt="" />
                 </div>
               )}
+              {tease && <div className={s.tease}>{tease}</div>}
               <div className={s.content}>
                 <Body {...props} still={still} shift={shift} />
               </div>
