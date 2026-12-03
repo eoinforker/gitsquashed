@@ -20,11 +20,13 @@ interface Props {
   onTheme: (theme: Theme) => void;
   /** Shown under the card, for example to say the numbers are made up. */
   caption?: string;
+  /** The share design to open on. */
+  design?: Layout;
 }
 
 /** The card with its controls: colour, size, and share. */
-export default function Studio({ stats, username, avatarUrl, theme, onTheme, caption }: Props) {
-  const [layout, setLayout] = useState<Layout>("collect");
+export default function Studio({ stats, username, avatarUrl, theme, onTheme, caption, design }: Props) {
+  const [layout, setLayout] = useState<Layout>(design ?? "collect");
   const [format, setFormat] = useState<Format>("story");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");

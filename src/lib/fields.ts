@@ -131,8 +131,8 @@ void main() {
 }
 `;
 
-/** Paints one repository's year as a small ribbon picture, from its commits per week. */
-export function paintWeeks(weeks: number[], inks: Ink[], seed: number, W = 220, H = 220): string {
+/** Draws one repository's year as a small picture made of type, from its commits per week. */
+export function paintWeeks(weeks: number[], inks: Ink[], seed: number, W = 480, H = 480): string {
   const peak = Math.max(...weeks, 1);
   const n = weeks.length;
   const soft = weeks.map((_, i) => {
@@ -154,29 +154,37 @@ export function paintWeeks(weeks: number[], inks: Ink[], seed: number, W = 220, 
   const p2 = ((seed >>> 7) % 628) / 100;
   const turn = (seed >>> 3) % 2 === 1;
 
+  // Drawn as type: each cell is a character, denser where the ribbon is brighter.
+  const RAMP = " .:-=+*#%@";
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
-  const image = ctx.createImageData(W, H);
-  const base = [21, 20, 25];
+  ctx.fillStyle = "rgb(21, 20, 25)";
+  ctx.fillRect(0, 0, W, H);
+  const cols = 17;
+  const cell = W / cols;
+  const rows = Math.ceil(H / (cell * 1.25));
+  ctx.font = `700 ${Math.round(cell * 1.55)}px "Courier Prime", ui-monospace, monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
   const smooth = (t: number) => t * t * (3 - 2 * t);
-  for (let py = 0; py < H; py++)
-    for (let px = 0; px < W; px++) {
-      let u = px / W;
-      let v = py / H;
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols; col++) {
+      let u = (col + 0.5) / cols;
+      let v = (row + 0.5) / rows;
       if (turn) [u, v] = [v, u];
       const level = sample(u + 0.16 * Math.sin(v * 4.2 + p1)) * 0.9 + 0.3 * Math.sin(v * 3.1 + u * 2.4 + p2) + 0.35;
       const lit = Math.pow(0.5 + 0.5 * Math.cos(6.2832 * (level * 1.2 + 0.1)), 1.4);
+      const char = RAMP[Math.min(RAMP.length - 1, Math.floor(lit * RAMP.length))];
+      if (char === " ") continue;
       const cyc = ((((level * 3.2) % 1) + 1) % 1) * inks.length;
       const from = inks[Math.floor(cyc) % inks.length];
       const to = inks[(Math.floor(cyc) + 1) % inks.length];
       const mix = smooth(cyc - Math.floor(cyc));
-      const grain = (Math.random() - 0.5) * (8 + 26 * lit);
-      const i = (py * W + px) * 4;
-      for (let c = 0; c < 3; c++) image.data[i + c] = base[c] + (from[c] * (1 - mix) + to[c] * mix - base[c]) * lit + grain;
-      image.data[i + 3] = 255;
+      const glow = 0.75 + 0.25 * lit;
+      ctx.fillStyle = `rgb(${[0, 1, 2].map((c) => Math.round((from[c] * (1 - mix) + to[c] * mix) * glow + 40 * (1 - glow))).join(",")})`;
+      ctx.fillText(char, (col + 0.5) * cell, (row + 0.5) * cell * 1.25);
     }
-  ctx.putImageData(image, 0, 0);
   return canvas.toDataURL("image/png");
 }

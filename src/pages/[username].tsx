@@ -6,7 +6,7 @@ import Studio from "@/components/Studio";
 import CardStage from "@/components/collect/CardStage";
 import TwinFinder from "@/components/TwinFinder";
 import Story from "@/components/story/Story";
-import type { Theme } from "@/components/Card";
+import type { Layout, Theme } from "@/components/Card";
 import { BRAND, BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
 import type { Stats } from "@/lib/stats";
 
@@ -30,6 +30,7 @@ export default function UserPage() {
   const [error, setError] = useState("");
   const [theme, setTheme] = useState<Theme>("violet");
   const [line, setLine] = useState(0);
+  const [design, setDesign] = useState<Layout>("collect");
 
   useEffect(() => {
     if (!router.isReady || !username) return;
@@ -85,7 +86,10 @@ export default function UserPage() {
           username={username}
           theme={theme}
           avatarUrl={avatarUrl}
-          onDone={() => setPhase("card")}
+          onDone={(chosen) => {
+            if (chosen) setDesign(chosen);
+            setPhase("card");
+          }}
         />
       )}
 
@@ -132,7 +136,7 @@ export default function UserPage() {
             <div className="pg-hero" data-theme={theme}>
               <CardStage stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} reveal />
             </div>
-            <Studio stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} />
+            <Studio key={design} design={design} stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} />
             <TwinFinder stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} />
             <div className="pg-again">
               <Link href="/">squash someone else</Link>

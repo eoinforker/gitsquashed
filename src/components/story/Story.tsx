@@ -10,13 +10,15 @@ import {
   showUpRate,
 } from "@/lib/stats";
 import { persona } from "@/lib/persona";
-import type { Theme } from "@/components/card/types";
+import { CARD_H, CARD_W, Layout, SHARE, Theme } from "@/components/card/types";
+import Card from "@/components/Card";
 import { Arch, Burst, Grain, Wordmark } from "@/components/card/parts";
 import CardStage from "@/components/collect/CardStage";
 import { RepoStamp } from "@/components/card/Stamp";
 import { INKS } from "@/components/card/layouts/Melt";
 import { FieldKind, inkText } from "@/lib/fields";
 import LiveField from "./LiveField";
+import { YearSong } from "@/lib/music";
 import s from "./Story.module.css";
 
 export interface StoryProps {
@@ -25,14 +27,14 @@ export interface StoryProps {
   theme: Theme;
   avatarUrl?: string;
   /** Called when the last slide finishes or the viewer skips. */
-  onDone: () => void;
+  onDone: (design?: Layout) => void;
   /** How the calendar slide draws the year: one square per day, or the usual ribbons. */
   calendar?: "days" | "ribbons";
 }
 
 const SLIDES = 9;
 /** How long each slide plays, in ms. The last one waits for the viewer. */
-const DURATIONS = [7200, 8400, 7000, 7400, 6000, 6000, 7000, 9900, Infinity];
+const DURATIONS = [7200, 11200, 7000, 7400, 6000, 6000, 7000, 9900, Infinity];
 /** A line that sets a slide up, alone on the dark, before the slide plays. */
 const TEASES: (string | null)[] = [
   "this was your year on github.",
@@ -71,7 +73,8 @@ function useCountUp(target: number, ms: number, animate: boolean, delay: number)
     const start = performance.now() + delay;
     const tick = (now: number) => {
       const t = Math.max(0, Math.min(1, (now - start) / ms));
-      const eased = 1 - Math.pow(1 - t, 4);
+      // fast at first, then each last step takes longer: the number is felt before it lands
+      const eased = 1 - Math.pow(1 - t, 5);
       setValue(Math.round(target * eased));
       if (t < 1) frame = requestAnimationFrame(tick);
       else setDone(true);
@@ -154,7 +157,7 @@ function Intro({ stats, username, avatarUrl }: SlideProps) {
 }
 
 function Total({ stats, still, shift }: SlideProps) {
-  const { value, done } = useCountUp(stats.totalCommits, 1300, !still, 650 + shift);
+  const { value, done } = useCountUp(stats.totalCommits, 3000, !still, 900 + shift);
   const final = fmt(stats.totalCommits);
   return (
     <div className={`${s.body} ${s.center}`}>
@@ -163,14 +166,14 @@ function Total({ stats, still, shift }: SlideProps) {
       </div>
       <div
         className={`uw-serif ${s.land} ${s.huge} ${done ? s.settle : ""}`}
-        style={{ ...at(650), fontSize: `calc(var(--u) * ${fit(final, 86, 40)})` }}
+        style={{ ...at(900), fontSize: `calc(var(--u) * ${fit(final, 86, 40)})` }}
       >
         {fmt(value)}
       </div>
-      <div className={`uw-serif ${s.in} ${s.unit}`} style={at(1900)}>
+      <div className={`uw-serif ${s.in} ${s.unit}`} style={at(4000)}>
         contributions.
       </div>
-      <div className={`${s.in} ${s.chipRow}`} style={at(2080)}>
+      <div className={`${s.in} ${s.chipRow}`} style={at(4500)}>
         <span className={`${s.chip} ${s.chipSolid}`}>{rankLabel(stats.commitRank)}</span>
       </div>
     </div>
@@ -347,19 +350,19 @@ function Languages({ stats }: SlideProps) {
 }
 
 function Stamps({ stats, theme }: SlideProps) {
-  const repos = (stats.repos ?? []).slice(0, 6);
-  const turns = [-5, 3, -2, 4, -4, 2];
+  const repos = (stats.repos ?? []).slice(0, 4);
+  const turns = [-4, 3, 2.5, -3];
   return (
     <div className={`${s.body} ${s.center}`}>
       <div className={`${s.in} ${s.lead}`} style={at(100)}>
-        {repos.length ? "every repo gets a stamp, painted from its own commits." : "no public repos this year."}
+        {repos.length ? "every repo gets a stamp, typed out from its own commits." : "no public repos this year."}
       </div>
       {repos.length > 0 ? (
         <div className={s.stampSheet}>
           {repos.map((repo, i) => (
             <div key={repo.owner + repo.name} className={s.stampDrop} style={{ ...at(700 + i * 260), ["--turn" as string]: `${turns[i]}deg` }}>
-              <Px w={128} h={159}>
-                <RepoStamp repo={repo} year={stats.year} size={128} theme={theme} />
+              <Px w={186} h={242}>
+                <RepoStamp repo={repo} year={stats.year} size={186} theme={theme} />
               </Px>
             </div>
           ))}
@@ -417,17 +420,50 @@ function Verdict({ stats }: SlideProps) {
   );
 }
 
+/** The last slide: the things you can post, side by side. Swipe between them, then share one. */
 function Outro({ onDone, stats, username, theme, avatarUrl, still }: SlideProps) {
+  const [active, setActive] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  const onScroll = () => {
+    const el = track.current;
+    if (el) setActive(Math.round(el.scrollLeft / (el.scrollWidth / SHARE.length)));
+  };
+  const go = (i: number) => {
+    const el = track.current;
+    if (el) el.scrollTo({ left: (el.scrollWidth / SHARE.length) * i, behavior: "smooth" });
+  };
+  const card = { stats, username, theme, avatarUrl };
   return (
     <div className={`${s.body} ${s.center} ${s.outroBody}`}>
       <div className={`${s.in} ${s.lead}`} style={at(100)}>
-        that was your year. here&rsquo;s your card.
+        that was your year. take one with you.
       </div>
-      <div className={`${s.in} ${s.outroCard}`} style={at(500)}>
-        <CardStage stats={stats} username={username} theme={theme} avatarUrl={avatarUrl} reveal={!still} />
+      <div ref={track} className={`${s.in} ${s.options}`} style={at(500)} onScroll={onScroll} role="button" aria-label="Share designs">
+        {SHARE.map((design, i) => (
+          <div key={design.layout} className={s.option}>
+            {design.layout === "collect" ? (
+              <div className={s.optionCard}>
+                <CardStage {...card} reveal={!still} />
+              </div>
+            ) : (
+              <div className={s.optionPost} onClick={() => go(i)}>
+                <div>
+                  <Card {...card} layout={design.layout} format="post" />
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
       </div>
-      <button type="button" className={`${s.pop} ${s.cta}`} style={at(2100)} onClick={onDone}>
-        share it
+      <div className={`${s.in} ${s.optionDots}`} style={at(1900)}>
+        {SHARE.map((design, i) => (
+          <button key={design.layout} type="button" aria-pressed={i === active} onClick={() => go(i)}>
+            {design.label}
+          </button>
+        ))}
+      </div>
+      <button type="button" className={`${s.pop} ${s.cta}`} style={at(2100)} onClick={() => onDone(SHARE[active].layout)}>
+        share this one
       </button>
     </div>
   );
@@ -460,6 +496,39 @@ export default function Story(props: StoryProps) {
     if (kind === "none") return null;
     if (kind === null) return props.calendar === "ribbons" ? "year" : null;
     return kind;
+  };
+
+  // The soundtrack is made from the calendar. Browsers only allow sound after a tap, so it
+  // starts on the first one unless the viewer has turned it off before.
+  const song = useRef<YearSong | null>(null);
+  const [sound, setSound] = useState(true);
+  const [heard, setHeard] = useState(false);
+  useEffect(() => {
+    song.current = new YearSong(props.stats);
+    try {
+      if (window.localStorage.getItem("sound") === "off") setSound(false);
+    } catch {
+      /* private browsing: keep the default */
+    }
+    return () => song.current?.stop();
+  }, [props.stats]);
+  const wake = () => {
+    if (sound && song.current && !song.current.playing) {
+      song.current.start();
+      setHeard(true);
+    }
+  };
+  const toggleSound = () => {
+    const on = !(sound && heard);
+    setSound(on);
+    setHeard(on);
+    if (on) song.current?.start();
+    else song.current?.stop();
+    try {
+      window.localStorage.setItem("sound", on ? "on" : "off");
+    } catch {
+      /* nothing to remember it in */
+    }
   };
 
   const stage = useRef<HTMLDivElement>(null);
@@ -559,6 +628,7 @@ export default function Story(props: StoryProps) {
   const isControl = (target: EventTarget) => !!(target as HTMLElement).closest("button, [role=button]");
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!(e.target as HTMLElement).closest("[data-sound]")) wake();
     if (isControl(e.target)) return;
     const timer = window.setTimeout(() => {
       holding.current = true;
@@ -643,8 +713,12 @@ export default function Story(props: StoryProps) {
           ))}
         </div>
 
+        <button type="button" data-sound className={s.sound} onClick={toggleSound} aria-pressed={sound && heard}>
+          {sound && heard ? "sound on" : heard || !sound ? "sound off" : "tap for sound"}
+        </button>
+
         {index < SLIDES - 1 && (
-          <button type="button" className={s.skip} onClick={onDone}>
+          <button type="button" className={s.skip} onClick={() => onDone()}>
             skip
           </button>
         )}

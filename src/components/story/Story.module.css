@@ -1033,9 +1033,9 @@
 /* the sheet of repository stamps */
 .stampSheet {
   display: grid;
-  grid-template-columns: repeat(3, auto);
+  grid-template-columns: repeat(2, auto);
   justify-content: center;
-  gap: calc(var(--u) * 2.4);
+  gap: calc(var(--u) * 3);
   margin: calc(var(--u) * 7) 0 calc(var(--u) * 2);
 }
 .stampDrop {
@@ -1082,4 +1082,116 @@
 .k_tunnel {
   -webkit-mask-image: none;
   mask-image: none;
+}
+
+/* the last slide: a row of things to post */
+.options {
+  width: calc(100% + var(--u) * 16);
+  margin: calc(var(--u) * 5) calc(var(--u) * -8) 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: calc(var(--u) * 4) 0 calc(var(--u) * 6);
+}
+.options::-webkit-scrollbar {
+  display: none;
+}
+.option {
+  flex: none;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  scroll-snap-align: center;
+}
+.optionCard {
+  width: calc(var(--u) * 58);
+}
+.optionCard > div > div:last-child {
+  display: none;
+}
+.optionPost {
+  width: calc(var(--u) * 62);
+  height: calc(var(--u) * 77.5);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 3);
+  box-shadow: 0 calc(var(--u) * 5) calc(var(--u) * 10) rgba(0, 0, 0, 0.55);
+}
+.optionPost > div {
+  width: 1080px;
+  height: 1350px;
+  transform: scale(calc(var(--k) * 0.27556));
+  transform-origin: top left;
+}
+.optionDots {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--u) * 1.6);
+}
+.optionDots button {
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 3.2);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: calc(var(--u) * 3.8);
+  font-weight: 700;
+  color: var(--fg);
+  opacity: 0.5;
+}
+.optionDots button[aria-pressed="true"] {
+  opacity: 1;
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.45) var(--fg);
+}
+.outroBody {
+  padding-top: calc(var(--u) * 16);
+}
+
+/* progress, skip and sound sit above every slide */
+.bars {
+  position: absolute;
+  z-index: 5;
+  left: calc(var(--u) * 3);
+  right: calc(var(--u) * 3);
+  top: calc(var(--u) * 3);
+  display: flex;
+  gap: calc(var(--u) * 1);
+  pointer-events: none;
+}
+.bar {
+  flex: 1;
+  height: calc(var(--u) * 0.7);
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.22);
+}
+.barFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  transform-origin: left center;
+}
+.skip,
+.sound {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--u) * 6.5);
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: calc(var(--u) * 3.3);
+  font-weight: 650;
+  cursor: pointer;
+}
+.skip {
+  right: calc(var(--u) * 3);
+}
+.sound {
+  left: calc(var(--u) * 3);
+}
+.sound[aria-pressed="true"] {
+  background: #fff;
+  color: #151419;
 }
