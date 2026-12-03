@@ -13,7 +13,7 @@ interface Props {
   reveal?: boolean;
 }
 
-/** The card as an object: it leans towards the pointer (or the phone's tilt) and flips on tap. */
+/** The card as an object: it sways on its own, leans towards a mouse, and flips on a tap. */
 export default function CardStage({ reveal = false, ...card }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const tilt = useRef<HTMLDivElement>(null);
@@ -53,19 +53,9 @@ export default function CardStage({ reveal = false, ...card }: Props) {
     el.style.setProperty("--my", `${((y + 1) * 50).toFixed(1)}%`);
   };
 
-  // On phones, follow the way the phone is held.
-  useEffect(() => {
-    const onTilt = (e: DeviceOrientationEvent) => {
-      if (e.gamma === null || e.beta === null || !settled.current) return;
-      tilt.current?.classList.add(s.live);
-      lean(Math.max(-1, Math.min(1, e.gamma / 28)), Math.max(-1, Math.min(1, (e.beta - 45) / 28)));
-    };
-    window.addEventListener("deviceorientation", onTilt);
-    return () => window.removeEventListener("deviceorientation", onTilt);
-  }, []);
-
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!settled.current) return;
+    // Only a mouse leans the card. Under a finger it keeps its slow sway and flips on a tap.
+    if (!settled.current || e.pointerType !== "mouse") return;
     const box = e.currentTarget.getBoundingClientRect();
     moved.current = true;
     tilt.current?.classList.add(s.live);
