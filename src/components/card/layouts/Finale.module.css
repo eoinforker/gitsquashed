@@ -1,0 +1,174 @@
+/* The closing card: dark, one colour of type, one family, a strict two-column grid. */
+
+.root {
+  position: absolute;
+  inset: 0;
+  background: #121114;
+  color: var(--pop);
+  font-family: var(--sans);
+  font-variation-settings: "wdth" 100;
+}
+
+.title {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* art */
+.art {
+  position: absolute;
+  top: 128px;
+  left: 48px;
+  right: 48px;
+  height: 596px;
+  overflow: hidden;
+  background: #0b0a0d;
+}
+.disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(-17deg) scale(1.5, 0.66);
+}
+.disc svg {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.bloom {
+  filter: blur(30px) saturate(1.6);
+  opacity: 0.95;
+}
+.cover {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 404px;
+  height: 404px;
+  transform: translate(-50%, -50%);
+  background: #1c1b20;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* a band of light across the disc */
+.sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.16) 44%,
+    rgba(255, 255, 255, 0) 56%
+  );
+  mix-blend-mode: screen;
+}
+
+/* text */
+.cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: 448px 1fr;
+  margin: 0 112px;
+}
+.cols:nth-of-type(2) {
+  position: absolute;
+  top: 782px;
+  left: 0;
+  right: 0;
+}
+.cols:nth-of-type(3) {
+  position: absolute;
+  top: 1034px;
+  left: 0;
+  right: 0;
+}
+.label {
+  font-size: 29px;
+  font-weight: 450;
+  letter-spacing: 0;
+  line-height: 1;
+  opacity: 0.92;
+}
+.list {
+  list-style: none;
+  margin-top: 20px;
+}
+.list li {
+  display: flex;
+  gap: 16px;
+  font-size: 42px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 54px;
+  white-space: nowrap;
+}
+.list b {
+  flex: none;
+  width: 24px;
+  font-weight: 750;
+}
+.list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 372px;
+}
+.big {
+  margin-top: 18px;
+  font-size: 76px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.foot {
+  position: absolute;
+  left: 112px;
+  right: 112px;
+  bottom: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  flex: none;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.prefix {
+  font-weight: 500;
+}
+.mark {
+  fill: var(--pop);
+}
+.handle {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 430px;
+}
+.handle span {
+  display: none;
+}

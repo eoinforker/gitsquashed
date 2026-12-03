@@ -1,0 +1,104 @@
+.root {
+  position: relative;
+  height: 100%;
+}
+
+/* a little lift, so the tiles read as paper laid on paper */
+.root :global(.uw-shape),
+.root :global(.uw-burst) {
+  filter: drop-shadow(0 5px 5px rgba(21, 20, 58, 0.17));
+}
+
+.head {
+  position: absolute;
+  top: 58px;
+  left: 64px;
+  right: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dim {
+  opacity: 0.4;
+}
+
+/* text on tiles */
+.value {
+  color: var(--ink);
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.cap {
+  margin-top: 14px;
+  font-size: 23px;
+  line-height: 1.1;
+  color: var(--ink);
+  opacity: 0.78;
+}
+.over {
+  margin-bottom: 8px;
+  font-size: 23px;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.78;
+}
+.onViolet {
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* hero */
+.heroBody {
+  width: 624px;
+  padding-top: 6px;
+}
+.title {
+  color: var(--ink);
+  letter-spacing: -0.035em;
+  word-spacing: 0.08em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+.heroBody .cap {
+  margin-top: 22px;
+  font-size: 25px;
+}
+
+/* languages ticket */
+.ticketBody {
+  width: 520px;
+}
+.langs {
+  color: var(--ink);
+  letter-spacing: -0.032em;
+  word-spacing: 0.06em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* ornaments */
+.burstYear {
+  color: var(--paper);
+  font-size: 40px;
+  letter-spacing: -0.04em;
+}
+
+/* footer on the torn sheet */
+.foot {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  bottom: 40px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--on-accent);
+}
+.footPink :global(.uw-wordmark i) {
+  color: var(--paper);
+}
+.footNote {
+  font-size: 24px;
+  opacity: 0.85;
+}

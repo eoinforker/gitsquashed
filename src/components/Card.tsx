@@ -1,0 +1,31 @@
+import { ComponentType, forwardRef } from "react";
+import { CARD_H, CARD_W, Layout, LayoutProps } from "./card/types";
+import Torn from "./card/layouts/Torn";
+import Tiles from "./card/layouts/Tiles";
+import Finale from "./card/layouts/Finale";
+import Ribbon from "./card/layouts/Ribbon";
+import Deadpan from "./card/layouts/Deadpan";
+
+export * from "./card/types";
+
+const BODIES: Record<Layout, ComponentType<LayoutProps>> = {
+  finale: Finale,
+  torn: Torn,
+  tiles: Tiles,
+  ribbon: Ribbon,
+  deadpan: Deadpan,
+};
+
+const Card = forwardRef<HTMLDivElement, LayoutProps & { layout: Layout }>(function Card(
+  { layout, ...props },
+  ref
+) {
+  const Body = BODIES[layout];
+  return (
+    <div ref={ref} className="uw-card" data-theme={props.theme} style={{ width: CARD_W, height: CARD_H }}>
+      <Body {...props} />
+    </div>
+  );
+});
+
+export default Card;

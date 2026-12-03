@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --page: #fbf6ec;
+  --text: #15143a;
+  --dim: rgba(21, 20, 58, 0.6);
+  --line: rgba(21, 20, 58, 0.16);
+  --display: "Fraunces Variable", Georgia, serif;
+}
+
+html,
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pg {
+  min-height: 100vh;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+.pg-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+}
+.pg-mark {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.pg-mark span {
+  font-weight: 500;
+}
+.pg-mark i {
+  font-style: normal;
+  color: #ff6fae;
+}
+.pg-bar a {
+  color: var(--dim);
+}
+.pg-bar a:hover {
+  color: var(--text);
+}
+
+.pg-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro" "stage" "controls";
+  gap: 40px;
+  margin-top: 56px;
+}
+.pg-main > * {
+  min-width: 0;
+}
+.pg-intro {
+  grid-area: intro;
+}
+.pg-stage {
+  grid-area: stage;
+}
+.pg-controls {
+  grid-area: controls;
+}
+@media (min-width: 900px) {
+  .pg-main {
+    grid-template-columns: minmax(0, 1fr) 432px;
+    grid-template-areas: "intro stage" "controls stage";
+    grid-template-rows: auto 1fr;
+    column-gap: 72px;
+    row-gap: 44px;
+    margin-top: 88px;
+  }
+}
+
+.pg h1 {
+  font-family: var(--display);
+  font-size: clamp(40px, 6.4vw, 72px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+}
+.pg h1 span {
+  opacity: 0.4;
+}
+.pg-lede {
+  margin-top: 20px;
+  max-width: 30em;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+.pg-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 36px;
+  max-width: 480px;
+}
+.pg-input,
+.pg-select {
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid var(--text);
+  background: #ffffff;
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+.pg-input {
+  flex: 1;
+  min-width: 0;
+}
+.pg-input::placeholder {
+  color: var(--dim);
+}
+.pg-input:focus,
+.pg-select:focus {
+  box-shadow: 0 0 0 3px rgba(122, 92, 250, 0.35);
+}
+.pg-select option {
+  color: #141414;
+}
+.pg-btn {
+  height: 52px;
+  padding: 0 22px;
+  border-radius: 14px;
+  background: var(--text);
+  color: var(--page);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.pg-btn:disabled {
+  opacity: 0.5;
+}
+.pg-btn-quiet {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.pg-note {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.pg-note button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pg-error {
+  margin-top: 16px;
+  max-width: 480px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.pg-controls {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  max-width: 480px;
+}
+.pg-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dim);
+}
+.pg-seg {
+  display: inline-flex;
+  margin: 10px 0 24px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.pg-seg button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--dim);
+}
+.pg-seg button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--page);
+}
+.pg-swatches {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0 28px;
+}
+.pg-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 2px solid var(--text);
+}
+.pg-swatch[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.pg-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pg-stage {
+  width: 100%;
+  max-width: 432px;
+  margin: 0 auto;
+}
+.pg-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 0 0 2px var(--text), 0 10px 0 var(--text);
+}
+.pg-caption {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dim);
+}

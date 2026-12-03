@@ -1,0 +1,149 @@
+.root {
+  --sticker: var(--t-sun);
+  --dot: var(--t-pink);
+  position: relative;
+  height: 100%;
+}
+:global(.uw-card[data-theme="sun"]) .root {
+  --sticker: var(--t-pink);
+  --dot: var(--t-violet);
+}
+:global(.uw-card[data-theme="pink"]) .root {
+  --dot: var(--t-violet);
+}
+
+.head {
+  position: absolute;
+  top: 58px;
+  left: 70px;
+  right: 72px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.head :global(.uw-tape) {
+  margin-top: 22px;
+}
+
+/* the three stat lines */
+.lines {
+  position: absolute;
+  top: 196px;
+  left: 72px;
+  right: 72px;
+}
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.09em;
+  white-space: nowrap;
+  line-height: 0.86;
+}
+.line + .line {
+  margin-top: 26px;
+}
+.line:first-child {
+  margin-bottom: 40px;
+}
+.num {
+  /* pull the numeral left so its stem lines up with the tape and the facts */
+  margin-left: -0.035em;
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  line-height: inherit;
+  font-feature-settings: "lnum" 1;
+}
+.unit {
+  color: var(--grey);
+  font-weight: 420;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* on the torn sheet */
+.facts {
+  position: absolute;
+  top: 868px;
+  bottom: 158px;
+  left: 72px;
+  width: 906px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  list-style: none;
+  color: var(--on-accent);
+}
+.facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  font-size: 37px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.16;
+}
+.facts li + li {
+  margin-top: 20px;
+}
+.facts li svg {
+  margin-top: 5px;
+}
+
+.foot {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  bottom: 54px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 24px;
+  border-top: 3px solid color-mix(in srgb, var(--on-accent) 26%, transparent);
+  color: var(--on-accent);
+}
+.foot :global(.uw-wordmark i) {
+  color: var(--dot);
+}
+.sign {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+}
+.sign span {
+  font-size: 26px;
+  opacity: 0.82;
+}
+.sign b {
+  font-family: var(--sans);
+  font-stretch: 75%;
+  font-size: 70px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.8;
+}
+
+/* the sticker over the tear */
+.stars {
+  color: var(--ink);
+  font-weight: 640;
+  line-height: 0.9;
+}
+.starsCap {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 24px;
+}
+
+/* the pasted slip with the title */
+.slipCap {
+  color: var(--grey);
+  font-size: 19px;
+}
+.slipTitle {
+  max-width: 336px;
+  margin-top: 9px;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}

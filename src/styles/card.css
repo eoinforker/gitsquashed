@@ -1,0 +1,179 @@
+/* Shared pieces of the share card. Everything is sized in px for a 1080 x 1350 canvas.
+   Each layout has its own file next to this one. */
+
+.uw-card {
+  /* paper and ink */
+  --paper: #f3efe6;
+  --ink: #15143a;
+  --grey: rgba(21, 20, 58, 0.5);
+  /* tile colours, the same in every theme */
+  --t-pink: #ff8fbe;
+  --t-sun: #ffb627;
+  --t-sky: #5b9bf0;
+  --t-lime: #cfe544;
+  --t-violet: #7a5cfa;
+  /* theme: the main colour, the text that sits on it, a pale tint, and a bright version for dark cards */
+  --accent: #7a5cfa;
+  --on-accent: #ffffff;
+  --tint: #d9d0ff;
+  --pop: #b9a8ff;
+  /* type */
+  --serif: "Fraunces Variable", Georgia, serif;
+  --sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --type: "Courier Prime", "Courier New", monospace;
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 600;
+  transform-origin: top left;
+}
+.uw-card[data-theme="pink"] {
+  --accent: #ff8fbe;
+  --on-accent: #15143a;
+  --tint: #ffd3e6;
+  --pop: #ff9cc6;
+}
+.uw-card[data-theme="lime"] {
+  --accent: #cfe544;
+  --on-accent: #15143a;
+  --tint: #e6f29a;
+  --pop: #d4e84a;
+}
+.uw-card[data-theme="sky"] {
+  --accent: #5b9bf0;
+  --on-accent: #0e1330;
+  --tint: #c0d9ff;
+  --pop: #8cc2ff;
+}
+.uw-card[data-theme="sun"] {
+  --accent: #ffb627;
+  --on-accent: #15143a;
+  --tint: #ffe3a1;
+  --pop: #ffc83d;
+}
+
+.uw-card * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* serif numerals and headlines */
+.uw-serif {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 0;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+/* typewriter captions */
+.uw-type {
+  font-family: var(--type);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.uw-wordmark {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 0;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.uw-wordmark {
+  white-space: nowrap;
+}
+.uw-wordmark-gh {
+  font-weight: 500;
+}
+.uw-wordmark i {
+  font-style: normal;
+  color: var(--t-pink);
+}
+
+.uw-tape {
+  display: inline-block;
+  padding: 16px 28px 12px;
+  background: var(--tint);
+  color: var(--ink);
+  font-family: var(--type);
+  font-size: 30px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  /* tape has slightly uneven ends */
+  clip-path: polygon(0 6%, 1.2% 0, 99% 3%, 100% 96%, 98.6% 100%, 0.8% 97%);
+}
+
+.uw-torn {
+  position: absolute;
+}
+.uw-torn-body {
+  position: absolute;
+  inset: 0;
+}
+
+.uw-stamp {
+  position: relative;
+  flex: none;
+  transform: rotate(4deg);
+  filter: drop-shadow(0 5px 8px rgba(21, 20, 58, 0.22));
+}
+.uw-stamp > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.uw-arch {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--serif);
+  font-weight: 800;
+}
+.uw-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uw-shape,
+.uw-burst {
+  position: absolute;
+}
+.uw-shape > svg,
+.uw-burst > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.uw-shape-body,
+.uw-burst-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.uw-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+}
+.uw-grain-dark {
+  opacity: 0.16;
+  mix-blend-mode: screen;
+}
