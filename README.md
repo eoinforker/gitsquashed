@@ -19,7 +19,8 @@ These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 ## What you get
 
 - **One look, five colourways.** The year is painted as ribbons drawn from the contribution calendar, so no two cards match. Earlier layouts are still at `/preview/<layout>`.
-- **Four share designs.** The card, the year, every day, and a sheet of stamps with one stamp for each repository you committed to.
+- **Two share designs.** The contributor card and the year. Both come in five colourways and three sizes.
+- **Stamps.** Each repository you committed to gets a stamp painted from its own commits, on the back of the card and in the story.
 - **A story first.** Every profile opens with a short tap-through story of the year before the card. It can be skipped or replayed.
 - **An unofficial title.** Each year gets a job title worked out from how it actually went: weekends, streaks, comebacks, one big month.
 - **Code twins.** Add a second username to get a card for the pair, with a score for how alike the two years were.
@@ -86,7 +87,3 @@ GET /api/stats?username=<github-username>&year=<year>
 ## Licence
 
 MIT. The stats API began as the Git Wrapped API by gabriel-pineda, also MIT. See `LICENSE`.
-
-## Credits
-
-The stamp illustrations are plates from *Köhler's Medizinal-Pflanzen* (1887), in the public domain, via Wikimedia Commons.

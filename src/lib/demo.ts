@@ -52,14 +52,20 @@ export function demoStats(year = new Date().getUTCFullYear()): Stats {
     mostActiveMonth: { name: MONTH_NAMES[m], commits: byMonth[m] },
     starsEarned: 1284,
     topLanguages: ["TypeScript", "Rust", "Python"],
-    repos: [
+    repos: ([
       { name: "analytical-engine", owner: "ada", commits: 412, language: "Rust" },
       { name: "notes-on-menabrea", owner: "ada", commits: 268, language: "TypeScript" },
       { name: "bernoulli", owner: "ada", commits: 151, language: "Python" },
       { name: "punch-cards", owner: "babbage", commits: 96, language: "TypeScript" },
       { name: "difference-engine", owner: "babbage", commits: 54, language: "Rust" },
       { name: "dotfiles", owner: "ada", commits: 23, language: null },
-    ],
+    ] as { name: string; owner: string; commits: number; language: string | null }[]).map((repo, i) => ({
+      ...repo,
+      // a made-up rhythm for each one: a busy stretch somewhere in the year
+      weeks: Array.from({ length: 53 }, (_, w) =>
+        Math.max(0, Math.round((repo.commits / 14) * Math.exp(-Math.pow((w - 8 - i * 8) / (5 + i), 2)) + ((w * (i + 3)) % 5 === 0 ? 2 : 0)))
+      ),
+    })),
     year,
   };
 }

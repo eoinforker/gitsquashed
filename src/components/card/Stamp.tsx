@@ -1,26 +1,8 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
+import { INKS } from "@/components/card/layouts/Melt";
+import type { Theme } from "@/components/card/types";
+import { paintWeeks } from "@/lib/fields";
 import type { Repo } from "@/lib/stats";
-
-/**
- * The pictures on the stamps: plates from Köhler's Medizinal-Pflanzen (1887), which are in the
- * public domain. The files live in /public/plates.
- */
-const PLATES = [
-  "rosa-centifolia",
-  "rubus-idaeus",
-  "vitis-vinifera",
-  "crocus-sativus",
-  "olea-europaea",
-  "myristica-fragrans",
-  "juglans-regia",
-  "tussilago-farfara",
-  "nigella-sativa",
-  "ipomoea-purga",
-];
-
-/** Paper tints the plates are printed on, and the ink used for the lettering. */
-const TINTS = ["#f3e6c8", "#dbe6cb", "#d2deec", "#f1d3d2", "#e5d9ee", "#f6dcbc", "#d5e7e2", "#efe7ae"];
-const INK = "#1d2433";
 
 /** A small stable number from a name, so a repository always gets the same stamp. */
 function hash(text: string): number {
@@ -30,22 +12,30 @@ function hash(text: string): number {
 }
 
 const FONT = "'Bricolage Grotesque Variable', sans-serif";
+const PAPER = "#f8f4ea";
+const DARK = "#151419";
 
 /**
- * A postage stamp for one repository: a botanical plate chosen by the repository's name,
- * printed on tinted paper, with the commits as its face value and the name lettered below.
- * Pass `sheet` (the owner's name) and `nth` (its place) when several stamps sit together.
+ * A postage stamp for one repository. The picture is painted from that repository's own year
+ * (its commits, week by week), the face value is the number of commits, and the name is
+ * lettered along the bottom.
  */
-export function RepoStamp({ repo, year, size, nth = 0, sheet = "" }: { repo: Repo; year: number; size: number; nth?: number; sheet?: string }) {
+export function RepoStamp({ repo, year, size, theme }: { repo: Repo; year: number; size: number; theme: Theme }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const seed = hash(`${repo.owner}/${repo.name}`);
+  const [art, setArt] = useState("");
+  useEffect(() => {
+    // Without weekly data, spread the commits over a rhythm taken from the name.
+    const weeks = repo.weeks?.some((w) => w > 0)
+      ? repo.weeks
+      : Array.from({ length: 53 }, (_, w) => 1 + Math.sin(w * 0.35 + (seed % 60)) + Math.sin(w * 0.11 + (seed % 17)));
+    const inks = INKS[theme];
+    const start = seed % inks.length;
+    setArt(paintWeeks(weeks, [inks[start], inks[(start + 1) % inks.length], inks[(start + 2) % inks.length]], seed));
+  }, [repo, theme, seed]);
+
   const w = size;
   const h = Math.round(size * 1.24);
-  const seed = hash(`${repo.owner}/${repo.name}`);
-  // On a sheet, start from a plate picked by the sheet's owner and step through them, so none repeats.
-  const plate = PLATES[((sheet ? hash(sheet) : seed >>> 3) + nth * 3) % PLATES.length];
-  const tint = TINTS[(seed >>> 8) % TINTS.length];
-
-  // perforations
   const r = w * 0.04;
   const holes: [number, number][] = [];
   const along = (len: number) => Math.max(5, Math.round(len / (r * 2.9)));
@@ -57,57 +47,33 @@ export function RepoStamp({ repo, year, size, nth = 0, sheet = "" }: { repo: Rep
   const m = w * 0.085;
   const iw = w - m * 2;
   const ih = h - m * 2;
-  const band = ih * 0.17;
+  const band = ih * 0.19;
   const name = repo.name.length > 15 ? repo.name.slice(0, 14) + "…" : repo.name;
-  const nameSize = Math.min(iw * 0.115, (iw * 0.84) / (name.length * 0.68));
+  const nameSize = Math.min(iw * 0.115, (iw * 0.86) / (name.length * 0.68));
 
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ display: "block", overflow: "visible" }}>
-      <defs>
-        <mask id={`${id}m`}>
-          <rect width={w} height={h} fill="#fff" />
-          {holes.map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={r} fill="#000" />
-          ))}
-        </mask>
-        <clipPath id={`${id}c`}>
-          <rect x={m} y={m} width={iw} height={ih - band} />
-        </clipPath>
-        <linearGradient id={`${id}f`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ff8fbe" />
-          <stop offset="0.3" stopColor="#ffd86b" />
-          <stop offset="0.55" stopColor="#7be3d0" />
-          <stop offset="0.8" stopColor="#8fa8ff" />
-          <stop offset="1" stopColor="#d59bff" />
-        </linearGradient>
-      </defs>
-      <g mask={`url(#${id}m)`}>
-        <rect width={w} height={h} fill="#f8f4ea" />
-        <rect x={m} y={m} width={iw} height={ih} fill={tint} />
-        {/* the plate, printed onto the tinted paper */}
-        <image
-          href={`/plates/${plate}.jpg`}
-          x={m}
-          y={m}
-          width={iw}
-          height={ih - band}
-          preserveAspectRatio="xMidYMid slice"
-          clipPath={`url(#${id}c)`}
-          style={{ mixBlendMode: "multiply" }}
-        />
-        {/* a foil rule round the picture */}
-        <rect x={m + iw * 0.03} y={m + iw * 0.03} width={iw * 0.94} height={ih - iw * 0.06} fill="none" stroke={`url(#${id}f)`} strokeWidth={w * 0.012} />
-        <rect x={m} y={m} width={iw * 0.4} height={ih * 0.13} fill={tint} />
-        <text x={m + iw * 0.07} y={m + ih * 0.1} fill={INK} fontFamily={FONT} fontWeight="800" fontSize={iw * 0.15} letterSpacing="-0.04em" style={{ fontStretch: "75%" }}>
+      <mask id={id}>
+        <rect width={w} height={h} fill="#fff" />
+        {holes.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={r} fill="#000" />
+        ))}
+      </mask>
+      <g mask={`url(#${id})`}>
+        <rect width={w} height={h} fill={PAPER} />
+        <rect x={m} y={m} width={iw} height={ih - band} fill={DARK} />
+        {art && <image href={art} x={m} y={m} width={iw} height={ih - band} preserveAspectRatio="none" />}
+        <rect x={m} y={m} width={iw * 0.44} height={ih * 0.14} fill={PAPER} />
+        <text x={m + iw * 0.04} y={m + ih * 0.105} fill={DARK} fontFamily={FONT} fontWeight="800" fontSize={iw * 0.15} letterSpacing="-0.04em" style={{ fontStretch: "75%" }}>
           {repo.commits}
           <tspan fontSize={iw * 0.07} fontWeight="700" dx={iw * 0.012}>
             c
           </tspan>
         </text>
-        <text x={m + iw / 2} y={m + ih - band * 0.5} textAnchor="middle" fill={INK} fontFamily={FONT} fontWeight="800" fontSize={nameSize} letterSpacing="0.06em" style={{ textTransform: "uppercase" }}>
+        <text x={m + iw / 2} y={m + ih - band * 0.42} textAnchor="middle" fill={DARK} fontFamily={FONT} fontWeight="800" fontSize={nameSize} letterSpacing="0.06em" style={{ textTransform: "uppercase" }}>
           {name}
         </text>
-        <text x={m + iw / 2} y={m + ih - band * 0.17} textAnchor="middle" fill={INK} fontFamily={FONT} fontWeight="600" fontSize={iw * 0.05} letterSpacing="0.16em" opacity="0.75" style={{ textTransform: "uppercase" }}>
+        <text x={m + iw / 2} y={m + ih - band * 0.08} textAnchor="middle" fill={DARK} fontFamily={FONT} fontWeight="600" fontSize={iw * 0.05} letterSpacing="0.16em" opacity="0.7" style={{ textTransform: "uppercase" }}>
           {repo.language ? `${repo.language} · ${year}` : year}
         </text>
       </g>

@@ -3,7 +3,8 @@ import { INKS } from "@/components/card/layouts/Melt";
 import type { Theme } from "@/components/card/types";
 import { BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
 import { persona } from "@/lib/persona";
-import { Stats, activeDays, bestDay, fmt, rankLabel, showUpRate } from "@/lib/stats";
+import { Stats, activeDays, bestDay, fmt, showUpRate } from "@/lib/stats";
+import { RepoStamp } from "@/components/card/Stamp";
 import s from "./ContributorCard.module.css";
 
 export const COLLECT_W = 720;
@@ -96,7 +97,6 @@ export default function ContributorCard({ stats, username, theme, avatarUrl, sid
                 ["biggest day", `${fmt(best.count)} on ${best.label}`],
                 ["longest streak", `${stats.longestStreak} days`],
                 ["fluent in", stats.topLanguages.slice(0, 3).join(", ") || "nothing yet"],
-                ["standing", rankLabel(stats.commitRank)],
               ] as [string, string][]
             ).map(([label, value]) => (
               <div key={label} className={s.row}>
@@ -105,7 +105,15 @@ export default function ContributorCard({ stats, username, theme, avatarUrl, sid
               </div>
             ))}
           </div>
-          <div className={s.verdict}>{who.verdict}</div>
+          {stats.repos?.length ? (
+            <div className={s.stamps}>
+              {stats.repos.slice(0, 4).map((repo) => (
+                <RepoStamp key={repo.owner + repo.name} repo={repo} year={stats.year} size={118} theme={theme} />
+              ))}
+            </div>
+          ) : (
+            <div className={s.verdict}>{who.verdict}</div>
+          )}
         </div>
       </div>
     );

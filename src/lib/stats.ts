@@ -11,6 +11,8 @@ export interface Repo {
   commits: number;
   language: string | null;
   description?: string | null;
+  /** Commits in each week of the year, when known. */
+  weeks?: number[];
 }
 
 export interface Stats {

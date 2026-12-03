@@ -24,8 +24,19 @@ interface GitHubStats {
   starsEarned: number;
   topLanguages: string[];
   /** Public repositories the user committed to this year, busiest first. */
-  repos: { name: string; owner: string; commits: number; language: string | null; description: string | null }[];
+  repos: { name: string; owner: string; commits: number; language: string | null; description: string | null; weeks: number[] }[];
   year: number;
+}
+
+/** Commits per week of the year (53 slots) from a repository's dated contributions. */
+function weeksOf(nodes: { occurredAt: string; commitCount: number }[], year: number): number[] {
+  const weeks = new Array(53).fill(0);
+  const start = Date.UTC(year, 0, 1);
+  for (const node of nodes) {
+    const week = Math.floor((new Date(node.occurredAt).getTime() - start) / (7 * 86400000));
+    if (week >= 0 && week < 53) weeks[week] += node.commitCount;
+  }
+  return weeks;
 }
 
 /** Fewer public commits than this in the year: fall back to the main language of the user's repositories. */
@@ -161,8 +172,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         user(login: $username) {
           contributionsCollection(from: $from, to: $to) {
             commitContributionsByRepository(maxRepositories: 100) {
-              contributions {
+              contributions(first: 100) {
                 totalCount
+                nodes {
+                  occurredAt
+                  commitCount
+                }
               }
               repository {
                 name
@@ -298,6 +313,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           commits: item.contributions?.totalCount ?? 0,
           language: item.repository.primaryLanguage?.name ?? null,
           description: item.repository.description ?? null,
+          weeks: weeksOf(item.contributions?.nodes ?? [], year),
         }))
         .sort((a: any, b: any) => b.commits - a.commits)
         .slice(0, 9),

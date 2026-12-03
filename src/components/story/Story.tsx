@@ -1,4 +1,4 @@
-import { CSSProperties, PointerEvent, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { CSSProperties, PointerEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Stats } from "@/lib/stats";
 import {
   activeDays,
@@ -14,8 +14,9 @@ import type { Theme } from "@/components/card/types";
 import { Arch, Burst, Grain, Wordmark } from "@/components/card/parts";
 import CardStage from "@/components/collect/CardStage";
 import { RepoStamp } from "@/components/card/Stamp";
-import { INKS, paintYear } from "@/components/card/layouts/Melt";
-import { FieldKind, inkText, paintField } from "@/lib/fields";
+import { INKS } from "@/components/card/layouts/Melt";
+import { FieldKind, inkText } from "@/lib/fields";
+import LiveField from "./LiveField";
 import s from "./Story.module.css";
 
 export interface StoryProps {
@@ -345,20 +346,20 @@ function Languages({ stats }: SlideProps) {
   );
 }
 
-function Stamps({ stats, username }: SlideProps) {
+function Stamps({ stats, theme }: SlideProps) {
   const repos = (stats.repos ?? []).slice(0, 6);
   const turns = [-5, 3, -2, 4, -4, 2];
   return (
     <div className={`${s.body} ${s.center}`}>
       <div className={`${s.in} ${s.lead}`} style={at(100)}>
-        {repos.length ? "every repo you touched gets a stamp." : "no public repos this year."}
+        {repos.length ? "every repo gets a stamp, painted from its own commits." : "no public repos this year."}
       </div>
       {repos.length > 0 ? (
         <div className={s.stampSheet}>
           {repos.map((repo, i) => (
             <div key={repo.owner + repo.name} className={s.stampDrop} style={{ ...at(700 + i * 260), ["--turn" as string]: `${turns[i]}deg` }}>
               <Px w={128} h={159}>
-                <RepoStamp repo={repo} year={stats.year} size={128} nth={i} sheet={username} />
+                <RepoStamp repo={repo} year={stats.year} size={128} theme={theme} />
               </Px>
             </div>
           ))}
@@ -447,23 +448,19 @@ export default function Story(props: StoryProps) {
   const [still, setStill] = useState(false);
   const [scale, setScale] = useState(390 / 480);
 
-  // One backdrop per slide, each in its own pair of the colourway's inks.
-  const [fields, setFields] = useState<(string | null)[]>([]);
+  // Each slide takes its own three of the colourway's inks.
   const inks = INKS[theme];
-  const slideInks = (i: number) => [inks[i % 4], inks[(i + 1) % 4], inks[(i + 2) % 4]];
-  useEffect(() => {
-    setFields(
-      BACKDROPS.map((kind, i) =>
-        kind === "none" || (kind === null && props.calendar !== "ribbons")
-          ? null
-          : kind === "year" || kind === null
-            ? paintYear(props.stats, theme, 360, 780, 9, i, false)
-            : paintField(kind, slideInks(i), props.stats)
-      )
-    );
-    // slideInks only depends on the theme.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.stats, theme, props.calendar]);
+  const slideInks = useMemo(
+    () => BACKDROPS.map((_, i) => [inks[i % 4], inks[(i + 1) % 4], inks[(i + 2) % 4]]),
+    [inks]
+  );
+  /** What sits behind slide `i`, or nothing. */
+  const backdrop = (i: number): FieldKind | null => {
+    const kind = BACKDROPS[i];
+    if (kind === "none") return null;
+    if (kind === null) return props.calendar === "ribbons" ? "year" : null;
+    return kind;
+  };
 
   const stage = useRef<HTMLDivElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
@@ -619,9 +616,9 @@ export default function Story(props: StoryProps) {
               style={{ ["--shift" as string]: `${shift}ms`, ["--fg" as string]: inkText(inks[i % 4]), ["--pop" as string]: inkText(inks[i % 4]) }}
             >
               <div className={s.sheet} />
-              {fields[i] && (
-                <div className={`${s.figure} ${s.ribbons} ${s["k_" + (BACKDROPS[i] ?? "year")]} ${BACKDROPS[i] === "year" || BACKDROPS[i] === null ? s["m" + i] : ""}`} aria-hidden>
-                  <img src={fields[i]!} alt="" />
+              {backdrop(i) && (
+                <div className={`${s.figure} ${s.ribbons} ${s["k_" + backdrop(i)]} ${backdrop(i) === "year" ? s["m" + i] : ""}`} aria-hidden>
+                  <LiveField kind={backdrop(i)!} inks={slideInks[i]} stats={props.stats} still={still} />
                 </div>
               )}
               {tease && <div className={s.tease}>{tease}</div>}

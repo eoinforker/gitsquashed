@@ -1070,3 +1070,16 @@
   align-self: center;
   margin-top: calc(var(--u) * 5);
 }
+
+/* the backdrops are drawn live */
+.ribbons canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.k_tunnel {
+  -webkit-mask-image: none;
+  mask-image: none;
+}

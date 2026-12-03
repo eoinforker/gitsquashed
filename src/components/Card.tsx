@@ -7,16 +7,12 @@ import Ribbon from "./card/layouts/Ribbon";
 import Deadpan from "./card/layouts/Deadpan";
 import Melt from "./card/layouts/Melt";
 import Collect from "./card/layouts/Collect";
-import EveryDay from "./card/layouts/EveryDay";
-import Sheet from "./card/layouts/Sheet";
 
 export * from "./card/types";
 
 const BODIES: Record<Layout, ComponentType<LayoutProps>> = {
   collect: Collect,
   melt: Melt,
-  everyday: EveryDay,
-  sheet: Sheet,
   finale: Finale,
   torn: Torn,
   tiles: Tiles,
@@ -24,7 +20,7 @@ const BODIES: Record<Layout, ComponentType<LayoutProps>> = {
   deadpan: Deadpan,
 };
 
-const NATIVE: Layout[] = ["collect", "melt", "everyday", "sheet"];
+const NATIVE: Layout[] = ["collect", "melt"];
 
 const Card = forwardRef<HTMLDivElement, LayoutProps & { layout: Layout }>(function Card(
   { layout, ...props },
