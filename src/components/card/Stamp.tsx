@@ -44,27 +44,33 @@ const INKS = ["#ffd86b", "#8fe3d0", "#ff9ec4", "#b9a8ff", "#9fd0ff", "#d6f06a", 
 
 const FONT = "'Bricolage Grotesque Variable', sans-serif";
 const DARK = "#0d0d11";
+/** Night colours behind the pictures, so a row of stamps is not all one black. */
+const NIGHTS = ["#0d0d11", "#101a33", "#1c1230", "#12241c", "#2a1420", "#0f2230", "#241a0c", "#1a1a2e"];
 
 /**
  * A postage stamp for one repository, with a small animated ASCII picture on it. Which picture,
  * its ink and the paper all come from the repository's name, so a repository keeps its stamp.
- * The face value is the commit count. With `live` off the picture is left dark.
+ * The face value is the commit count. With `live` off the picture is left dark. Pass `nth`, the
+ * stamp's place in a row, and neighbours are given different papers.
  */
-export function RepoStamp({ repo, year, size, live = true }: { repo: Repo; year: number; size: number; live?: boolean }) {
+export function RepoStamp({ repo, year, size, live = true, nth }: { repo: Repo; year: number; size: number; live?: boolean; nth?: number }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const seed = hash(`${repo.owner}/${repo.name}`);
   const picture = PICTURES[seed % PICTURES.length];
-  const [paper, deep] = PAPERS[(seed >>> 9) % PAPERS.length];
-  const ink = INKS[(seed >>> 13) % INKS.length];
+  // In a row, step through the papers from a start set by the owner, so no two match.
+  const tone = nth === undefined ? seed >>> 9 : hash(repo.owner) + nth * 3;
+  const [paper, deep] = PAPERS[tone % PAPERS.length];
+  const ink = INKS[(tone + 2) % INKS.length];
+  const night = NIGHTS[(tone + 5) % NIGHTS.length];
 
-  // a landscape stamp: the picture, then a band for the lettering
+  // a portrait stamp: the picture, then a band for the lettering
   const w = size;
-  const m = w * 0.06;
+  const h = Math.round(size * 1.3);
+  const m = w * 0.075;
   const iw = w - m * 2;
-  const art = iw * 0.56;
-  const band = w * 0.16;
-  const h = Math.round(m * 2 + art + band);
-  const r = w * 0.03;
+  const band = (h - m * 2) * 0.22;
+  const art = h - m * 2 - band;
+  const r = w * 0.038;
   const holes: [number, number][] = [];
   const along = (len: number) => Math.max(5, Math.round(len / (r * 2.9)));
   const nx = along(w);
@@ -73,7 +79,7 @@ export function RepoStamp({ repo, year, size, live = true }: { repo: Repo; year:
   for (let i = 0; i < ny; i++) holes.push([0, ((i + 0.5) * h) / ny], [w, ((i + 0.5) * h) / ny]);
 
   const value = String(repo.commits);
-  const name = repo.name.length > 16 ? repo.name.slice(0, 15) + "…" : repo.name;
+  const name = repo.name.length > 12 ? repo.name.slice(0, 11) + "…" : repo.name;
 
   return (
     <div style={{ position: "relative", width: w, height: h }}>
@@ -86,9 +92,9 @@ export function RepoStamp({ repo, year, size, live = true }: { repo: Repo; year:
         </mask>
         <g mask={`url(#${id})`}>
           <rect width={w} height={h} fill={paper} />
-          <rect x={m} y={m} width={iw} height={art} fill={DARK} />
+          <rect x={m} y={m} width={iw} height={art} fill={night} />
           <rect x={m} y={m + art} width={iw} height={band} fill={deep} />
-          <text x={m + iw * 0.04} y={m + art + band * 0.74} fill={DARK} fontFamily={FONT} fontWeight="800" fontSize={band * 0.72} letterSpacing="-0.04em" style={{ fontStretch: "75%" }}>
+          <text x={m + iw * 0.04} y={m + art + band * 0.76} fill={DARK} fontFamily={FONT} fontWeight="800" fontSize={band * 0.68} letterSpacing="-0.04em" style={{ fontStretch: "75%" }}>
             {value}
           </text>
           <text
@@ -98,13 +104,13 @@ export function RepoStamp({ repo, year, size, live = true }: { repo: Repo; year:
             fill={DARK}
             fontFamily={FONT}
             fontWeight="800"
-            fontSize={Math.min(band * 0.36, (iw * 0.86 - value.length * band * 0.42) / (name.length * 0.66))}
+            fontSize={Math.min(iw * 0.085, (iw * 0.82 - value.length * band * 0.4) / (name.length * 0.66))}
             letterSpacing="0.04em"
             style={{ textTransform: "uppercase" }}
           >
             {name}
           </text>
-          <text x={m + iw * 0.96} y={m + art + band * 0.86} textAnchor="end" fill={DARK} fontFamily={FONT} fontWeight="600" fontSize={band * 0.24} letterSpacing="0.14em" opacity="0.75">
+          <text x={m + iw * 0.96} y={m + art + band * 0.84} textAnchor="end" fill={DARK} fontFamily={FONT} fontWeight="600" fontSize={iw * 0.06} letterSpacing="0.14em" opacity="0.75">
             {year}
           </text>
         </g>

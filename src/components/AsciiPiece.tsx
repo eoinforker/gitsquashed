@@ -29,13 +29,16 @@ export default function AsciiPiece({ name, width, height }: { name: PieceName; w
 
   if (!piece) return null;
   const { cols, rows } = piece.meta;
-  if (coloured.has(name))
+  if (coloured.has(name)) {
+    // A scene is wider than a stamp: fill the height and let the sides run off.
+    const wide = Math.max(width, (height * cols) / rows);
     return (
       <canvas
         ref={ref as React.RefObject<HTMLCanvasElement>}
-        style={{ position: "absolute", left: 0, top: "50%", width: "100%", transform: "translateY(-50%)" }}
+        style={{ position: "absolute", left: "50%", top: "50%", width: wide, maxWidth: "none", transform: "translate(-50%, -50%)" }}
       />
     );
+  }
 
   // Text: size the type so the whole frame fits inside the box, whichever side is tighter.
   const size = Math.min(width / (cols * 0.6), height / (rows * 1.18)) * 0.94;

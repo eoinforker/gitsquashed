@@ -361,8 +361,8 @@ function Stamps({ stats }: SlideProps) {
         <div className={s.stampSheet}>
           {repos.map((repo, i) => (
             <div key={repo.owner + repo.name} className={s.stampDrop} style={{ ...at(700 + i * 260), ["--turn" as string]: `${turns[i]}deg` }}>
-              <Px w={206} h={173}>
-                <RepoStamp repo={repo} year={stats.year} size={206} />
+              <Px w={186} h={242}>
+                <RepoStamp repo={repo} year={stats.year} size={186} nth={i} />
               </Px>
             </div>
           ))}
