@@ -18,7 +18,7 @@ import { RepoStamp } from "@/components/card/Stamp";
 import { INKS } from "@/components/card/layouts/Melt";
 import { FieldKind, inkText } from "@/lib/fields";
 import LiveField from "./LiveField";
-import { Soundtrack } from "@/lib/music";
+import { Soundtrack, TRACK } from "@/lib/music";
 import s from "./Story.module.css";
 
 export interface StoryProps {
@@ -508,6 +508,12 @@ export default function Story(props: StoryProps) {
   const [heard, setHeard] = useState(false);
   useEffect(() => {
     song.current = new Soundtrack(() => setSilent(true));
+    // no track on the server, no sound button
+    fetch(TRACK, { method: "HEAD" })
+      .then((response) => {
+        if (!response.ok || !(response.headers.get("content-type") ?? "").startsWith("audio")) setSilent(true);
+      })
+      .catch(() => setSilent(true));
     try {
       if (window.localStorage.getItem("sound") === "off") setSound(false);
     } catch {
