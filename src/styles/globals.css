@@ -654,37 +654,135 @@ body {
   align-self: flex-start;
 }
 
+@property --dx {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 .hm-foot {
-  margin-top: 56px;
+  position: relative;
+  margin-top: 96px;
   overflow: hidden;
+  background: #0f0e13;
+  --dx: 0px;
+  animation: hmLean 9s ease-in-out infinite alternate;
+  transition: --dx 0.35s ease-out;
+}
+.hm-foot[data-led] {
+  animation: none;
+}
+@keyframes hmLean {
+  from {
+    --dx: -2.6px;
+  }
+  to {
+    --dx: 2.6px;
+  }
+}
+.hm-foot-field {
+  opacity: 0.9;
+}
+.hm-foot-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--page) 0%, rgba(21, 20, 25, 0.55) 26%, rgba(21, 20, 25, 0.1) 70%, rgba(21, 20, 25, 0.35) 100%);
 }
 .hm-foot-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 36px 24px;
+  padding-top: 110px;
+}
+.hm-foot-about {
+  grid-column: 1 / -1;
+}
+.hm-foot-about p {
+  margin-top: 12px;
+  max-width: 20em;
+  font-size: 17px;
+  line-height: 1.35;
+  color: rgba(239, 234, 224, 0.85);
+}
+@media (min-width: 820px) {
+  .hm-foot-in {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hm-foot-about {
+    grid-column: auto;
+  }
+}
+.hm-foot-col {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 500;
+}
+.hm-foot-col b {
+  margin-bottom: 6px;
   font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: rgba(239, 234, 224, 0.7);
+}
+.hm-foot-col a:hover {
+  color: #d6f06a;
 }
 .hm-big {
-  margin: 18px 0 -0.2em;
+  position: relative;
+  margin: 64px 0 0;
+  padding-bottom: 0.86em;
   text-align: center;
   white-space: nowrap;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 16.4vw;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  font-size: 15.6vw;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #d6f06a;
+  -webkit-text-stroke: 0.012em #151419;
+  paint-order: stroke fill;
 }
 .hm-big i {
   font-style: normal;
-  color: #ff8fbe;
+}
+.hm-status {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  padding: 0 14px;
+  background: #151419;
+  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.hm-status span {
+  padding: 9px 10px 8px;
+  background: #d6f06a;
+  color: #151419;
+}
+.hm-status a {
+  padding: 9px 10px 8px;
+}
+.hm-status a:hover {
+  background: var(--lift);
+  color: var(--text);
+}
+.hm-status em {
+  margin-left: auto;
+  padding: 9px 0 8px;
+  font-style: normal;
 }
 @media (prefers-reduced-motion: reduce) {
   .hm-field,
+  .hm-foot,
   .hm-run-in {
     animation: none;
   }

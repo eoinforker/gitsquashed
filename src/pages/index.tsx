@@ -28,6 +28,17 @@ const SOCIALS: { label: string; href: string; paths: string[] }[] = [
   { label: "Eoin on Instagram", href: "https://www.instagram.com/eoin.fr/", paths: ["M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"] },
 ];
 
+/** The stack of offset copies that makes the footer wordmark stand up off the page. */
+const DEPTH = Array.from({ length: 34 }, (_, n) => {
+  const i = n + 1;
+  const t = n / 33;
+  const from = [255, 90, 120];
+  const to = [124, 92, 255];
+  const ink = `rgb(${from.map((c, k) => Math.round(c + (to[k] - c) * t)).join(", ")})`;
+  // each step is a dark hairline, then a band of colour just below it
+  return `calc(var(--dx) * ${i}) ${(i * 0.021 - 0.006).toFixed(4)}em 0 #151419, calc(var(--dx) * ${i}) ${(i * 0.021).toFixed(4)}em 0 ${ink}`;
+}).join(", ");
+
 export default function Home() {
   const router = useRouter();
   const thisYear = new Date().getUTCFullYear();
@@ -35,7 +46,6 @@ export default function Home() {
   const [year, setYear] = useState(thisYear);
   const demo = useMemo(() => demoStats(thisYear), [thisYear]);
   const [field, setField] = useState<string | null>(null);
-  useEffect(() => setField(paintYear(demo, "violet", 1400, 900, 2, 2)), [demo]);
   const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
 
   const submit = (e: React.FormEvent) => {
@@ -69,7 +79,7 @@ export default function Home() {
             </a>
           ))}
         </nav>
-        <section className="hm-hero">
+        <section className="hm-hero" id="top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {field && <img className="hm-field" src={field} alt="" />}
           <div className="hm-shade" />
@@ -178,15 +188,51 @@ export default function Home() {
           </div>
         </section>
 
-        <footer className="hm-foot">
+        <footer
+          className="hm-foot"
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse") return;
+            const lean = (e.clientX / window.innerWidth - 0.5) * -7;
+            e.currentTarget.style.setProperty("--dx", `${lean.toFixed(2)}px`);
+            e.currentTarget.dataset.led = "";
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {field && <img className="hm-field hm-foot-field" src={field} alt="" />}
+          <div className="hm-foot-shade" />
           <div className="hm-wrap hm-foot-in">
-            <span>made in oxford</span>
-            <span>not affiliated with github</span>
+            <div className="hm-foot-about">
+              <span className="pg-mark">
+                <span>{BRAND_PREFIX}</span>
+                {BRAND_WORD}
+                <i>.</i>
+              </span>
+              <p>Your year on GitHub, played back and pressed into a card.</p>
+            </div>
+            <div className="hm-foot-col">
+              <b>Here</b>
+              <a href="#top">Squash a username</a>
+              <a href="https://github.com/eoinforker/gitsquashed">Read the code</a>
+              <a href="https://github.com/eoinforker/gitsquashed/blob/main/LICENSE">MIT licence</a>
+            </div>
+            <div className="hm-foot-col">
+              <b>Say hello</b>
+              <a href="https://x.com/eoinfr">X</a>
+              <a href="https://www.instagram.com/eoin.fr/">Instagram</a>
+              <a href="https://github.com/eoinforker">GitHub</a>
+            </div>
           </div>
-          <div className="hm-big" aria-hidden>
+          <div className="hm-big" aria-hidden style={{ textShadow: DEPTH }}>
             {BRAND_PREFIX}
             {BRAND_WORD}
             <i>.</i>
+          </div>
+          <div className="hm-status">
+            <span>[{BRAND}]</span>
+            <a href="https://github.com/eoinforker/gitsquashed">source</a>
+            <a href="https://x.com/eoinfr">x</a>
+            <a href="https://www.instagram.com/eoin.fr/">instagram</a>
+            <em>not affiliated with github</em>
           </div>
         </footer>
       </main>
