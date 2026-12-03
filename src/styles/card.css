@@ -279,3 +279,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* the twin card sits on the same dark sheet as everything else */
+.uw-card.tw {
+  background: #151419;
+  color: var(--pop);
+}
+.tw .tw-score small,
+.tw .tw-label {
+  color: color-mix(in srgb, var(--pop) 55%, #151419);
+}

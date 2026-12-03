@@ -1,10 +1,12 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Studio from "@/components/Studio";
 import CardStage from "@/components/collect/CardStage";
 import TwinFinder from "@/components/TwinFinder";
+import LiveField from "@/components/story/LiveField";
+import { INKS } from "@/components/card/layouts/Melt";
 import Story from "@/components/story/Story";
 import type { Layout, Theme } from "@/components/Card";
 import { BRAND, BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
@@ -31,6 +33,7 @@ export default function UserPage() {
   const [theme, setTheme] = useState<Theme>("violet");
   const [line, setLine] = useState(0);
   const [design, setDesign] = useState<Layout>("collect");
+  const inks = useMemo(() => INKS[theme].slice(0, 3), [theme]);
 
   useEffect(() => {
     if (!router.isReady || !username) return;
@@ -74,6 +77,7 @@ export default function UserPage() {
       <Head>
         <title>{title}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#151419" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content="See their year on GitHub, then squash your own." />
         <meta property="og:image" content="/og.jpg" />
@@ -126,17 +130,21 @@ export default function UserPage() {
 
         {phase === "card" && stats && (
           <>
-            <div className="pg-hero pg-hero-small">
-              <h1>
-                @{username},
-                <br />
-                <span>squashed.</span>
-              </h1>
+            <div className="pg-split">
+              <div className="pg-show" data-theme={theme}>
+                <LiveField kind="tunnel" inks={inks} stats={stats} />
+                <div className="pg-show-card">
+                  <CardStage stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} reveal />
+                </div>
+              </div>
+              <div>
+                <div className="pg-kicker">{stats.year} on github</div>
+                <h1 className="pg-name">
+                  @{username}, <span>squashed.</span>
+                </h1>
+                <Studio key={design} design={design} stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} />
+              </div>
             </div>
-            <div className="pg-hero" data-theme={theme}>
-              <CardStage stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} reveal />
-            </div>
-            <Studio key={design} design={design} stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} />
             <TwinFinder stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} />
             <div className="pg-again">
               <Link href="/">squash someone else</Link>
