@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Octokit } from "@octokit/rest";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { YEAR } from "@/lib/brand";
 
 
 interface ContributionDay {
@@ -155,10 +156,10 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
       return res.status(400).json({ error: "Username parameter is required" });
     }
 
-    const currentYear = new Date().getUTCFullYear();
-    const year = parseInt(typeof req.query.year === "string" ? req.query.year : String(currentYear), 10);
-    if (!Number.isInteger(year) || year < 2008 || year > currentYear) {
-      return res.status(400).json({ error: `Year must be between 2008 and ${currentYear}` });
+    // One year only, so a lookup can never be multiplied across every year since 2008.
+    const year = parseInt(typeof req.query.year === "string" ? req.query.year : String(YEAR), 10);
+    if (year !== YEAR) {
+      return res.status(400).json({ error: `Only ${YEAR} is covered for now` });
     }
 
     // The year, up to today for the current year
@@ -387,7 +388,8 @@ async function ask(req: NextApiRequest): Promise<{ code: number; body: unknown }
  */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const username = (typeof req.query.username === "string" ? req.query.username : "").toLowerCase();
-  const year = parseInt(typeof req.query.year === "string" ? req.query.year : String(new Date().getUTCFullYear()), 10);
+  const year = parseInt(typeof req.query.year === "string" ? req.query.year : String(YEAR), 10);
+  if (year !== YEAR) return res.status(400).json({ error: `Only ${YEAR} is covered for now` });
 
   let db: Store | undefined;
   let later: ((work: Promise<unknown>) => void) | undefined;
