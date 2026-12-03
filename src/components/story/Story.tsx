@@ -12,6 +12,8 @@ import {
 import { persona } from "@/lib/persona";
 import type { Theme } from "@/components/card/types";
 import { Arch, Burst, Grain, Wordmark } from "@/components/card/parts";
+import CardStage from "@/components/collect/CardStage";
+import { RepoStamp } from "@/components/card/Stamp";
 import { INKS, paintYear } from "@/components/card/layouts/Melt";
 import { FieldKind, inkText, paintField } from "@/lib/fields";
 import s from "./Story.module.css";
@@ -27,15 +29,16 @@ export interface StoryProps {
   calendar?: "days" | "ribbons";
 }
 
-const SLIDES = 8;
+const SLIDES = 9;
 /** How long each slide plays, in ms. The last one waits for the viewer. */
-const DURATIONS = [5000, 8400, 7000, 7400, 6000, 6000, 9900, Infinity];
+const DURATIONS = [7200, 8400, 7000, 7400, 6000, 6000, 7000, 9900, Infinity];
 /** A line that sets a slide up, alone on the dark, before the slide plays. */
 const TEASES: (string | null)[] = [
-  null,
+  "this was your year on github.",
   "you were busy this year. we counted.",
   null,
   "one day got out of hand.",
+  null,
   null,
   null,
   "all of that earns you a job title.",
@@ -43,7 +46,7 @@ const TEASES: (string | null)[] = [
 ];
 const TEASE_MS = 1900;
 /** What sits behind each slide. "year" is the ribbons painted from the calendar. */
-const BACKDROPS: (FieldKind | "year" | null)[] = ["tunnel", "year", null, "rays", "months", "sweep", "frame", "tunnel"];
+const BACKDROPS: (FieldKind | "year" | "none" | null)[] = ["tunnel", "year", null, "rays", "months", "sweep", "none", "frame", "tunnel"];
 /** Holding longer than this pauses instead of navigating. */
 const HOLD_MS = 220;
 
@@ -100,6 +103,19 @@ function Px({ w, h, className, style, children }: {
   );
 }
 
+/** Text that arrives one character at a time. */
+function Chars({ text, start, gap = 45 }: { text: string; start: number; gap?: number }) {
+  return (
+    <span aria-label={text}>
+      {Array.from(text).map((ch, i) => (
+        <span key={i} aria-hidden className={s.char} style={at(start + i * gap)}>
+          {ch === " " ? "\u00a0" : ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 interface SlideProps extends StoryProps {
   still: boolean;
   /** Extra delay, in ms, while the slide is still arriving. */
@@ -112,7 +128,7 @@ function Intro({ stats, username, avatarUrl }: SlideProps) {
       <div className={`${s.in} ${s.cap} ${s.introLabel}`} style={at(80)}>
         your year on github
       </div>
-      <div className={`${s.pop} ${s.introStamp}`} style={at(260)}>
+      <div className={`${s.flipIn} ${s.introStamp}`} style={at(200)}>
         <Px w={196} h={228}>
           <Arch username={username} url={avatarUrl} size={196} />
         </Px>
@@ -123,8 +139,8 @@ function Intro({ stats, username, avatarUrl }: SlideProps) {
       >
         @{username}
       </div>
-      <div className={`uw-serif ${s.land} ${s.introYear}`} style={at(950)}>
-        {stats.year}.
+      <div className={`uw-serif ${s.introYear}`}>
+        <Chars text={`${stats.year}.`} start={1000} gap={90} />
       </div>
       <div className={`${s.in} ${s.lead}`} style={at(1400)}>
         let&rsquo;s see what you did.
@@ -329,6 +345,38 @@ function Languages({ stats }: SlideProps) {
   );
 }
 
+function Stamps({ stats, username }: SlideProps) {
+  const repos = (stats.repos ?? []).slice(0, 6);
+  const turns = [-5, 3, -2, 4, -4, 2];
+  return (
+    <div className={`${s.body} ${s.center}`}>
+      <div className={`${s.in} ${s.lead}`} style={at(100)}>
+        {repos.length ? "every repo you touched gets a stamp." : "no public repos this year."}
+      </div>
+      {repos.length > 0 ? (
+        <div className={s.stampSheet}>
+          {repos.map((repo, i) => (
+            <div key={repo.owner + repo.name} className={s.stampDrop} style={{ ...at(700 + i * 260), ["--turn" as string]: `${turns[i]}deg` }}>
+              <Px w={128} h={159}>
+                <RepoStamp repo={repo} year={stats.year} size={128} nth={i} sheet={username} />
+              </Px>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={`${s.in} ${s.line}`} style={at(500)}>
+          the stamps are still in the post.
+        </div>
+      )}
+      {repos.length > 0 && (
+        <div className={`${s.in} ${s.line}`} style={at(900 + repos.length * 260)}>
+          face value: commits. no refunds.
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Verdict({ stats }: SlideProps) {
   const p = persona(stats);
   const size = p.title.length <= 14 ? 15 : p.title.length <= 24 ? 12.5 : p.title.length <= 34 ? 10.5 : 9;
@@ -368,31 +416,23 @@ function Verdict({ stats }: SlideProps) {
   );
 }
 
-function Outro({ onDone }: SlideProps) {
+function Outro({ onDone, stats, username, theme, avatarUrl, still }: SlideProps) {
   return (
-    <div className={s.body}>
+    <div className={`${s.body} ${s.center} ${s.outroBody}`}>
       <div className={`${s.in} ${s.lead}`} style={at(100)}>
-        that was your year.
+        that was your year. here&rsquo;s your card.
       </div>
-      <div className={s.mask}>
-        <div className={`uw-serif ${s.up} ${s.outro}`} style={at(700)}>
-          now the card.
-        </div>
+      <div className={`${s.in} ${s.outroCard}`} style={at(500)}>
+        <CardStage stats={stats} username={username} theme={theme} avatarUrl={avatarUrl} reveal={!still} />
       </div>
-      <div className={`${s.in} ${s.line}`} style={at(1150)}>
-        five colours, three sizes. yours to post.
-      </div>
-      <button type="button" className={`${s.pop} ${s.cta}`} style={at(1450)} onClick={onDone}>
-        make my card
+      <button type="button" className={`${s.pop} ${s.cta}`} style={at(2100)} onClick={onDone}>
+        share it
       </button>
-      <div className={`${s.in} ${s.brand}`} style={at(1750)}>
-        <Wordmark size={26} />
-      </div>
     </div>
   );
 }
 
-const BODIES = [Intro, Total, Calendar, Biggest, Streak, Languages, Verdict, Outro];
+const BODIES = [Intro, Total, Calendar, Biggest, Streak, Languages, Stamps, Verdict, Outro];
 
 /** How long the outgoing slide stays mounted, in ms. */
 const LEAVE_MS = 720;
@@ -414,7 +454,7 @@ export default function Story(props: StoryProps) {
   useEffect(() => {
     setFields(
       BACKDROPS.map((kind, i) =>
-        kind === null && props.calendar !== "ribbons"
+        kind === "none" || (kind === null && props.calendar !== "ribbons")
           ? null
           : kind === "year" || kind === null
             ? paintYear(props.stats, theme, 360, 780, 9, i, false)
@@ -519,7 +559,7 @@ export default function Story(props: StoryProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [next, back, onDone]);
 
-  const isControl = (target: EventTarget) => !!(target as HTMLElement).closest("button");
+  const isControl = (target: EventTarget) => !!(target as HTMLElement).closest("button, [role=button]");
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (isControl(e.target)) return;
@@ -570,7 +610,7 @@ export default function Story(props: StoryProps) {
           const Body = BODIES[i];
           const leaving = i !== index;
           const entering = !leaving && arriving;
-          const tease = still || frozen.current ? null : TEASES[i];
+          const tease = still || frozen.current ? null : i === 0 ? `hello, @${props.username}.` : TEASES[i];
           const shift = (entering ? ARRIVE_MS : 0) + (tease ? TEASE_MS : 0);
           return (
             <div

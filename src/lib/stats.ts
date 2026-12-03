@@ -4,6 +4,15 @@ export interface ContributionDay {
   weekday: number;
 }
 
+/** A repository the user committed to during the year. */
+export interface Repo {
+  name: string;
+  owner: string;
+  commits: number;
+  language: string | null;
+  description?: string | null;
+}
+
 export interface Stats {
   longestStreak: number;
   totalCommits: number;
@@ -13,6 +22,8 @@ export interface Stats {
   mostActiveMonth: { name: string; commits: number };
   starsEarned: number;
   topLanguages: string[];
+  /** Public repositories committed to this year, busiest first. Older responses leave it out. */
+  repos?: Repo[];
   year: number;
 }
 

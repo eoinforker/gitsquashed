@@ -5,6 +5,10 @@ export type FieldKind = "tunnel" | "frame" | "rays" | "months" | "sweep";
 
 type Ink = number[];
 
+const TUNNEL_BANDS = 3;
+/** Scale the tunnel by this much and it looks the same again, so it can zoom forever. */
+export const TUNNEL_LOOP = Math.exp(1 / TUNNEL_BANDS);
+
 const smooth = (t: number) => {
   const c = Math.min(1, Math.max(0, t));
   return c * c * (3 - 2 * c);
@@ -42,10 +46,10 @@ export function paintField(kind: FieldKind, inks: Ink[], stats: Stats, W = 360, 
       let band = 0;
 
       if (kind === "tunnel") {
-        // Squares inside squares, with a dark middle left for the words.
+        // Squares inside squares, spaced so that zooming in by TUNNEL_LOOP lands on the same picture.
         const d = square(x, y * 0.62);
-        band = d * 7;
-        lit = step(0.3, 0.47, d) * Math.pow(0.5 + 0.5 * Math.cos(6.2832 * band), 1.3);
+        band = Math.log(Math.max(d, 0.0001)) * TUNNEL_BANDS;
+        lit = Math.pow(0.5 + 0.5 * Math.cos(6.2832 * band), 1.3);
       } else if (kind === "frame") {
         // One thick rounded-square outline.
         const d = square(x / 0.46, y / 0.74);
@@ -75,7 +79,8 @@ export function paintField(kind: FieldKind, inks: Ink[], stats: Stats, W = 360, 
         lit = step(0.74, 1.12, t) * Math.pow(0.5 + 0.5 * Math.cos(6.2832 * band), 1.2);
       }
 
-      const turn = (((band % 1) + 1) % 1) * inks.length;
+      const cycle = kind === "tunnel" ? band : band;
+      const turn = (((cycle % 1) + 1) % 1) * inks.length;
       const from = inks[Math.floor(turn) % inks.length];
       const to = inks[(Math.floor(turn) + 1) % inks.length];
       const mix = smooth(turn - Math.floor(turn));

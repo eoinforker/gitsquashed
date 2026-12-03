@@ -23,6 +23,8 @@ interface GitHubStats {
   };
   starsEarned: number;
   topLanguages: string[];
+  /** Public repositories the user committed to this year, busiest first. */
+  repos: { name: string; owner: string; commits: number; language: string | null; description: string | null }[];
   year: number;
 }
 
@@ -163,6 +165,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                 totalCount
               }
               repository {
+                name
+                description
+                isPrivate
+                owner {
+                  login
+                }
+                primaryLanguage {
+                  name
+                }
                 languages(first: 6, orderBy: {field: SIZE, direction: DESC}) {
                   totalSize
                   edges {
@@ -279,6 +290,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       },
       starsEarned: totalStars,
       topLanguages,
+      repos: (userData.contributionsCollection.commitContributionsByRepository ?? [])
+        .filter((item: any) => item?.repository && !item.repository.isPrivate)
+        .map((item: any) => ({
+          name: item.repository.name,
+          owner: item.repository.owner?.login ?? "",
+          commits: item.contributions?.totalCount ?? 0,
+          language: item.repository.primaryLanguage?.name ?? null,
+          description: item.repository.description ?? null,
+        }))
+        .sort((a: any, b: any) => b.commits - a.commits)
+        .slice(0, 9),
       year,
     };
 

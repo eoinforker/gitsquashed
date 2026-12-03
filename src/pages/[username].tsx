@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import Studio from "@/components/Studio";
+import CardStage from "@/components/collect/CardStage";
 import TwinFinder from "@/components/TwinFinder";
 import Story from "@/components/story/Story";
 import type { Theme } from "@/components/Card";
@@ -127,6 +128,9 @@ export default function UserPage() {
                 <br />
                 <span>squashed.</span>
               </h1>
+            </div>
+            <div className="pg-hero" data-theme={theme}>
+              <CardStage stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} reveal />
             </div>
             <Studio stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} />
             <TwinFinder stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} />

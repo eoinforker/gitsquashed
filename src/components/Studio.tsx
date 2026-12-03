@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import Card, { CARD_W, FORMATS, Format, THEMES, Theme } from "@/components/Card";
+import Card, { CARD_W, FORMATS, Format, Layout, SHARE, THEMES, Theme } from "@/components/Card";
 import { BRAND } from "@/lib/brand";
 import { downloadBlob, elementToPng } from "@/lib/exportImage";
 import type { Stats } from "@/lib/stats";
@@ -24,6 +24,7 @@ interface Props {
 
 /** The card with its controls: colour, size, and share. */
 export default function Studio({ stats, username, avatarUrl, theme, onTheme, caption }: Props) {
+  const [layout, setLayout] = useState<Layout>("collect");
   const [format, setFormat] = useState<Format>("story");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -48,7 +49,7 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
   };
 
   const height = FORMATS[format].height;
-  const filename = `${BRAND.toLowerCase()}-${username}-${stats.year}${format === "post" ? "" : `-${format}`}.png`;
+  const filename = `${BRAND.toLowerCase()}-${username}-${stats.year}-${layout}${format === "post" ? "" : `-${format}`}.png`;
   const link = () => `${window.location.origin}/${username}`;
 
   const makeImage = () => elementToPng(card.current!, CARD_W, height);
@@ -96,7 +97,7 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
       flash("link copied.");
     });
 
-  const cardProps = { stats, username, layout: "melt" as const, theme, avatarUrl, format };
+  const cardProps = { stats, username, layout, theme, avatarUrl, format };
 
   return (
     <div className="st">
@@ -110,6 +111,15 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
       </div>
 
       <div className="st-controls">
+        <div className="st-label">design</div>
+        <div className="st-seg">
+          {SHARE.map((d) => (
+            <button key={d.layout} type="button" aria-pressed={d.layout === layout} onClick={() => setLayout(d.layout)}>
+              {d.label}
+            </button>
+          ))}
+        </div>
+
         <div className="st-label">colour</div>
         <div className="st-swatches">
           {THEMES.map((t) => (

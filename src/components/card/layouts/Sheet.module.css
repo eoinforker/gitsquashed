@@ -1,0 +1,85 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #151419;
+  color: var(--pop);
+  font-family: var(--sans);
+}
+.head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 64px 72px 0;
+}
+.head b {
+  display: block;
+  max-width: 620px;
+  font-size: 96px;
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+}
+.head span {
+  display: block;
+  margin-top: 16px;
+  font-family: var(--type);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.grid {
+  flex: 1;
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  gap: 26px 32px;
+}
+.grid > div {
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
+}
+.none {
+  grid-column: 1 / -1;
+  font-size: 40px;
+  font-weight: 650;
+  text-align: center;
+}
+.foot {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 72px 58px;
+  font-size: 28px;
+  font-weight: 700;
+}
+.root[data-format="story"] .head {
+  padding-top: 220px;
+}
+.root[data-format="story"] .head b {
+  font-size: 124px;
+}
+.root[data-format="story"] .foot {
+  padding-bottom: 150px;
+  font-size: 32px;
+}
+.root[data-format="square"] .head {
+  padding-top: 44px;
+}
+.root[data-format="square"] .head b {
+  font-size: 70px;
+  max-width: none;
+}
+.root[data-format="square"] .grid {
+  gap: 18px 22px;
+}
+.root[data-format="square"] .foot {
+  padding-bottom: 40px;
+}

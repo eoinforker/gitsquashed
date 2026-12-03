@@ -332,3 +332,8 @@ body {
   letter-spacing: -0.05em;
   line-height: 1;
 }
+
+/* the card as an object, above the share controls */
+.pg-hero {
+  margin: 8px 0 72px;
+}

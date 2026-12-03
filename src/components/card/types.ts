@@ -1,6 +1,6 @@
 import type { Stats } from "@/lib/stats";
 
-export const LAYOUTS = ["finale", "melt", "torn", "tiles", "ribbon", "deadpan"] as const;
+export const LAYOUTS = ["collect", "melt", "everyday", "sheet", "finale", "torn", "tiles", "ribbon", "deadpan"] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
 export const THEMES = ["violet", "pink", "lime", "sky", "sun"] as const;
@@ -24,6 +24,14 @@ export interface LayoutProps {
   theme: Theme;
   /** Where the avatar comes from. Leave out to show the first letter of the name. */
   avatarUrl?: string;
-  /** Only the melt layout draws itself at every size; the others are always post size. */
+  /** The share designs draw themselves at every size; the older layouts are always post size. */
   format?: Format;
 }
+
+/** The designs offered for sharing, in the order they are shown. */
+export const SHARE: { layout: Layout; label: string }[] = [
+  { layout: "collect", label: "the card" },
+  { layout: "melt", label: "the year" },
+  { layout: "everyday", label: "every day" },
+  { layout: "sheet", label: "stamps" },
+];

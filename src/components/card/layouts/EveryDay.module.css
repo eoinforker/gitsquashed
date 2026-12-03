@@ -1,0 +1,134 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #151419;
+  color: var(--pop);
+  font-family: var(--sans);
+}
+.days {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+}
+.days i {
+  aspect-ratio: 1;
+  border-radius: 24%;
+}
+.d0 {
+  background: color-mix(in srgb, var(--pop) 11%, #151419);
+}
+.d1 {
+  background: color-mix(in srgb, var(--pop) 34%, #151419);
+}
+.d2 {
+  background: color-mix(in srgb, var(--pop) 58%, #151419);
+}
+.d3 {
+  background: color-mix(in srgb, var(--pop) 80%, #151419);
+}
+.d4 {
+  background: var(--pop);
+}
+.d5 {
+  background: #fff;
+  box-shadow: 0 0 22px #fff;
+}
+.words {
+  position: relative;
+  flex: 1;
+  padding: 40px 72px 0;
+}
+.stamp {
+  position: absolute;
+  right: 72px;
+  top: 40px;
+  transform: rotate(-2deg);
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.55));
+}
+.kicker {
+  display: block;
+  max-width: 560px;
+  font-family: var(--type);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.title {
+  display: block;
+  margin-top: 16px;
+  max-width: 720px;
+  font-size: 112px;
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 34px;
+}
+.chips span {
+  padding: 13px 24px;
+  border-radius: 999px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  box-shadow: inset 0 0 0 3px var(--pop);
+}
+.chips span:first-child {
+  background: var(--pop);
+  color: #151419;
+}
+.foot {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 72px 58px;
+  font-size: 28px;
+  font-weight: 700;
+}
+.root[data-format="story"] .words {
+  padding-top: 70px;
+}
+.root[data-format="story"] .stamp {
+  top: 70px;
+}
+.root[data-format="square"] .stamp {
+  top: 26px;
+}
+.root[data-format="story"] .title {
+  font-size: 150px;
+}
+.root[data-format="story"] .chips span {
+  font-size: 36px;
+}
+.root[data-format="story"] .foot {
+  padding-bottom: 150px;
+  font-size: 32px;
+}
+.root[data-format="square"] .words {
+  padding-top: 26px;
+}
+.root[data-format="square"] .title {
+  font-size: 88px;
+  margin-top: 10px;
+}
+.root[data-format="square"] .chips {
+  margin-top: 22px;
+}
+.root[data-format="square"] .chips span {
+  font-size: 25px;
+  padding: 10px 20px;
+}
+.root[data-format="square"] .foot {
+  padding-bottom: 44px;
+}

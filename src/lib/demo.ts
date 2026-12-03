@@ -52,6 +52,14 @@ export function demoStats(year = new Date().getUTCFullYear()): Stats {
     mostActiveMonth: { name: MONTH_NAMES[m], commits: byMonth[m] },
     starsEarned: 1284,
     topLanguages: ["TypeScript", "Rust", "Python"],
+    repos: [
+      { name: "analytical-engine", owner: "ada", commits: 412, language: "Rust" },
+      { name: "notes-on-menabrea", owner: "ada", commits: 268, language: "TypeScript" },
+      { name: "bernoulli", owner: "ada", commits: 151, language: "Python" },
+      { name: "punch-cards", owner: "babbage", commits: 96, language: "TypeScript" },
+      { name: "difference-engine", owner: "babbage", commits: 54, language: "Rust" },
+      { name: "dotfiles", owner: "ada", commits: 23, language: null },
+    ],
     year,
   };
 }
