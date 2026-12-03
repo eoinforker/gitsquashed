@@ -83,7 +83,12 @@ export default function Home() {
         <meta name="description" content="Your year on GitHub as a short story and a card worth posting. No sign-in." />
         <meta property="og:title" content={`${BRAND} · ${TAGLINE}`} />
         <meta property="og:description" content="Type a GitHub username. Get your year as a short story and a card worth posting." />
-        <meta property="og:image" content="/og.jpg" />
+        <meta property="og:image" content="https://gitsquashed.com/og.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:image" content="https://gitsquashed.com/og.jpg" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="gitsquashed" />
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
       <main className="hm">

@@ -104,7 +104,12 @@ export default function UserPage() {
         <meta name="theme-color" content="#151419" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content="See their year on GitHub, then squash your own." />
-        <meta property="og:image" content="/og.jpg" />
+        <meta property="og:image" content="https://gitsquashed.com/og.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:image" content="https://gitsquashed.com/og.jpg" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="gitsquashed" />
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
 
