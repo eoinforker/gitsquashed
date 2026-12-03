@@ -202,3 +202,55 @@
     animation: none;
   }
 }
+
+/* a keyword picture on a stamp: solid above, halftone dots below */
+.stamp-icon {
+  position: absolute;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.stamp-icon i,
+.stamp-icon b {
+  position: absolute;
+  inset: 0;
+}
+.stamp-icon i {
+  background: linear-gradient(to bottom, #f6f1e4 0%, #f6f1e4 38%, rgba(246, 241, 228, 0) 78%);
+}
+.stamp-icon b {
+  background: radial-gradient(circle, #f6f1e4 0 46%, rgba(246, 241, 228, 0) 52%) 0 0 / var(--dot) var(--dot);
+}
+
+/* an animal where a profile picture would be */
+.uw-standin {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, #2a2833 0%, #15141a 75%);
+}
+.uw-standin img {
+  position: absolute;
+  left: 14%;
+  top: 16%;
+  width: 72% !important;
+  height: 70% !important;
+  max-width: none;
+  object-fit: contain !important;
+  object-position: center bottom;
+  filter: none !important;
+  animation: standIn 0.9s ease both;
+}
+.uw-standin img[data-leaving] {
+  animation: standOut 0.9s ease both;
+}
+@keyframes standIn {
+  from {
+    opacity: 0;
+    transform: translateY(6%);
+  }
+}
+@keyframes standOut {
+  to {
+    opacity: 0;
+    transform: translateY(-6%);
+  }
+}

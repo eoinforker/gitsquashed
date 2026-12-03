@@ -1,11 +1,32 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Card from "@/components/Card";
 import CardStage from "@/components/collect/CardStage";
-import { INKS } from "@/components/card/layouts/Melt";
-import LiveField from "@/components/story/LiveField";
+import { paintYear } from "@/components/card/layouts/Melt";
+import { RepoStamp } from "@/components/card/Stamp";
 import { BRAND, BRAND_PREFIX, BRAND_WORD, TAGLINE } from "@/lib/brand";
 import { demoStats } from "@/lib/demo";
+
+/** Made-up repositories for the stamp shelf, named to show the range of pictures. */
+const SHELF = [
+  "orbit", "paper-boat", "fox-den", "dotfiles", "moonbase", "api-gateway", "night-heron", "chat-bot", "pizza-tracker",
+  "butterfly-effect", "weather-cli", "frog", "camera-roll", "music-box", "lighthouse", "key-vault", "rainbow-tables",
+  "salmon-run", "rocket-notes", "tiny-robot", "void", "lotus", "train-times", "otter-space",
+].map((name, i) => ({
+  name,
+  owner: "ada",
+  commits: 12 + ((i * 97 + 31) % 480),
+  language: null,
+  weeks: Array.from({ length: 53 }, (_, w) => Math.max(0, Math.round(9 * Math.exp(-Math.pow((w - ((i * 11) % 50)) / (4 + (i % 5)), 2)) + ((w * (i + 2)) % 7 === 0 ? 2 : 0)))),
+}));
+
+/** Where to find the person who made this. Glyphs from Phosphor Icons. */
+const SOCIALS: { label: string; href: string; paths: string[] }[] = [
+  { label: "The source on GitHub", href: "https://github.com/eoinforker/gitsquashed", paths: ["M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"] },
+  { label: "Eoin on X", href: "https://x.com/eoinfr", paths: ["M214.75,211.71l-62.6-98.38,61.77-67.95a8,8,0,0,0-11.84-10.76L143.24,99.34,102.75,35.71A8,8,0,0,0,96,32H48a8,8,0,0,0-6.75,12.3l62.6,98.37-61.77,68a8,8,0,1,0,11.84,10.76l58.84-64.72,40.49,63.63A8,8,0,0,0,160,224h48a8,8,0,0,0,6.75-12.29ZM164.39,208,62.57,48h29L193.43,208Z"] },
+  { label: "Eoin on Instagram", href: "https://www.instagram.com/eoin.fr/", paths: ["M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"] },
+];
 
 export default function Home() {
   const router = useRouter();
@@ -13,7 +34,8 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [year, setYear] = useState(thisYear);
   const demo = useMemo(() => demoStats(thisYear), [thisYear]);
-  const inks = useMemo(() => INKS.violet.slice(0, 3), []);
+  const [field, setField] = useState<string | null>(null);
+  useEffect(() => setField(paintYear(demo, "violet", 1400, 900, 2, 2)), [demo]);
   const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
 
   const submit = (e: React.FormEvent) => {
@@ -35,69 +57,137 @@ export default function Home() {
         <meta property="og:image" content="/og.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
-      <main className="pg">
-        <div className="pg-bar">
-          <span className="pg-mark">
-            <span>{BRAND_PREFIX}</span>
+      <main className="hm">
+        <nav className="hm-rail" aria-label="Elsewhere">
+          {SOCIALS.map(({ label, href, paths }) => (
+            <a key={href} href={href} aria-label={label} title={label}>
+              <svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden>
+                {paths.map((d) => (
+                  <path key={d.slice(0, 24)} d={d} />
+                ))}
+              </svg>
+            </a>
+          ))}
+        </nav>
+        <section className="hm-hero">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {field && <img className="hm-field" src={field} alt="" />}
+          <div className="hm-shade" />
+          <div className="hm-wrap hm-hero-in">
+            <div className="pg-bar">
+              <span className="pg-mark">
+                <span>{BRAND_PREFIX}</span>
+                {BRAND_WORD}
+                <i>.</i>
+              </span>
+            </div>
+
+            <div className="hm-top">
+              <div>
+                <div className="pg-kicker">your year on github</div>
+                <h1 className="hm-title">
+                  {thisYear},<br />
+                  squashed.
+                </h1>
+                <p className="hm-say">
+                  Type a username. Watch the year play back, find out your <em>unofficial job title</em>, and leave with
+                  a card worth posting.
+                </p>
+
+                <form className="hm-form" onSubmit={submit}>
+                  <span className="pg-prefix">github.com/</span>
+                  <input
+                    className="pg-input"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="username"
+                    aria-label="GitHub username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                  />
+                  <select className="pg-select" value={year} onChange={(e) => setYear(parseInt(e.target.value, 10))} aria-label="Year">
+                    {years.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                  <button className="pg-btn" type="submit">
+                    squash it
+                  </button>
+                </form>
+
+                <div className="hm-notes">
+                  <span>no sign-in</span>
+                  <span>public activity only</span>
+                  <span>about a minute</span>
+                  <span>open source</span>
+                </div>
+              </div>
+
+              <div className="hm-card" data-theme="violet">
+                <CardStage stats={demo} username="ada" theme="violet" />
+                <div className="pg-show-note">an example, with made-up numbers</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="hm-shelf">
+          <div className="hm-wrap">
+            <div className="pg-kicker">in the post</div>
+            <h2 className="hm-head">A stamp for every repo.</h2>
+            <p className="hm-sub">The picture comes from the name. The colours are that repo&rsquo;s own year.</p>
+          </div>
+          {[0, 1].map((line) => (
+            <div key={line} className="hm-run" data-back={line === 1 || undefined}>
+              <div className="hm-run-in">
+                {[0, 1].map((copy) =>
+                  SHELF.filter((_, i) => i % 2 === line).map((repo) => (
+                    <RepoStamp key={copy + repo.name} repo={repo} year={thisYear} size={168} row={SHELF} live={copy === 0} />
+                  ))
+                )}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <section className="hm-wrap hm-open">
+          <div className="hm-tile hm-tile-year" data-theme="violet">
+            <div className="hm-year">
+              <Card layout="melt" stats={demo} username="ada" theme="violet" format="story" />
+            </div>
+            <div className="hm-tile-say">
+              <h2 className="hm-head">The whole year, as one picture.</h2>
+              <p className="hm-sub">Busy weeks pull the colour into rings. Quiet ones leave it dark. Sized for a story, a post or a square.</p>
+            </div>
+          </div>
+          <div className="hm-tile">
+            <h2 className="hm-head">Open source. Take it apart.</h2>
+            <p className="hm-sub">MIT licensed. It reads public activity from GitHub and keeps nothing.</p>
+            <div className="hm-chips">
+              <span>next.js</span>
+              <span>cloudflare workers</span>
+              <span>github graphql</span>
+              <span>webgl</span>
+            </div>
+            <a className="pg-btn hm-read" href="https://github.com/eoinforker/gitsquashed">
+              read the code
+            </a>
+          </div>
+        </section>
+
+        <footer className="hm-foot">
+          <div className="hm-wrap hm-foot-in">
+            <span>made in oxford</span>
+            <span>not affiliated with github</span>
+          </div>
+          <div className="hm-big" aria-hidden>
+            {BRAND_PREFIX}
             {BRAND_WORD}
             <i>.</i>
-          </span>
-          <a className="pg-link" href="https://github.com/eoinforker/gitsquashed">
-            source
-          </a>
-        </div>
-
-        <div className="pg-split">
-          <div>
-            <div className="pg-kicker">your year on github</div>
-            <p className="pg-say">
-              Type a username. Watch the year play back, find out your <em>unofficial job title</em>, and leave with a
-              card worth posting.
-            </p>
-
-            <form className="pg-form" onSubmit={submit}>
-              <span className="pg-prefix">github.com/</span>
-              <input
-                className="pg-input"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="username"
-                aria-label="GitHub username"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-              />
-              <select className="pg-select" value={year} onChange={(e) => setYear(parseInt(e.target.value, 10))} aria-label="Year">
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-              <button className="pg-btn" type="submit">
-                squash it
-              </button>
-            </form>
-
-            <div className="pg-notes">
-              <span>no sign-in</span>
-              <span>public activity only</span>
-              <span>about a minute, start to finish</span>
-            </div>
           </div>
-
-          <div className="pg-show" data-theme="violet">
-            <LiveField kind="tunnel" inks={inks} stats={demo} />
-            <div className="pg-show-card">
-              <CardStage stats={demo} username="ada" theme="violet" />
-            </div>
-            <div className="pg-show-note">an example, with made-up numbers</div>
-          </div>
-        </div>
-
-        <footer className="pg-foot">
-          <span>made in oxford</span>
-          <span>not affiliated with github</span>
         </footer>
       </main>
     </>

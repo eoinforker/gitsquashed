@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import type { PieceName } from "ascii.rest";
 import AsciiPiece from "@/components/AsciiPiece";
 import type { Repo } from "@/lib/stats";
+import WORDS from "@/lib/stampWords.json";
 
 /** A small stable number from a name, so a repository always gets the same stamp. */
 function hash(text: string): number {
@@ -20,7 +21,7 @@ const PRINTS = [
   "water-lily-bud", "water-lily-open", "water-mint", "white-lotus", "willow-leaf", "yellow-iris",
 ];
 /** Creatures drawn in moving type. Only the solid ones: outlines look thin beside the prints. */
-const TYPED: PieceName[] = ["butterfly", "jellyfish", "starlings"];
+const TYPED: PieceName[] = ["jellyfish", "starlings"];
 const CREATURES = [...PRINTS, ...TYPED, ...TYPED];
 
 /** Colourways for the ribbons behind the animal. */
@@ -37,16 +38,105 @@ const FONT = "'Diatype', 'Allo', sans-serif";
 const DARK = "#0d0d11";
 const PALE = "#f6f1e4";
 
+/** The words that call up each print or moving-type creature. */
+const CALLS: Record<string, string> = {
+  heron: "heron crane stork", kingfisher: "kingfisher king fisher", "red-fox": "fox", otter: "otter", frog: "frog toad",
+  dragonfly: "dragonfly dragon", salmon: "salmon fish trout", beaver: "beaver dam", loon: "loon", mallard: "mallard duck",
+  moorhen: "moorhen hen", "canada-goose": "goose canada", "red-squirrel": "squirrel", "water-vole": "vole mouse",
+  family: "swan cygnet family", bulrush: "reed bulrush rush", feather: "feather quill", "first-frost": "frost ice",
+  "first-snow": "snow winter", "maple-leaf": "maple autumn", mist: "mist fog haze", "moon-on-the-water": "moon lunar night",
+  "new-year-lantern": "lantern", "night-lily": "lily", "paper-boat": "boat paper ship sail", rainbow: "rainbow",
+  shamrock: "shamrock clover luck lucky", "shooting-star": "comet meteor wish", "solstice-sun": "solstice sunset dusk",
+  "turn-of-the-year": "sunrise dawn", "water-mint": "mint", "white-lotus": "lotus", "willow-leaf": "willow",
+  "yellow-iris": "iris", "marsh-marigold": "marigold flower bloom", meadowsweet: "meadow", "cherry-petal": "cherry petal blossom",
+  jellyfish: "jellyfish jelly", starlings: "starling starlings flock swarm murmur",
+};
+/** Words developers name things with, and the pictures that suit them. */
+const NAMED: Record<string, string> = {
+  void: "planet moon-stars", null: "planet", orb: "planet globe", orbe: "planet globe", orbit: "planet", space: "rocket planet",
+  mod: "puzzle-piece wrench", mods: "puzzle-piece", fare: "ticket train", capital: "bank coins", squash: "git-merge hammer",
+  squashed: "git-merge hammer", git: "git-branch", site: "browser globe", web: "browser globe", www: "globe", api: "plugs-connected",
+  bot: "robot", cli: "terminal-window", term: "terminal-window", shell: "terminal-window", app: "device-mobile", docs: "book-open",
+  blog: "pen-nib article", game: "game-controller", games: "game-controller", chat: "chats-circle", pay: "credit-card",
+  shop: "storefront", store: "storefront", auth: "key fingerprint", login: "key", data: "database", sql: "database",
+  model: "brain", llm: "brain sparkle", gpt: "brain", agent: "robot", test: "flask test-tube", tests: "flask", design: "palette",
+  kit: "toolbox", tools: "toolbox", utils: "toolbox", lab: "flask", labs: "flask", config: "wrench", dotfiles: "wrench",
+  notes: "notebook", music: "music-notes vinyl-record", audio: "waveform", video: "film-slate", photo: "camera", mail: "envelope",
+  time: "clock", cron: "timer", money: "coins", alcove: "door", home: "house", server: "hard-drives", cloud: "cloud",
+  deploy: "rocket-launch", build: "hammer", search: "magnifying-glass", map: "map-trifold", maps: "map-trifold", book: "book-open",
+  code: "code", fast: "lightning", secure: "shield-check", crypto: "currency-btc", trade: "chart-line-up", trading: "chart-line-up",
+};
+
+const ICONS = WORDS as Record<string, string>;
+type Picture = { kind: "print" | "typed" | "icon"; name: string };
+const typedNames = new Set<string>(TYPED);
+const own = (name: string): Picture => ({ kind: typedNames.has(name) ? "typed" : "print", name });
+
+/** Every word that can call up a picture, with the pictures it calls and how strongly. */
+let lookup: Map<string, { picture: Picture; weight: number }[]> | null = null;
+function words() {
+  if (lookup) return lookup;
+  const map = new Map<string, { picture: Picture; weight: number }[]>();
+  const add = (word: string, picture: Picture, weight: number) => {
+    if (word.length < 3) return;
+    map.set(word, [...(map.get(word) ?? []), { picture, weight }]);
+  };
+  for (const [name, call] of Object.entries(CALLS)) for (const word of call.split(" ")) add(word, own(name), 8);
+  for (const [word, names] of Object.entries(NAMED))
+    for (const name of names.split(" ")) if (name in ICONS) add(word, { kind: "icon", name }, 6);
+  for (const [name, tags] of Object.entries(ICONS)) {
+    const parts = name.split("-");
+    // an icon called by its whole name beats one that only has the word in it
+    for (const part of parts) add(part, { kind: "icon", name }, parts.length === 1 ? 5 : 3.5);
+    for (const tag of tags.split(" ")) add(tag, { kind: "icon", name }, 2);
+  }
+  lookup = map;
+  return map;
+}
+
+/** Pictures that suit a repository's name and description, best first. */
+function suited(repo: Repo, seed: number): Picture[] {
+  const map = words();
+  const scores = new Map<string, { picture: Picture; score: number }>();
+  const vote = (word: string, scale: number) => {
+    for (const { picture, weight } of map.get(word) ?? []) {
+      const key = `${picture.kind}:${picture.name}`;
+      const score = weight * scale + (hash(key + seed) % 100) / 1000;
+      if ((scores.get(key)?.score ?? 0) < score) scores.set(key, { picture, score });
+    }
+  };
+  const split = (text: string) =>
+    text
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .filter((word) => word.length > 2);
+  for (const token of split(repo.name)) {
+    vote(token, 1);
+    vote(token.replace(/s$/, ""), 0.95);
+    // names run words together: look for a known word at either end
+    for (let cut = 3; cut <= token.length - 3; cut++) {
+      const head = token.slice(0, cut);
+      const tail = token.slice(cut);
+      if (head in NAMED || (head.length > 3 && map.has(head))) vote(head, 0.6 + head.length * 0.02);
+      if (tail in NAMED || (tail.length > 3 && map.has(tail))) vote(tail, 0.6 + tail.length * 0.02);
+    }
+  }
+  for (const token of split(repo.description ?? "")) if (token.length > 3) vote(token, 0.3);
+  return Array.from(scores.values()).filter((entry) => entry.score >= 1).sort((x, y) => y.score - x.score).map((entry) => entry.picture);
+}
+
 /** Which picture and colourway each stamp in a row gets. No two in a row share either. */
-function plan(row: Repo[]): { creature: string; tone: number; seed: number }[] {
+function plan(row: Repo[]): { picture: Picture; tone: number; seed: number }[] {
   const used = new Set<string>();
   const start = row.length ? hash(row[0].owner) : 0;
   return row.map((repo, i) => {
     const seed = hash(`${repo.owner}/${repo.name}`);
-    let at = seed % CREATURES.length;
-    while (used.has(CREATURES[at])) at = (at + 1) % CREATURES.length;
-    used.add(CREATURES[at]);
-    return { creature: CREATURES[at], tone: (start + i) % RIBBONS.length, seed };
+    // a picture that suits the name if there is one, otherwise one of the prints
+    const spare = CREATURES.map((_, n) => own(CREATURES[(seed + n) % CREATURES.length]));
+    const picture = [...suited(repo, seed), ...spare].find((p) => !used.has(p.name))!;
+    used.add(picture.name);
+    return { picture, tone: (start + i) % RIBBONS.length, seed };
   });
 }
 
@@ -119,7 +209,7 @@ function paintField(weeks: number[], inks: number[][], seed: number): string {
 export function RepoStamp({ repo, year, size, row, live = true }: { repo: Repo; year: number; size: number; row?: Repo[]; live?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const all = row && row.includes(repo) ? row : [repo];
-  const { creature, tone, seed } = plan(all)[all.indexOf(repo)];
+  const { picture, tone, seed } = plan(all)[all.indexOf(repo)];
   const [field, setField] = useState<string | null>(null);
   useEffect(() => {
     // A repository with no weekly numbers still gets ribbons, shaped by its name.
@@ -143,7 +233,6 @@ export function RepoStamp({ repo, year, size, row, live = true }: { repo: Repo; 
   const value = String(repo.commits);
   const name = repo.name.length > 14 ? repo.name.slice(0, 13) + "…" : repo.name;
   const pad = iw * 0.07;
-  const typed = (TYPED as string[]).includes(creature);
   const shade = "0 0 0.5em rgba(13, 13, 17, 0.9), 0 0 0.15em rgba(13, 13, 17, 0.9)";
   const text = { position: "absolute", color: PALE, fontFamily: FONT, lineHeight: 1, textShadow: shade } as const;
 
@@ -168,20 +257,26 @@ export function RepoStamp({ repo, year, size, row, live = true }: { repo: Repo; 
         )}
         {/* a pool of shade so the animal reads against any ribbon */}
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 62% 46% at 50% 54%, rgba(13,13,17,0.86) 0%, rgba(13,13,17,0.62) 55%, rgba(13,13,17,0) 100%)" }} />
-        {typed ? (
-          live && (
-            <div style={{ position: "absolute", left: iw * 0.06, top: ih * 0.24, width: iw * 0.88, height: ih * 0.58, color: PALE }}>
-              <AsciiPiece name={creature as PieceName} width={iw * 0.88} height={ih * 0.58} />
-            </div>
-          )
-        ) : (
+        {picture.kind === "typed" && live && (
+          <div style={{ position: "absolute", left: iw * 0.06, top: ih * 0.24, width: iw * 0.88, height: ih * 0.58, color: PALE }}>
+            <AsciiPiece name={picture.name as PieceName} width={iw * 0.88} height={ih * 0.58} />
+          </div>
+        )}
+        {picture.kind === "print" && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`/stamps/${creature}-light.webp`}
+            src={`/stamps/${picture.name}-light.webp`}
             alt=""
             draggable={false}
             style={{ position: "absolute", left: iw * 0.09, top: ih * 0.25, width: iw * 0.82, height: ih * 0.56, maxWidth: "none", objectFit: "contain", objectPosition: "center bottom" }}
           />
+        )}
+        {picture.kind === "icon" && (
+          // a solid shape that breaks into halftone dots towards its foot, like the prints
+          <div className="stamp-icon" style={{ left: (iw - iw * 0.66) / 2, top: ih * 0.24, width: iw * 0.66, height: iw * 0.66, ["--icon" as string]: `url(/stamps/icons/${picture.name}.svg)`, ["--dot" as string]: `${Math.max(2.4, iw * 0.022)}px` }}>
+            <i />
+            <b />
+          </div>
         )}
         <span style={{ ...text, left: pad, top: pad * 0.8, fontWeight: 800, fontSize: iw * 0.24, letterSpacing: "-0.04em", fontStretch: "75%" }}>{value}</span>
         <span style={{ ...text, right: pad, top: pad, fontWeight: 700, fontSize: iw * 0.062, letterSpacing: "0.14em" }}>{year}</span>

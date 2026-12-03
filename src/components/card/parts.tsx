@@ -1,4 +1,4 @@
-import { CSSProperties, ReactNode, useId, useState } from "react";
+import { CSSProperties, ReactNode, useEffect, useId, useState } from "react";
 import { BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
 
 /** A small repeatable random source, so torn edges look the same on every render. */
@@ -110,7 +110,7 @@ export function Grain({ dark = false }: { dark?: boolean }) {
 
 /**
  * The avatar as a postage stamp: perforated paper with the picture inside.
- * Falls back to the first letter of the name. (The name is historical: it used to be an arch.)
+ * Without one it shows an animal. (The name is historical: it used to be an arch.)
  */
 export function Arch({ username, url, size }: { username: string; url?: string; size: number }) {
   const [failed, setFailed] = useState(false);
@@ -150,7 +150,7 @@ export function Arch({ username, url, size }: { username: string; url?: string; 
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt="" onError={() => setFailed(true)} />
         ) : (
-          <span>{username.slice(0, 1).toLowerCase()}</span>
+          <StandIn username={username} />
         )}
       </div>
     </div>
@@ -297,6 +297,31 @@ export function Shape({
         <path d={shapePath(kind, width, height)} fill={fill} />
       </svg>
       <div className="uw-shape-body">{children}</div>
+    </div>
+  );
+}
+
+const STAND_INS = ["heron", "red-fox", "kingfisher", "otter", "frog", "salmon", "red-squirrel", "dragonfly", "loon", "beaver"];
+
+/**
+ * What goes where a profile picture would, when there is none: one of the halftone animals,
+ * changing every few seconds. Which one comes first depends on the name.
+ */
+export function StandIn({ username }: { username: string }) {
+  const first = Array.from(username).reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % STAND_INS.length;
+  const [turn, setTurn] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setTurn((n) => n + 1), 3200);
+    return () => window.clearInterval(timer);
+  }, []);
+  const now = (first + turn) % STAND_INS.length;
+  return (
+    <div className="uw-standin">
+      {[now, (now + STAND_INS.length - 1) % STAND_INS.length].map((n, layer) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={STAND_INS[n]} src={`/stamps/${STAND_INS[n]}-light.webp`} alt="" draggable={false} data-leaving={layer === 1 || undefined} />
+      ))}
     </div>
   );
 }

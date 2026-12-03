@@ -5,6 +5,7 @@ import { BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
 import { persona } from "@/lib/persona";
 import { Stats, activeDays, bestDay, fmt, showUpRate } from "@/lib/stats";
 import { RepoStamp } from "@/components/card/Stamp";
+import { StandIn } from "@/components/card/parts";
 import s from "./ContributorCard.module.css";
 
 export const COLLECT_W = 720;
@@ -35,7 +36,7 @@ function Photo({ username, url }: { username: string; url?: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt="" onError={() => setFailed(true)} />
         ) : (
-          <span>{username.slice(0, 1).toLowerCase()}</span>
+          <StandIn username={username} />
         )}
       </div>
     </div>
