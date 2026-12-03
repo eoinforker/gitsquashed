@@ -174,8 +174,8 @@
   mix-blend-mode: multiply;
 }
 .uw-grain-dark {
-  opacity: 0.16;
-  mix-blend-mode: screen;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
 }
 
 /* ---------- the twin card ---------- */

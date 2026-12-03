@@ -19,8 +19,8 @@ const INKS: Record<Theme, number[][]> = {
  * a row, busy stretches become bright rings. Returns a data URL so it survives image export.
  */
 function paintYear(stats: Stats, theme: Theme): string {
-  const W = 270;
-  const H = 210;
+  const W = 540;
+  const H = 400;
   const cols = heatColumns(stats);
   const nx = cols.length;
   const at = (x: number, y: number) => cols[Math.max(0, Math.min(nx - 1, x))][Math.max(0, Math.min(6, y))] / 4;
@@ -74,9 +74,11 @@ function paintYear(stats: Stats, theme: Theme): string {
       const fade = smooth(Math.min(1, Math.max(0, (0.92 - v) / 0.4)));
       const k = lit * fade;
       const i = (py * W + px) * 4;
+      // Film grain, baked in so it survives export: stronger where the picture is lit.
+      const grain = (Math.random() - 0.5) * (14 + 60 * k);
       for (let c = 0; c < 3; c++) {
         const base = [21, 20, 25][c];
-        image.data[i + c] = base + ((from[c] * (1 - mix) + to[c] * mix) - base) * k;
+        image.data[i + c] = base + ((from[c] * (1 - mix) + to[c] * mix) - base) * k + grain;
       }
       image.data[i + 3] = 255;
     }
@@ -132,7 +134,7 @@ export default function Melt({ stats, username, theme, avatarUrl }: LayoutProps)
           @{username} · {stats.year}
         </span>
       </footer>
-      <Grain />
+      <Grain dark />
     </div>
   );
 }

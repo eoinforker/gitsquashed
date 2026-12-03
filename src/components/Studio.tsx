@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Card, { CARD_H, CARD_W, LAYOUTS, Layout, THEMES, Theme } from "@/components/Card";
-import { Wordmark } from "@/components/card/parts";
+import { Grain, Wordmark } from "@/components/card/parts";
 import { BRAND } from "@/lib/brand";
 import { downloadBlob, elementToPng } from "@/lib/exportImage";
 import type { Stats } from "@/lib/stats";
@@ -13,9 +13,13 @@ export const SWATCH: Record<Theme, string> = {
   sun: "#ffb627",
 };
 
-const STORY_W = 1080;
-const STORY_H = 1920;
-type Format = "post" | "story";
+/** The sizes a card can be saved at. Every one is 1080 wide. */
+const FORMATS = {
+  story: { label: "story 9:16", height: 1920 },
+  post: { label: "post 4:5", height: CARD_H },
+  square: { label: "square 1:1", height: 1080 },
+} as const;
+type Format = keyof typeof FORMATS;
 
 interface Props {
   stats: Stats;
@@ -30,14 +34,13 @@ interface Props {
 /** The card with its controls: layout, colour, size, and share. */
 export default function Studio({ stats, username, avatarUrl, theme, onTheme, caption }: Props) {
   const [layout, setLayout] = useState<Layout>("finale");
-  const [format, setFormat] = useState<Format>("post");
+  const [format, setFormat] = useState<Format>("story");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
   // Scale the full-size card down to the width of its frame.
   const frame = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
-  const story = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
   // The site's address is only known in the browser.
   const [host, setHost] = useState("");
@@ -57,13 +60,11 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
     setTimeout(() => setNote(""), 2200);
   };
 
-  const filename = `${BRAND.toLowerCase()}-${username}-${stats.year}${format === "story" ? "-story" : ""}.png`;
+  const height = FORMATS[format].height;
+  const filename = `${BRAND.toLowerCase()}-${username}-${stats.year}${format === "post" ? "" : `-${format}`}.png`;
   const link = () => `${window.location.origin}/${username}`;
 
-  const makeImage = () =>
-    format === "story"
-      ? elementToPng(story.current!, STORY_W, STORY_H)
-      : elementToPng(card.current!, CARD_W, CARD_H);
+  const makeImage = () => elementToPng(card.current!, CARD_W, height);
 
   const run = async (work: () => Promise<void>) => {
     if (busy) return;
@@ -108,12 +109,37 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
       flash("link copied.");
     });
 
+  const cardProps = { stats, username, layout, theme, avatarUrl };
+
   return (
     <div className="st">
-      <div className="st-stage">
-        <div className="st-frame" ref={frame}>
+      <div className="st-stage" data-format={format}>
+        <div className="st-frame" ref={frame} style={{ aspectRatio: `${CARD_W} / ${height}` }}>
           <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-            <Card ref={card} stats={stats} username={username} layout={layout} theme={theme} avatarUrl={avatarUrl} />
+            {format === "post" ? (
+              <Card ref={card} {...cardProps} />
+            ) : (
+              <div
+                ref={card}
+                className={`uw-card st-mat st-mat-${format}`}
+                data-theme={theme}
+                style={{ width: CARD_W, height }}
+              >
+                {format === "story" && (
+                  <div className="st-story-top">
+                    <Wordmark size={64} />
+                    <span>{stats.year}</span>
+                  </div>
+                )}
+                <div className="st-mat-card">
+                  <Card {...cardProps} />
+                </div>
+                {format === "story" && (
+                  <div className="st-story-foot">{host ? `see yours at ${host}` : ""}</div>
+                )}
+                <Grain dark />
+              </div>
+            )}
           </div>
         </div>
         {caption && <div className="st-caption">{caption}</div>}
@@ -146,12 +172,11 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
 
         <div className="st-label">size</div>
         <div className="st-seg">
-          <button type="button" aria-pressed={format === "post"} onClick={() => setFormat("post")}>
-            post 4:5
-          </button>
-          <button type="button" aria-pressed={format === "story"} onClick={() => setFormat("story")}>
-            story 9:16
-          </button>
+          {(Object.keys(FORMATS) as Format[]).map((f) => (
+            <button key={f} type="button" aria-pressed={f === format} onClick={() => setFormat(f)}>
+              {FORMATS[f].label}
+            </button>
+          ))}
         </div>
 
         <div className="st-actions">
@@ -173,19 +198,6 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
         </div>
       </div>
 
-      {/* The 9:16 version, drawn off screen and only used when saving or sharing. */}
-      <div className="st-offscreen" aria-hidden>
-        <div ref={story} className="uw-card st-story" data-theme={theme} style={{ width: STORY_W, height: STORY_H }}>
-          <div className="st-story-top">
-            <Wordmark size={64} />
-            <span>{stats.year}</span>
-          </div>
-          <div className="st-story-card">
-            <Card stats={stats} username={username} layout={layout} theme={theme} avatarUrl={avatarUrl} />
-          </div>
-          <div className="st-story-foot">{host ? `see yours at ${host}` : ""}</div>
-        </div>
-      </div>
     </div>
   );
 }

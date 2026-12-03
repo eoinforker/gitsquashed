@@ -26,7 +26,7 @@ These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 - **An unofficial title.** Each year gets a job title worked out from how it actually went: weekends, streaks, comebacks, one big month.
 - **Code twins.** Add a second username to get a card for the pair, with a score for how alike the two years were.
 - **Share links.** `/<username>` opens that person's year directly. Add `?year=2025` for an earlier one.
-- **Post and story sizes.** Save at 1080 x 1350 or 1080 x 1920, or share straight from a phone.
+- **Three sizes.** Story (1080 x 1920, the default), post (1080 x 1350) and square (1080 x 1080). Save, copy or share straight from a phone.
 - **Five colours.** `violet`, `pink`, `lime`, `sky` and `sun`.
 - **Your picture.** The profile photo sits at the centre of the finale and ribbon cards, and as a postage stamp on the others.
 - **Art made from your data.** The disc on the finale card has one spoke per week and one ring per weekday, brighter where more happened.
