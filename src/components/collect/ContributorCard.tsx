@@ -109,10 +109,12 @@ export default function ContributorCard({ stats, username, theme, avatarUrl, sid
             ))}
           </div>
           {stats.repos?.length ? (
-            <div className={s.stamps}>
+            <div className={s.stamps} data-few={stats.repos.length < 4 || undefined}>
               {stats.repos.slice(0, 4).map((repo, _, row) => (
                 <RepoStamp key={repo.owner + repo.name} repo={repo} year={stats.year} size={118} row={row} live={live} />
               ))}
+              {/* with room to spare, the verdict sits beside the stamps */}
+              {stats.repos.length < 4 && <p>{who.verdict}</p>}
             </div>
           ) : (
             <div className={s.verdict}>{who.verdict}</div>

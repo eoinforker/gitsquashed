@@ -19,6 +19,7 @@ import { INKS } from "@/components/card/layouts/Melt";
 import { FieldKind, inkText } from "@/lib/fields";
 import LiveField from "./LiveField";
 import { Soundtrack, TRACK } from "@/lib/music";
+import { sfx } from "@/lib/sfx";
 import s from "./Story.module.css";
 
 export interface StoryProps {
@@ -70,14 +71,23 @@ function useCountUp(target: number, ms: number, animate: boolean, delay: number)
       return;
     }
     let frame = 0;
+    let ticked = 0;
     const start = performance.now() + delay;
     const tick = (now: number) => {
       const t = Math.max(0, Math.min(1, (now - start) / ms));
       // fast at first, then each last step takes longer: the number is felt before it lands
       const eased = 1 - Math.pow(1 - t, 5);
       setValue(Math.round(target * eased));
+      // ticks come quickly at first and thin out as the number slows
+      if (t > 0 && t < 1 && target > 0 && now - ticked > 45 + t * 150) {
+        ticked = now;
+        sfx.tick(eased);
+      }
       if (t < 1) frame = requestAnimationFrame(tick);
-      else setDone(true);
+      else {
+        if (target > 0) sfx.land();
+        setDone(true);
+      }
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
@@ -507,23 +517,27 @@ export default function Story(props: StoryProps) {
   const [sound, setSound] = useState(true);
   const [heard, setHeard] = useState(false);
   useEffect(() => {
-    song.current = new Soundtrack(() => setSilent(true));
-    // no track on the server, no sound button
+    song.current = new Soundtrack(() => (song.current = null));
+    // with no track on the server the button still works: it turns the small sounds on and off
     fetch(TRACK, { method: "HEAD" })
       .then((response) => {
-        if (!response.ok || !(response.headers.get("content-type") ?? "").startsWith("audio")) setSilent(true);
+        if (!response.ok || !(response.headers.get("content-type") ?? "").startsWith("audio")) song.current = null;
       })
-      .catch(() => setSilent(true));
+      .catch(() => (song.current = null));
     try {
       if (window.localStorage.getItem("sound") === "off") setSound(false);
     } catch {
       /* private browsing: keep the default */
     }
-    return () => song.current?.stop();
+    return () => {
+      song.current?.stop();
+      sfx.enable(false);
+    };
   }, []);
   const wake = () => {
-    if (sound && song.current && !song.current.playing) {
-      song.current.start();
+    if (sound && !heard) {
+      sfx.enable(true);
+      song.current?.start();
       setHeard(true);
     }
   };
@@ -531,6 +545,7 @@ export default function Story(props: StoryProps) {
     const on = !(sound && heard);
     setSound(on);
     setHeard(on);
+    sfx.enable(on);
     if (on) song.current?.start();
     else song.current?.stop();
     try {

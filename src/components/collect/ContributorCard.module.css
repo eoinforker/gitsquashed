@@ -138,6 +138,7 @@
 .row span,
 .kicker {
   display: block;
+  white-space: nowrap;
   font-family: var(--type);
   font-size: 18px;
   font-weight: 700;
@@ -218,4 +219,18 @@
   margin-top: auto;
   display: flex;
   justify-content: space-between;
+}
+.stamps[data-few] {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 16px;
+}
+.stamps p {
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
 }
