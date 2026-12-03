@@ -284,8 +284,10 @@ export function RepoStamp({ repo, year, size, row, live = true, still = false }:
       <div style={{ position: "absolute", left: m, top: m, width: iw, height: ih, overflow: "hidden", background: DARK }}>
         {field && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={field} alt="" draggable={false} className="stamp-field" style={still ? { animation: "none" } : { animationDelay: `${-(seed % 17)}s` }} />
+          <img src={field} alt="" draggable={false} className={still ? "stamp-field stamp-field-still" : "stamp-field"} style={still ? undefined : { animationDelay: `${-(seed % 17)}s` }} />
         )}
+        {/* everything printed over the ribbons sits in its own layer, so it always stays on top */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 1, transform: "translateZ(0)" }}>
         {/* a pool of shade so the animal reads against any ribbon */}
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 62% 46% at 50% 54%, rgba(13,13,17,0.86) 0%, rgba(13,13,17,0.62) 55%, rgba(13,13,17,0) 100%)" }} />
         {picture.kind === "typed" && live && (
@@ -327,6 +329,7 @@ export function RepoStamp({ repo, year, size, row, live = true, still = false }:
         >
           {name}
         </span>
+        </div>
       </div>
     </div>
   );

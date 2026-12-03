@@ -149,27 +149,27 @@ export default function Home() {
           ))}
         </section>
 
-        <section className="hm-wrap hm-open">
-          <div className="hm-tile hm-tile-year" data-theme="violet">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="hm-year" src="/home/year.webp" alt="An example of the year card" loading="lazy" />
-            <div className="hm-tile-say">
+        <section className="hm-wrap">
+          <div className="hm-open">
+            <div className="hm-tile hm-tile-year">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="hm-year" src="/home/year.webp" alt="An example of the year card" loading="lazy" />
               <h2 className="hm-head">The whole year, as one picture.</h2>
-              <p className="hm-sub">Busy weeks pull the colour into rings. Quiet ones leave it dark. Sized for a story, a post or a square.</p>
+              <p className="hm-sub">Busy weeks pull the colour into rings. Quiet ones leave it dark.</p>
             </div>
-          </div>
-          <div className="hm-tile">
-            <h2 className="hm-head">Open source. Take it apart.</h2>
-            <p className="hm-sub">MIT licensed. It reads public activity from GitHub and keeps nothing.</p>
-            <div className="hm-chips">
-              <span>next.js</span>
-              <span>cloudflare workers</span>
-              <span>github graphql</span>
-              <span>webgl</span>
+            <div className="hm-tile">
+              <div className="hm-chips">
+                <span>next.js</span>
+                <span>cloudflare workers</span>
+                <span>github graphql</span>
+                <span>webgl</span>
+              </div>
+              <h2 className="hm-head">Open source. Take it apart.</h2>
+              <p className="hm-sub">MIT licensed. It reads public activity from GitHub and keeps nothing.</p>
+              <a className="pg-btn hm-read" href="https://github.com/eoinforker/gitsquashed">
+                read the code
+              </a>
             </div>
-            <a className="pg-btn hm-read" href="https://github.com/eoinforker/gitsquashed">
-              read the code
-            </a>
           </div>
         </section>
 

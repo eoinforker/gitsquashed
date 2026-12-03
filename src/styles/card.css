@@ -186,8 +186,11 @@
   width: 140%;
   height: 140%;
   max-width: none;
+  z-index: 0;
   animation: stampDrift 16s ease-in-out infinite alternate;
-  will-change: transform;
+}
+.stamp-field-still {
+  animation: none;
 }
 @keyframes stampDrift {
   from {

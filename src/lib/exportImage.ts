@@ -1,4 +1,4 @@
-import { toBlob } from "html-to-image";
+import { domToBlob } from "modern-screenshot";
 
 /**
  * Shapes take their colours from the theme through fill="var(--...)" attributes, which
@@ -28,15 +28,26 @@ async function withRealColours<T>(node: HTMLElement, run: () => Promise<T>): Pro
 
 /** Turns a fixed-size element into a PNG at exactly that size. */
 export async function elementToPng(node: HTMLElement, width: number, height: number): Promise<Blob> {
-  // Safari draws the copy before the pictures inside it have decoded, so its first passes come
-  // out with the photo and the backdrop missing. Drawing again fixes it; the last pass is kept.
+  // Safari paints a copied card before the pictures inside it have decoded, so its first draws
+  // come out with the photo and the backdrop missing. Make sure every picture has decoded, give
+  // each draw time to settle, and draw more than once; the last one is kept.
   const agent = navigator.userAgent;
   const webkit = /AppleWebKit/.test(agent) && !/Chrome|Chromium|Edg|Android/.test(agent);
-  const passes = webkit ? 4 : 1;
+  await Promise.all(
+    Array.from(node.querySelectorAll("img")).map((img) => (img.decode ? img.decode().catch(() => undefined) : undefined))
+  );
+  const draw = () =>
+    domToBlob(node, {
+      width,
+      height,
+      scale: 1,
+      type: "image/png",
+      style: { transform: "none", left: "0", top: "0" },
+      drawImageInterval: webkit ? 250 : 100,
+    });
   const blob = await withRealColours(node, async () => {
-    let last: Blob | null = null;
-    for (let pass = 0; pass < passes; pass++)
-      last = await toBlob(node, { width, height, pixelRatio: 1, style: { transform: "none", left: "0", top: "0" } });
+    let last = await draw();
+    for (let pass = 1; pass < (webkit ? 3 : 1); pass++) last = await draw();
     return last;
   });
   if (!blob) throw new Error("Could not make the image.");
