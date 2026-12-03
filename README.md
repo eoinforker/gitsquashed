@@ -61,7 +61,7 @@ npm run deploy
 npx wrangler secret put GITHUB_TOKEN
 ```
 
-Or connect the repository under Workers & Pages in the Cloudflare dashboard, with `npx opennextjs-cloudflare build` as the build command and `npx wrangler deploy` as the deploy command, then add `GITHUB_TOKEN` as a secret in the Worker's settings.
+Or connect the repository under Workers & Pages in the Cloudflare dashboard, with `npm run build` as the build command and `npx wrangler deploy` as the deploy command, then add `GITHUB_TOKEN` as a secret in the Worker's settings.
 
 Every lookup uses the token's rate limit. Responses are cached for an hour.
 
