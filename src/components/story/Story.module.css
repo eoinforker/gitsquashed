@@ -1,0 +1,801 @@
+/* The story player. Sizes use --u, one hundredth of the stage width (4.8px at full size). */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  background: #0d0c12;
+}
+
+.root .stage {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  overflow: hidden;
+  background: #0d0c12;
+  font-family: var(--sans);
+  font-weight: 600;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* one colour pair per slide: the sheet, and the colour its squares step towards */
+.bg0 {
+  --bgc: var(--paper);
+  --c2: var(--accent);
+  --fg: var(--ink);
+  --bar: var(--ink);
+}
+.bg1 {
+  --bgc: var(--accent);
+  --c2: #15143a;
+  --fg: var(--on-accent);
+  --bar: var(--on-accent);
+}
+.bg2 {
+  --bgc: #15143a;
+  --c2: var(--pop);
+  --fg: #f3efe6;
+  --bar: #f3efe6;
+}
+.bg3 {
+  --bgc: var(--t-sun);
+  --c2: var(--t-pink);
+  --fg: var(--ink);
+  --bar: var(--ink);
+}
+.bg4 {
+  --bgc: var(--t-pink);
+  --c2: var(--t-violet);
+  --fg: var(--ink);
+  --bar: var(--ink);
+}
+.bg5 {
+  --bgc: var(--t-lime);
+  --c2: var(--t-sky);
+  --fg: var(--ink);
+  --bar: var(--ink);
+}
+.bg6 {
+  --bgc: #100f2c;
+  --c2: var(--pop);
+  --fg: #f3efe6;
+  --bar: #f3efe6;
+}
+.bg7 {
+  --bgc: var(--accent);
+  --c2: #15143a;
+  --fg: var(--on-accent);
+  --bar: var(--on-accent);
+}
+
+/* progress */
+.bars {
+  position: absolute;
+  top: calc(var(--u) * 3.2);
+  left: calc(var(--u) * 4);
+  right: calc(var(--u) * 4);
+  display: flex;
+  gap: calc(var(--u) * 1);
+  pointer-events: none;
+}
+.bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bar) 24%, transparent);
+}
+.barFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--bar);
+  transform-origin: left center;
+}
+.skip {
+  position: absolute;
+  top: calc(var(--u) * 6);
+  right: calc(var(--u) * 4);
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bar) 12%, transparent);
+  color: var(--bar);
+  font-family: var(--sans);
+  font-size: calc(var(--u) * 3.5);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+/* slide frame: a sheet of colour, the living figure, then the words */
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--fg);
+  --shift: 0ms;
+}
+.sheet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260%;
+  aspect-ratio: 1;
+  margin: -130% 0 0 -130%;
+  background: var(--bgc);
+}
+.content {
+  position: absolute;
+  inset: 0;
+}
+.body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--u) * 16) calc(var(--u) * 8) calc(var(--u) * 12);
+}
+.center {
+  align-items: center;
+  text-align: center;
+}
+
+/* transitions: the new sheet opens from a point as a turning square,
+   while the old figure sweeps past the viewer */
+@keyframes sheetIn {
+  from {
+    transform: rotate(-38deg) scale(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes figIn {
+  from {
+    opacity: 0;
+    transform: rotate(-70deg) scale(0.12);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes figOut {
+  to {
+    opacity: 0;
+    transform: rotate(34deg) scale(2.6);
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * -3));
+  }
+}
+.enter {
+  z-index: 2;
+}
+.enter .sheet {
+  animation: sheetIn 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.enter .figure {
+  animation: figIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
+}
+.leave {
+  z-index: 1;
+}
+.leave .figure {
+  animation: figOut 0.66s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+.leave .content {
+  animation: fadeOut 0.2s ease-in both;
+}
+
+/* the living figure */
+.figure {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.figTurn,
+.figBreathe {
+  position: absolute;
+  inset: 0;
+}
+@keyframes turnSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes sway {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+@keyframes bob {
+  from {
+    translate: 0 calc(var(--u) * -1.6);
+  }
+  to {
+    translate: 0 calc(var(--u) * 1.6);
+  }
+}
+@keyframes layerBurst {
+  0% {
+    opacity: 0;
+    scale: 0.02;
+  }
+  70% {
+    opacity: 1;
+    scale: 1.08;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.figBreathe {
+  animation: breathe 11s ease-in-out infinite alternate;
+}
+.layer {
+  position: absolute;
+}
+.layer i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9%;
+  animation: sway 9s ease-in-out infinite alternate;
+}
+.layerBurst {
+  animation: layerBurst 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+}
+
+/* tunnel: squares inside squares, centred low so the words sit on the calm outer rings */
+.fig_tunnel .figTurn {
+  transform-origin: 50% 64%;
+  animation: turnSlow 150s linear infinite;
+}
+.fig_tunnel .figBreathe {
+  transform-origin: 50% 64%;
+}
+.fig_tunnel .layer {
+  left: 50%;
+  top: 64%;
+  width: calc(var(--u) * 190);
+  height: calc(var(--u) * 190);
+}
+/* spiral: squares stepping outward as they turn, from the lower right */
+.fig_spiral .figTurn {
+  transform-origin: 78% 80%;
+  animation: turnSlow 110s linear infinite;
+}
+.fig_spiral .figBreathe {
+  transform-origin: 78% 80%;
+}
+.fig_spiral .layer {
+  left: 78%;
+  top: 80%;
+  width: calc(var(--u) * 92);
+  height: calc(var(--u) * 92);
+}
+.fig_spiral .layer i {
+  animation-duration: 7s;
+}
+/* fan: a stack of sheets sweeping up from the bottom right corner */
+.fig_fan .figBreathe {
+  transform-origin: 100% 100%;
+}
+.fig_fan .layer {
+  right: calc(var(--u) * -30);
+  bottom: calc(var(--u) * -62);
+  width: calc(var(--u) * 150);
+  height: calc(var(--u) * 150);
+  transform-origin: 100% 100%;
+}
+.fig_fan .layer i {
+  transform-origin: 100% 100%;
+  animation-name: sway;
+  animation-duration: 8s;
+}
+/* stairs: squares climbing from the bottom left */
+.fig_stairs .figBreathe {
+  animation: none;
+}
+.fig_stairs .layer {
+  left: calc(var(--u) * -22);
+  bottom: calc(var(--u) * -24);
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 46);
+}
+.fig_stairs .layer i {
+  animation-name: bob;
+  animation-duration: 5s;
+}
+
+/* px-sized parts, scaled with the stage */
+.px {
+  position: relative;
+  flex: none;
+}
+.pxInner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scale(var(--k));
+  transform-origin: top left;
+}
+
+/* entrances */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 3.5));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-14deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wipe {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-3deg) scale(1.5);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+}
+@keyframes blink {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes up {
+  from {
+    transform: translateY(108%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes settle {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.land {
+  animation: land 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+  transform-origin: left center;
+}
+.land.settle {
+  animation: settle 0.42s ease-out both;
+}
+/* a line that slides up from behind an edge */
+.mask {
+  overflow: hidden;
+  padding: 0.12em 0.06em 0.16em 0;
+  margin: -0.12em 0 -0.16em;
+}
+.up {
+  animation: up 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+}
+.in {
+  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+}
+.pop {
+  animation: pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+}
+.slam {
+  animation: slam 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+  transform-origin: left center;
+}
+.grow {
+  animation: grow 0.35s ease-out both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+  transform-origin: center bottom;
+}
+.wipe {
+  animation: wipe 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+  transform-origin: left center;
+}
+.stampIn {
+  animation: stampIn 0.55s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+}
+
+/* still: reduced motion shows the end state */
+.still * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation: none !important;
+  }
+}
+
+/* type */
+.lead {
+  font-size: calc(var(--u) * 6.4);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.line {
+  margin-top: calc(var(--u) * 3.5);
+  max-width: 22em;
+  font-size: calc(var(--u) * 5);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  opacity: 0.82;
+}
+.huge {
+  margin-top: calc(var(--u) * 2);
+  margin-left: -0.035em;
+  font-weight: 620;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  margin-top: calc(var(--u) * 3);
+  font-size: calc(var(--u) * 10.5);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  opacity: 0.62;
+}
+.big {
+  margin-top: calc(var(--u) * 1.5);
+  font-size: calc(var(--u) * 21);
+  font-weight: 620;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+.big span {
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  opacity: 0.6;
+}
+.bigger {
+  font-size: calc(var(--u) * 30);
+}
+.cap {
+  font-size: calc(var(--u) * 3.6);
+  line-height: 1.2;
+  opacity: 0.7;
+}
+.capLight {
+  opacity: 0.75;
+}
+
+/* chips */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 2);
+  margin-top: calc(var(--u) * 6);
+}
+.chip {
+  display: inline-block;
+  padding: calc(var(--u) * 2) calc(var(--u) * 3.6);
+  border-radius: 999px;
+  font-size: calc(var(--u) * 4.1);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #15143a;
+}
+.chipSolid {
+  background: var(--fg);
+  color: var(--accent);
+}
+.chipSun {
+  background: var(--t-sun);
+}
+.chipLime {
+  background: var(--t-lime);
+}
+.chipSky {
+  background: var(--t-sky);
+}
+
+/* 0: intro */
+.introTape {
+  margin-bottom: calc(var(--u) * 7);
+}
+.introTape :global(.uw-tape) {
+  font-size: 19px;
+  padding: 11px 18px 8px;
+}
+.introStamp {
+  margin-bottom: calc(var(--u) * 6);
+}
+.handle {
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.introYear {
+  margin-top: calc(var(--u) * 5);
+  font-size: calc(var(--u) * 27);
+  font-weight: 620;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+.introYear + .lead {
+  margin-top: calc(var(--u) * 3);
+  opacity: 0.7;
+}
+.brand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u) * 7);
+  display: flex;
+  justify-content: center;
+}
+.brand :global(.uw-wordmark) {
+  font-size: calc(var(--u) * 5.6) !important;
+}
+
+/* 2: calendar */
+.heat {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 3);
+  margin: calc(var(--u) * 6) 0 calc(var(--u) * 8);
+}
+.heatRow {
+  --gap: calc(var(--u) * 0.55);
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: var(--gap);
+}
+.heatCol {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  gap: var(--gap);
+}
+.cell,
+.cellPad {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 22%;
+}
+.cell {
+  background: var(--pop);
+}
+.cellPad {
+  visibility: hidden;
+}
+.l0 {
+  background: rgba(243, 239, 230, 0.1);
+}
+.l1 {
+  opacity: 0.36;
+}
+.l2 {
+  opacity: 0.58;
+}
+.l3 {
+  opacity: 0.8;
+}
+
+/* 3: biggest day */
+.burstSpot {
+  position: absolute;
+  top: calc(var(--u) * 17);
+  right: calc(var(--u) * 6);
+}
+.burstText {
+  color: #f3efe6;
+  font-size: 21px;
+  transform: rotate(8deg);
+}
+
+/* 4: streak and break */
+.rule {
+  height: calc(var(--u) * 0.9);
+  margin: calc(var(--u) * 8) 0 calc(var(--u) * 7);
+  border-radius: 99px;
+  background: var(--fg);
+}
+
+/* 5: languages */
+.langBlock + .langBlock {
+  margin-top: calc(var(--u) * 6.5);
+}
+.lang {
+  margin-top: calc(var(--u) * 0.8);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 6: the verdict */
+.verdictBurst {
+  position: absolute;
+  top: calc(var(--u) * 15);
+  right: calc(var(--u) * 5);
+}
+.burstYear {
+  color: #15143a;
+  font-size: 34px;
+  transform: rotate(-8deg);
+}
+.dots {
+  display: flex;
+  gap: calc(var(--u) * 1.6);
+  margin: calc(var(--u) * 3.5) 0 calc(var(--u) * 6);
+}
+.dots i {
+  width: calc(var(--u) * 2.2);
+  height: calc(var(--u) * 2.2);
+  border-radius: 50%;
+  background: var(--pop);
+  animation: blink 0.3s ease-out both;
+  animation-delay: calc(var(--d, 0ms) + var(--shift, 0ms));
+}
+.plate {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: calc(var(--u) * 5.5) calc(var(--u) * 6) calc(var(--u) * 6.5);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: calc(var(--u) * 1.8) calc(var(--u) * 1.8) 0 var(--t-pink);
+  transform: rotate(-3deg);
+  /* slightly uneven, like a cut label */
+  clip-path: polygon(0 3%, 2% 0, 98.5% 1.5%, 100% 5%, 99% 96%, 97% 100%, 1.5% 98.5%, 0 95%);
+}
+.plate > div {
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+.verdictLine {
+  margin-top: calc(var(--u) * 8);
+  font-size: calc(var(--u) * 5.2);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+  text-shadow: 0 0 calc(var(--u) * 3) #100f2c, 0 0 calc(var(--u) * 1.2) #100f2c;
+}
+
+/* 7: outro */
+.outro {
+  margin-top: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 21);
+  font-weight: 620;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+.cta {
+  align-self: flex-start;
+  margin-top: calc(var(--u) * 9);
+  padding: calc(var(--u) * 4.6) calc(var(--u) * 8);
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: calc(var(--u) * 5.6);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  cursor: pointer;
+  box-shadow: 0 calc(var(--u) * 1.2) 0 color-mix(in srgb, var(--fg) 45%, transparent);
+}

@@ -16,11 +16,17 @@ These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 <p>
   <img src="docs/ribbon.jpg" width="270" alt="Ribbon card: a striped ribbon looping around the avatar, headlined by the biggest day" />
   <img src="docs/deadpan.jpg" width="270" alt="Deadpan card: one large number and three dry facts" />
+  <img src="docs/melt.jpg" width="270" alt="Melt card: the contribution year painted as glowing ribbons behind the profile stamp" />
 </p>
 
 ## What you get
 
-- **Five layouts.** `finale`, `torn`, `tiles`, `ribbon` and `deadpan`.
+- **Six layouts.** `finale`, `melt`, `torn`, `tiles`, `ribbon` and `deadpan`.
+- **A story first.** Every profile opens with a short tap-through story of the year before the card. It can be skipped or replayed.
+- **An unofficial title.** Each year gets a job title worked out from how it actually went: weekends, streaks, comebacks, one big month.
+- **Code twins.** Add a second username to get a card for the pair, with a score for how alike the two years were.
+- **Share links.** `/<username>` opens that person's year directly. Add `?year=2025` for an earlier one.
+- **Post and story sizes.** Save at 1080 x 1350 or 1080 x 1920, or share straight from a phone.
 - **Five colours.** `violet`, `pink`, `lime`, `sky` and `sun`.
 - **Your picture.** The profile photo sits at the centre of the finale and ribbon cards, and as a postage stamp on the others.
 - **Art made from your data.** The disc on the finale card has one spoke per week and one ring per weekday, brighter where more happened.

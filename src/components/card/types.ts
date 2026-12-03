@@ -1,6 +1,6 @@
 import type { Stats } from "@/lib/stats";
 
-export const LAYOUTS = ["finale", "torn", "tiles", "ribbon", "deadpan"] as const;
+export const LAYOUTS = ["finale", "melt", "torn", "tiles", "ribbon", "deadpan"] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
 export const THEMES = ["violet", "pink", "lime", "sky", "sun"] as const;

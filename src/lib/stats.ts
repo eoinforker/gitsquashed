@@ -119,16 +119,6 @@ export function topMonths(s: Stats): string[] {
     .map((m) => full[m.i]);
 }
 
-/** A job title nobody gave you, worked out from how the year went. */
-export function unofficialTitle(s: Stats): string {
-  const day = s.mostActiveDay.name;
-  const lang = s.topLanguages[0];
-  if (weekendShare(s) >= 30) return "Weekend Shift Supervisor";
-  if (s.longestStreak >= 30) return "Keeper of the Unbroken Streak";
-  if (activeDays(s) === 0) return "Professional Observer";
-  return lang ? `Chief ${day} Officer of ${lang}` : `Chief ${day} Officer`;
-}
-
 /** Dry one-liners about the year. Every one is worked out from the numbers. */
 export function facts(s: Stats): string[] {
   const out: string[] = [];

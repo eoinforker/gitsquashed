@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { activeDays, facts, fmt, rankLabel, unofficialTitle, bestDay } from "@/lib/stats";
+import { activeDays, facts, fmt, rankLabel, bestDay } from "@/lib/stats";
+import { persona } from "@/lib/persona";
 import { Arch, Asterisk, Burst, Grain, Shape, Tape, Torn as TornSheet, Wordmark } from "../parts";
 import { CARD_H, CARD_W, LayoutProps } from "../types";
 import s from "./Torn.module.css";
@@ -45,7 +46,7 @@ export default function Torn({ stats, username, avatarUrl }: LayoutProps) {
   // With no stars yet, the sticker shows the biggest day instead.
   const hasStars = stats.starsEarned > 0;
   const stars = fmt(hasStars ? stats.starsEarned : bestDay(stats).count);
-  const title = unofficialTitle(stats);
+  const title = persona(stats).title;
   const tag = `@${username} / ${stats.year} on github`;
   // long names get smaller lettering so the tape never reaches the avatar
   const tagSize = Math.min(30, Math.floor(760 / (tag.length * 0.66)));

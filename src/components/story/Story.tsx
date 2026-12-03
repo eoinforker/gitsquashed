@@ -1,0 +1,592 @@
+import { CSSProperties, PointerEvent, ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import type { Stats } from "@/lib/stats";
+import {
+  activeDays,
+  bestDay,
+  fmt,
+  heatColumns,
+  longestGap,
+  rankLabel,
+  showUpRate,
+} from "@/lib/stats";
+import { persona } from "@/lib/persona";
+import type { Theme } from "@/components/card/types";
+import { Arch, Burst, Grain, Tape, Wordmark } from "@/components/card/parts";
+import s from "./Story.module.css";
+
+export interface StoryProps {
+  stats: Stats;
+  username: string;
+  theme: Theme;
+  avatarUrl?: string;
+  /** Called when the last slide finishes or the viewer skips. */
+  onDone: () => void;
+}
+
+const SLIDES = 8;
+/** How long each slide plays, in ms. The last one waits for the viewer. */
+const DURATIONS = [5000, 6500, 7000, 5500, 6000, 6000, 8000, Infinity];
+/** Holding longer than this pauses instead of navigating. */
+const HOLD_MS = 220;
+
+/** Staggers an element's entrance. */
+const at = (ms: number): CSSProperties => ({ ["--d" as string]: `${ms}ms` });
+
+/** Font size, in stage units, that keeps `text` on one line inside `width` units. */
+const fit = (text: string, width: number, max: number, perChar = 0.56) =>
+  Math.min(max, width / Math.max(1, text.length * perChar));
+
+/** Counts from 0 to `target` once, easing out. `done` flips when it lands. */
+function useCountUp(target: number, ms: number, animate: boolean, delay: number) {
+  const [value, setValue] = useState(animate ? 0 : target);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!animate) {
+      setValue(target);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now() + delay;
+    const tick = (now: number) => {
+      const t = Math.max(0, Math.min(1, (now - start) / ms));
+      const eased = 1 - Math.pow(1 - t, 4);
+      setValue(Math.round(target * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else setDone(true);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+    // The delay is fixed when the slide mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, ms, animate]);
+  return { value, done };
+}
+
+type FigureKind = "tunnel" | "fan" | "stairs" | "spiral";
+
+/**
+ * The living background: a stack of contribution squares, each a little smaller and
+ * turned a little further than the last, slowly swaying. One system, four arrangements.
+ * `burst` holds the squares back, then throws them open (used for the verdict).
+ */
+function Figure({ kind, burst = false, colors }: { kind: FigureKind; burst?: boolean; colors?: string[] }) {
+  const count = kind === "stairs" ? 9 : kind === "fan" ? 11 : 13;
+  const layers = Array.from({ length: count }, (_, i) => {
+    const t = i / (count - 1);
+    let transform = "";
+    if (kind === "tunnel") transform = `translate(-50%, -50%) rotate(${i * 8}deg) scale(${Math.pow(0.865, i).toFixed(4)})`;
+    if (kind === "spiral") transform = `translate(-50%, -50%) rotate(${i * 19}deg) translateX(calc(var(--u) * ${(i * 3.4).toFixed(1)})) scale(${Math.pow(0.9, i).toFixed(4)})`;
+    if (kind === "fan") transform = `rotate(${-i * 7.5}deg) scale(${(1 - i * 0.03).toFixed(3)})`;
+    if (kind === "stairs") transform = `translate(calc(var(--u) * ${i * 9}), calc(var(--u) * ${-i * 9}))`;
+    const background = colors
+      ? colors[i % colors.length]
+      : kind === "stairs"
+        ? // the steps fade as they climb, so the words above them stay clear
+          `color-mix(in srgb, var(--c2) ${Math.round(30 - t * 25)}%, var(--bgc))`
+        : `color-mix(in srgb, var(--c2) ${Math.round(7 + t * 34)}%, var(--bgc))`;
+    return (
+      <div
+        key={i}
+        className={`${s.layer} ${burst ? s.layerBurst : ""}`}
+        style={{ transform, ["--d" as string]: `${1150 + i * 38}ms` }}
+      >
+        <i style={{ background, animationDelay: `${-i * 0.55}s` }} />
+      </div>
+    );
+  });
+  return (
+    <div className={`${s.figure} ${s["fig_" + kind]}`} aria-hidden>
+      <div className={s.figTurn}>
+        <div className={s.figBreathe}>{layers}</div>
+      </div>
+    </div>
+  );
+}
+
+const FIGURES: FigureKind[] = ["fan", "tunnel", "stairs", "spiral", "fan", "stairs", "tunnel", "spiral"];
+/** The verdict throws its squares open in full colour. */
+const VERDICT_COLORS = ["var(--t-violet)", "var(--t-pink)", "var(--t-sun)", "var(--t-lime)", "var(--t-sky)"].map(
+  (c) => `color-mix(in srgb, ${c} 50%, #100f2c)`
+);
+
+/** Parts sized in px, scaled with the stage. `w` and `h` are the size at a 480px stage. */
+function Px({ w, h, className, style, children }: {
+  w: number;
+  h: number;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={`${s.px} ${className ?? ""}`}
+      style={{ width: `calc(var(--u) * ${w / 4.8})`, height: `calc(var(--u) * ${h / 4.8})`, ...style }}
+    >
+      <div className={s.pxInner} style={{ width: w, height: h }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+interface SlideProps extends StoryProps {
+  still: boolean;
+  /** Extra delay, in ms, while the slide is still arriving. */
+  shift: number;
+}
+
+function Intro({ stats, username, avatarUrl }: SlideProps) {
+  return (
+    <div className={`${s.body} ${s.center}`}>
+      <div className={s.in} style={at(80)}>
+        <Px w={220} h={48} className={s.introTape}>
+          <Tape rotate={-4}>your year on github</Tape>
+        </Px>
+      </div>
+      <div className={`${s.pop} ${s.introStamp}`} style={at(260)}>
+        <Px w={196} h={228}>
+          <Arch username={username} url={avatarUrl} size={196} />
+        </Px>
+      </div>
+      <div
+        className={`${s.in} ${s.handle}`}
+        style={{ ...at(520), fontSize: `calc(var(--u) * ${fit("@" + username, 84, 11, 0.52)})` }}
+      >
+        @{username}
+      </div>
+      <div className={`uw-serif ${s.land} ${s.introYear}`} style={at(950)}>
+        {stats.year}.
+      </div>
+      <div className={`${s.in} ${s.lead}`} style={at(1400)}>
+        let&rsquo;s see what you did.
+      </div>
+      <div className={`${s.in} ${s.brand}`} style={at(1800)}>
+        <Wordmark size={26} />
+      </div>
+    </div>
+  );
+}
+
+function Total({ stats, still, shift }: SlideProps) {
+  const { value, done } = useCountUp(stats.totalCommits, 1300, !still, 650 + shift);
+  const final = fmt(stats.totalCommits);
+  return (
+    <div className={s.body}>
+      <div className={`${s.in} ${s.lead}`} style={at(100)}>
+        this year you made
+      </div>
+      <div
+        className={`uw-serif ${s.land} ${s.huge} ${done ? s.settle : ""}`}
+        style={{ ...at(650), fontSize: `calc(var(--u) * ${fit(final, 86, 40)})` }}
+      >
+        {fmt(value)}
+      </div>
+      <div className={`uw-serif ${s.in} ${s.unit}`} style={at(1900)}>
+        contributions.
+      </div>
+      <div className={`${s.in} ${s.chipRow}`} style={at(2080)}>
+        <span className={`${s.chip} ${s.chipSolid}`}>{rankLabel(stats.commitRank)}</span>
+      </div>
+    </div>
+  );
+}
+
+function Calendar({ stats }: SlideProps) {
+  const cols = heatColumns(stats);
+  const half = Math.ceil(cols.length / 2);
+  const rows = [cols.slice(0, half), cols.slice(half)];
+  const active = activeDays(stats);
+  const off = stats.calendarData.length - active;
+  return (
+    <div className={s.body}>
+      <div className={`${s.in} ${s.lead}`} style={at(80)}>
+        the whole year, day by day
+      </div>
+      <div className={s.heat}>
+        {rows.map((row, r) => (
+          <div key={r} className={s.heatRow} style={{ ["--n" as string]: half }}>
+            {row.map((col, i) => (
+              <div key={i} className={`${s.heatCol} ${s.grow}`} style={at(450 + (r * half + i) * 26)}>
+                {col.map((level, j) => (
+                  <i key={j} className={level < 0 ? s.cellPad : `${s.cell} ${s["l" + level]}`} />
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className={`${s.in} ${s.lead}`} style={at(1750)}>
+        you showed up
+      </div>
+      <div className={`uw-serif ${s.land} ${s.big}`} style={at(1950)}>
+        {active} <span>days</span>
+      </div>
+      <div className={`${s.in} ${s.line}`} style={at(2150)}>
+        that&rsquo;s {showUpRate(stats)}% of the year so far.
+        {off > 0 ? ` the other ${off} were for thinking.` : " not one day off."}
+      </div>
+    </div>
+  );
+}
+
+function Biggest({ stats }: SlideProps) {
+  const best = bestDay(stats);
+  const count = String(best.count);
+  return (
+    <div className={s.body}>
+      <div className={`${s.pop} ${s.burstSpot}`} style={at(1250)}>
+        <Px w={150} h={150}>
+          <Burst size={150} fill="var(--ink)" points={16}>
+            <span className={`uw-type ${s.burstText}`}>{best.label}</span>
+          </Burst>
+        </Px>
+      </div>
+      <div className={`${s.in} ${s.lead}`} style={at(100)}>
+        your biggest day
+      </div>
+      <div
+        className={`uw-serif ${s.slam} ${s.huge}`}
+        style={{ ...at(800), fontSize: `calc(var(--u) * ${fit(count, 70, 52)})` }}
+      >
+        {count}
+      </div>
+      <div className={`uw-serif ${s.in} ${s.unit}`} style={at(1350)}>
+        contributions in one day.
+      </div>
+      <div className={`${s.in} ${s.line}`} style={at(1750)}>
+        {best.count > 0 ? "nobody has asked what happened." : "a quiet one, then."}
+      </div>
+    </div>
+  );
+}
+
+function Streak({ stats }: SlideProps) {
+  const gap = longestGap(stats);
+  return (
+    <div className={s.body}>
+      <div className={`${s.in} ${s.lead}`} style={at(100)}>
+        your longest run
+      </div>
+      <div className={`uw-serif ${s.land} ${s.big} ${s.bigger}`} style={at(750)}>
+        {stats.longestStreak} <span>{stats.longestStreak === 1 ? "day" : "days"}</span>
+      </div>
+      <div className={`${s.in} ${s.line}`} style={at(1000)}>
+        in a row, without missing one.
+      </div>
+      <div className={`${s.wipe} ${s.rule}`} style={at(1250)} />
+      <div className={`${s.in} ${s.lead}`} style={at(1450)}>
+        your longest break
+      </div>
+      <div className={`uw-serif ${s.land} ${s.big}`} style={at(1900)}>
+        {gap} <span>{gap === 1 ? "day" : "days"}</span>
+      </div>
+      <div className={`${s.in} ${s.line}`} style={at(2100)}>
+        {gap >= 3 ? "welcome back." : gap > 0 ? "you barely left." : "you never left."}
+      </div>
+    </div>
+  );
+}
+
+function Languages({ stats }: SlideProps) {
+  const langs = stats.topLanguages.slice(0, 3).map((l) => l.toLowerCase());
+  const labels = ["fluent in", "conversational in", "can order a coffee in"];
+  const sizes = [17, 13, 9.5];
+  return (
+    <div className={s.body}>
+      {langs.length === 0 ? (
+        <>
+          <div className={`${s.in} ${s.lead}`} style={at(100)}>
+            languages
+          </div>
+          <div className={`uw-serif ${s.in} ${s.big}`} style={at(300)}>
+            still choosing a first one.
+          </div>
+        </>
+      ) : (
+        langs.map((lang, i) => (
+          <div key={lang} className={s.langBlock}>
+            <div className={`uw-type ${s.in} ${s.cap}`} style={at(120 + i * 620)}>
+              {labels[i]}
+            </div>
+            <div className={s.mask}>
+              <div
+                className={`uw-serif ${s.up} ${s.lang}`}
+                style={{
+                  ...at(420 + i * 620),
+                  fontSize: `calc(var(--u) * ${fit(lang, 84, sizes[i], 0.5)})`,
+                }}
+              >
+                {lang}
+                {i === langs.length - 1 ? "." : ","}
+              </div>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+function Verdict({ stats }: SlideProps) {
+  const p = persona(stats);
+  const size = p.title.length <= 14 ? 17 : p.title.length <= 24 ? 14 : p.title.length <= 34 ? 11.5 : 9.6;
+  const tones = [s.chipSun, s.chipLime, s.chipSky];
+  return (
+    <div className={s.body}>
+      <div className={`${s.pop} ${s.verdictBurst}`} style={at(1550)}>
+        <Px w={120} h={120}>
+          <Burst size={120} fill="var(--t-pink)" points={14}>
+            <span className={`uw-serif ${s.burstYear}`}>{stats.year}</span>
+          </Burst>
+        </Px>
+      </div>
+      <div className={`uw-type ${s.in} ${s.cap} ${s.capLight}`} style={at(150)}>
+        your unofficial title is
+      </div>
+      <div className={s.dots} aria-hidden>
+        <i style={at(420)} />
+        <i style={at(640)} />
+        <i style={at(860)} />
+      </div>
+      <div className={`${s.stampIn} ${s.plate}`} style={at(1150)}>
+        <div className="uw-serif" style={{ fontSize: `calc(var(--u) * ${size})` }}>
+          {p.title}
+        </div>
+      </div>
+      <div className={`${s.in} ${s.verdictLine}`} style={at(1650)}>
+        {p.verdict}
+      </div>
+      <div className={s.chipRow}>
+        {p.traits.map((t, i) => (
+          <span key={t} className={`${s.chip} ${s.pop} ${tones[i % 3]}`} style={at(1850 + i * 110)}>
+            {t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Outro({ onDone }: SlideProps) {
+  return (
+    <div className={s.body}>
+      <div className={`${s.in} ${s.lead}`} style={at(100)}>
+        that was your year.
+      </div>
+      <div className={s.mask}>
+        <div className={`uw-serif ${s.up} ${s.outro}`} style={at(700)}>
+          now the card.
+        </div>
+      </div>
+      <div className={`${s.in} ${s.line}`} style={at(1150)}>
+        five layouts, five colours. yours to post.
+      </div>
+      <button type="button" className={`${s.pop} ${s.cta}`} style={at(1450)} onClick={onDone}>
+        make my card
+      </button>
+      <div className={`${s.in} ${s.brand}`} style={at(1750)}>
+        <Wordmark size={26} />
+      </div>
+    </div>
+  );
+}
+
+const BODIES = [Intro, Total, Calendar, Biggest, Streak, Languages, Verdict, Outro];
+
+/** How long the outgoing slide stays mounted, in ms. */
+const LEAVE_MS = 720;
+/** Content waits this long while its slide arrives. */
+const ARRIVE_MS = 380;
+
+export default function Story(props: StoryProps) {
+  const { theme, onDone } = props;
+  const [index, setIndex] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
+  const [arriving, setArriving] = useState(false);
+  const [still, setStill] = useState(false);
+  const [scale, setScale] = useState(390 / 480);
+
+  const stage = useRef<HTMLDivElement>(null);
+  const fill = useRef<HTMLSpanElement>(null);
+  const indexRef = useRef(0);
+  const stillRef = useRef(false);
+  const elapsed = useRef(0);
+  const frozen = useRef(false); // reduced motion or ?slide=N: never auto-advance
+  const holding = useRef(false);
+  const hold = useRef<{ timer: number; x: number } | null>(null);
+  const leaveTimer = useRef(0);
+
+  const go = useCallback((next: number, instant = false) => {
+    const clamped = Math.max(0, Math.min(SLIDES - 1, next));
+    const from = indexRef.current;
+    if (clamped === from) return;
+    indexRef.current = clamped;
+    elapsed.current = 0;
+    window.clearTimeout(leaveTimer.current);
+    if (instant || stillRef.current) {
+      setPrev(null);
+      setArriving(false);
+    } else {
+      setPrev(from);
+      setArriving(true);
+      leaveTimer.current = window.setTimeout(() => setPrev(null), LEAVE_MS);
+    }
+    setIndex(clamped);
+  }, []);
+
+  const next = useCallback(() => {
+    if (indexRef.current < SLIDES - 1) go(indexRef.current + 1);
+  }, [go]);
+  const back = useCallback(() => go(indexRef.current - 1), [go]);
+
+  // Starting state from the URL and the viewer's motion setting.
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const param = new URLSearchParams(window.location.search).get("slide");
+    if (reduce) {
+      stillRef.current = true;
+      setStill(true);
+    }
+    if (reduce || param !== null) frozen.current = true;
+    if (param !== null && !Number.isNaN(parseInt(param, 10))) go(parseInt(param, 10), true);
+    return () => window.clearTimeout(leaveTimer.current);
+  }, [go]);
+
+  // Stage units follow the stage width.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const measure = () => setScale(el.clientWidth / 480);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // The clock: fills the current segment and moves on when it is full.
+  useEffect(() => {
+    let frame = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = now - last;
+      last = now;
+      const duration = DURATIONS[indexRef.current];
+      if (!frozen.current && !holding.current && Number.isFinite(duration)) {
+        elapsed.current += dt;
+        if (elapsed.current >= duration) next();
+      }
+      if (fill.current) {
+        const done = Number.isFinite(duration) ? Math.min(1, elapsed.current / duration) : 0;
+        fill.current.style.transform = `scaleX(${frozen.current ? 1 : done})`;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [next]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        next();
+      } else if (e.key === "ArrowLeft") {
+        back();
+      } else if (e.key === "Escape") {
+        onDone();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next, back, onDone]);
+
+  const isControl = (target: EventTarget) => !!(target as HTMLElement).closest("button");
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (isControl(e.target)) return;
+    const timer = window.setTimeout(() => {
+      holding.current = true;
+    }, HOLD_MS);
+    hold.current = { timer, x: e.clientX };
+  };
+
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const press = hold.current;
+    hold.current = null;
+    if (!press) return;
+    window.clearTimeout(press.timer);
+    if (holding.current) {
+      // A hold only pauses; letting go resumes.
+      holding.current = false;
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (press.x - rect.left < rect.width / 3) back();
+    else next();
+  };
+
+  const onPointerCancel = () => {
+    if (hold.current) window.clearTimeout(hold.current.timer);
+    hold.current = null;
+    holding.current = false;
+  };
+
+  const vars = { ["--k" as string]: scale, ["--u" as string]: `${(scale * 4.8).toFixed(3)}px` };
+  // The outgoing slide keeps its key, so it is not remounted while it leaves.
+  const mounted = prev === null ? [index] : [prev, index];
+
+  return (
+    <div className={s.root}>
+      <div
+        ref={stage}
+        className={`uw-card ${s.stage} ${s["bg" + index]} ${still ? s.still : ""}`}
+        data-theme={theme}
+        style={vars}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onPointerLeave={onPointerCancel}
+      >
+        {mounted.map((i) => {
+          const Body = BODIES[i];
+          const leaving = i !== index;
+          const entering = !leaving && arriving;
+          const shift = entering ? ARRIVE_MS : 0;
+          return (
+            <div
+              key={i}
+              className={`${s.slide} ${s["bg" + i]} ${leaving ? s.leave : ""} ${entering ? s.enter : ""}`}
+              style={{ ["--shift" as string]: `${shift}ms` }}
+            >
+              <div className={s.sheet} />
+              <Figure kind={FIGURES[i]} burst={i === 6} colors={i === 6 ? VERDICT_COLORS : undefined} />
+              <div className={s.content}>
+                <Body {...props} still={still} shift={shift} />
+              </div>
+            </div>
+          );
+        })}
+
+        <Grain />
+
+        <div className={s.bars} aria-hidden>
+          {Array.from({ length: SLIDES }, (_, i) => (
+            <span key={i} className={s.bar}>
+              <span
+                ref={i === index ? fill : undefined}
+                className={s.barFill}
+                style={{ transform: `scaleX(${i < index ? 1 : 0})` }}
+              />
+            </span>
+          ))}
+        </div>
+
+        {index < SLIDES - 1 && (
+          <button type="button" className={s.skip} onClick={onDone}>
+            skip
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

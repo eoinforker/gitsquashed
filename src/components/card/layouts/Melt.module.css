@@ -1,0 +1,77 @@
+.root {
+  position: absolute;
+  inset: 0;
+  background: #151419;
+  color: var(--pop);
+  font-family: var(--sans);
+}
+.field {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 800px;
+  filter: saturate(1.15);
+}
+.stamp {
+  position: absolute;
+  left: 325px;
+  top: 96px;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.55));
+}
+.facts {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  top: 770px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 44px 48px;
+}
+.facts span {
+  display: block;
+  font-size: 27px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+.facts b,
+.facts li {
+  display: block;
+  margin-top: 8px;
+  font-size: 54px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+.facts .big {
+  font-size: 92px;
+  line-height: 0.95;
+}
+.facts ol {
+  list-style: none;
+  margin-top: 8px;
+}
+.facts li {
+  margin-top: 2px;
+  font-size: 40px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.facts .small {
+  margin-top: 8px;
+  font-size: 25px;
+}
+.foot {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  bottom: 58px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}

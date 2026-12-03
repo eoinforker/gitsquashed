@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { LayoutProps } from "../types";
 import { Arch, Asterisk, Burst, Grain, Shape, Tape, Torn, Wordmark } from "../parts";
-import { bestDay, fmt, rankLabel, unofficialTitle, activeDays } from "@/lib/stats";
+import { bestDay, fmt, rankLabel, activeDays } from "@/lib/stats";
+import { persona } from "@/lib/persona";
 import s from "./Tiles.module.css";
 
 /** Font size that keeps a one-line value inside the given width. */
@@ -70,7 +71,7 @@ function listed(items: string[]): string {
 }
 
 export default function Tiles({ stats, username, avatarUrl, theme }: LayoutProps) {
-  const title = unofficialTitle(stats);
+  const title = persona(stats).title;
   const total = fmt(stats.totalCommits);
   const streak = String(stats.longestStreak);
   // With no stars yet, this tile shows active days instead.

@@ -5,10 +5,12 @@ import Tiles from "./card/layouts/Tiles";
 import Finale from "./card/layouts/Finale";
 import Ribbon from "./card/layouts/Ribbon";
 import Deadpan from "./card/layouts/Deadpan";
+import Melt from "./card/layouts/Melt";
 
 export * from "./card/types";
 
 const BODIES: Record<Layout, ComponentType<LayoutProps>> = {
+  melt: Melt,
   finale: Finale,
   torn: Torn,
   tiles: Tiles,
