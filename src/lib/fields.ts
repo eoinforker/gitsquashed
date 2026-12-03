@@ -131,8 +131,25 @@ void main() {
 }
 `;
 
-/** Draws one repository's year as a small picture made of type, from its commits per week. */
-export function paintWeeks(weeks: number[], inks: Ink[], seed: number, W = 480, H = 480): string {
+/** Ink colours for the hand-drawn marks on a stamp. */
+export const MARKS = ["#c8402f", "#2757c4", "#2f7d3a", "#e0a52e", "#2f9a9a", "#7a4fc2", "#d9608f"];
+
+/**
+ * Draws one repository's year as a small stippled picture. Thousands of ink dots gather where
+ * the repository was busy, a loose coloured line traces its commits week by week, and a ring
+ * marks its busiest week. Returns a data URL; the same name always gives the same picture.
+ */
+export function paintWeeks(weeks: number[], seed: number, W = 480, H = 480): string {
+  // a small repeatable random number source, so a stamp never changes between visits
+  let state = seed || 1;
+  const rand = () => {
+    state |= 0;
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
   const peak = Math.max(...weeks, 1);
   const n = weeks.length;
   const soft = weeks.map((_, i) => {
@@ -150,41 +167,86 @@ export function paintWeeks(weeks: number[], inks: Ink[], seed: number, W = 480, 
     const i = Math.floor(x);
     return soft[i] * (1 - (x - i)) + soft[i + 1] * (x - i);
   };
-  const p1 = (seed % 628) / 100;
-  const p2 = ((seed >>> 7) % 628) / 100;
-  const turn = (seed >>> 3) % 2 === 1;
+  const p1 = rand() * 6.28;
+  const p2 = rand() * 6.28;
+  const lean = 0.5 + rand();
 
-  // Drawn as type: each cell is a character, denser where the ribbon is brighter.
-  const RAMP = " .:-=+*#%@";
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "rgb(21, 20, 25)";
+  ctx.fillStyle = "#f3eee3";
   ctx.fillRect(0, 0, W, H);
-  const cols = 17;
-  const cell = W / cols;
-  const rows = Math.ceil(H / (cell * 1.25));
-  ctx.font = `700 ${Math.round(cell * 1.55)}px "Courier Prime", ui-monospace, monospace`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const smooth = (t: number) => t * t * (3 - 2 * t);
-  for (let row = 0; row < rows; row++)
-    for (let col = 0; col < cols; col++) {
-      let u = (col + 0.5) / cols;
-      let v = (row + 0.5) / rows;
-      if (turn) [u, v] = [v, u];
-      const level = sample(u + 0.16 * Math.sin(v * 4.2 + p1)) * 0.9 + 0.3 * Math.sin(v * 3.1 + u * 2.4 + p2) + 0.35;
-      const lit = Math.pow(0.5 + 0.5 * Math.cos(6.2832 * (level * 1.2 + 0.1)), 1.4);
-      const char = RAMP[Math.min(RAMP.length - 1, Math.floor(lit * RAMP.length))];
-      if (char === " ") continue;
-      const cyc = ((((level * 3.2) % 1) + 1) % 1) * inks.length;
-      const from = inks[Math.floor(cyc) % inks.length];
-      const to = inks[(Math.floor(cyc) + 1) % inks.length];
-      const mix = smooth(cyc - Math.floor(cyc));
-      const glow = 0.75 + 0.25 * lit;
-      ctx.fillStyle = `rgb(${[0, 1, 2].map((c) => Math.round((from[c] * (1 - mix) + to[c] * mix) * glow + 40 * (1 - glow))).join(",")})`;
-      ctx.fillText(char, (col + 0.5) * cell, (row + 0.5) * cell * 1.25);
-    }
+
+  // the stipple: dots land where the year was busy, in a soft cloud around the middle
+  const density = (u: number, v: number) => {
+    const busy = sample(u + 0.1 * Math.sin(v * 4 + p1));
+    const cloud = Math.exp(-(Math.pow((u - 0.5) * 1.3, 2) + Math.pow((v - 0.52) * 1.4, 2)) * 2.0);
+    const ripple = 0.5 + 0.5 * Math.sin(u * 9 * lean + v * 7 + p2 + busy * 4);
+    return Math.min(1, cloud * (0.25 + 0.95 * busy) * (0.45 + 0.75 * ripple) * 1.5);
+  };
+  ctx.fillStyle = "#16151b";
+  for (let i = 0; i < 70000; i++) {
+    const u = rand();
+    const v = rand();
+    if (rand() > Math.pow(density(u, v), 1.35)) continue;
+    ctx.beginPath();
+    ctx.arc(u * W, v * H, 0.8 + rand() * 1.1, 0, 6.2832);
+    ctx.fill();
+  }
+
+  const pick = Math.floor(rand() * MARKS.length);
+  const ink = (i: number) => MARKS[(pick + i * 2) % MARKS.length];
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // a loose line following the commits through the year
+  ctx.strokeStyle = ink(0);
+  ctx.lineWidth = W * 0.012;
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const u = 0.06 + (i / 40) * 0.88;
+    const x = u * W + (rand() - 0.5) * W * 0.012;
+    const y = H * (0.86 - 0.62 * sample(u)) + (rand() - 0.5) * H * 0.02;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // a ring round the busiest week, with a dot inside
+  const top = soft.indexOf(Math.max(...soft));
+  const cx = (0.1 + (top / (n - 1)) * 0.8) * W;
+  const cy = H * (0.2 + rand() * 0.12);
+  ctx.strokeStyle = ink(1);
+  ctx.lineWidth = W * 0.011;
+  ctx.beginPath();
+  for (let i = 0; i <= 26; i++) {
+    const a = (i / 24) * 6.2832;
+    const r = W * 0.085 * (0.88 + rand() * 0.24);
+    const x = cx + Math.cos(a) * r * 1.35;
+    const y = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = ink(2);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, W * 0.035, W * 0.03, rand(), 0, 6.2832);
+  ctx.fill();
+
+  // a wash of colour, and one long thin line across everything
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = ink(3);
+  ctx.beginPath();
+  ctx.ellipse(W * (0.15 + rand() * 0.7), H * (0.55 + rand() * 0.3), W * 0.09, W * 0.05, rand() * 3, 0, 6.2832);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = "#16151b";
+  ctx.lineWidth = W * 0.004;
+  ctx.beginPath();
+  ctx.moveTo(W * (0.3 + rand() * 0.4), 0);
+  ctx.bezierCurveTo(W * rand(), H * 0.35, W * rand(), H * 0.65, W * (0.2 + rand() * 0.6), H);
+  ctx.stroke();
+
   return canvas.toDataURL("image/png");
 }

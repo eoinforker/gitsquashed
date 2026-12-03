@@ -355,7 +355,7 @@ function Stamps({ stats, theme }: SlideProps) {
   return (
     <div className={`${s.body} ${s.center}`}>
       <div className={`${s.in} ${s.lead}`} style={at(100)}>
-        {repos.length ? "every repo gets a stamp, typed out from its own commits." : "no public repos this year."}
+        {repos.length ? "every repo gets a stamp, drawn from its own commits." : "no public repos this year."}
       </div>
       {repos.length > 0 ? (
         <div className={s.stampSheet}>
