@@ -27,6 +27,7 @@ export default function Collect({ format = "post", side = "front", ...card }: La
       <div className={s.shade} />
       <div
         className={s.card}
+        data-float
         style={{
           left: (1080 - COLLECT_W * scale) / 2,
           top,

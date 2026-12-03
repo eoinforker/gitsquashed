@@ -37,6 +37,7 @@
   justify-content: space-between;
   font-size: 28px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .root[data-format="story"] .foot {
   bottom: 150px;
