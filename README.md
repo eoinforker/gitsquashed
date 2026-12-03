@@ -20,7 +20,7 @@ These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 
 - **One look, five colourways.** The year is painted as ribbons drawn from the contribution calendar, so no two cards match. Earlier layouts are still at `/preview/<layout>`.
 - **Two share designs.** The contributor card and the year. Both come in five colourways and three sizes.
-- **Stamps.** Each repository you committed to gets a stamp stippled from its own commits, on the back of the card and in the story.
+- **Stamps.** Each repository you committed to gets a stamp with ASCII creatures living on it, more of them the more you committed, on the back of the card and in the story.
 - **Sound.** A soundtrack made in the browser from your calendar: each day is a note. It can be switched off.
 - **A story first.** Every profile opens with a short tap-through story of the year before the card. It can be skipped or replayed.
 - **An unofficial title.** Each year gets a job title worked out from how it actually went: weekends, streaks, comebacks, one big month.
@@ -88,3 +88,7 @@ GET /api/stats?username=<github-username>&year=<year>
 ## Licence
 
 MIT. The stats API began as the Git Wrapped API by gabriel-pineda, also MIT. See `LICENSE`.
+
+## Credits
+
+The creatures on the stamps are drawn by [ASCII Life Engine](https://github.com/howdeploy/ascii-life-engine) by howdeploy, used under the MIT licence. Its licence is in `public/vendor/ascii-life.LICENSE.txt`.

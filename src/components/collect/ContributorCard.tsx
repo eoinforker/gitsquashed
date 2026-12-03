@@ -16,6 +16,8 @@ interface Props {
   theme: Theme;
   avatarUrl?: string;
   side?: "front" | "back";
+  /** Let the stamps on the back move. Leave off while the back is out of sight. */
+  live?: boolean;
 }
 
 /** The card's foil: the colourway's inks, lifted towards white, run top to bottom. */
@@ -76,7 +78,7 @@ function Days({ stats }: { stats: Stats }) {
  * The contributor card: a collectible with a foil stub. The front is who you were this year,
  * the back is the evidence. Always drawn at 720 x 1008 and scaled by whatever holds it.
  */
-export default function ContributorCard({ stats, username, theme, avatarUrl, side = "front" }: Props) {
+export default function ContributorCard({ stats, username, theme, avatarUrl, side = "front", live = false }: Props) {
   const who = persona(stats);
   const best = bestDay(stats);
   const length = who.title.length;
@@ -108,7 +110,7 @@ export default function ContributorCard({ stats, username, theme, avatarUrl, sid
           {stats.repos?.length ? (
             <div className={s.stamps}>
               {stats.repos.slice(0, 4).map((repo) => (
-                <RepoStamp key={repo.owner + repo.name} repo={repo} year={stats.year} size={116} theme={theme} />
+                <RepoStamp key={repo.owner + repo.name} repo={repo} year={stats.year} size={116} live={live} />
               ))}
             </div>
           ) : (

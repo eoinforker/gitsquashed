@@ -349,20 +349,20 @@ function Languages({ stats }: SlideProps) {
   );
 }
 
-function Stamps({ stats, theme }: SlideProps) {
+function Stamps({ stats }: SlideProps) {
   const repos = (stats.repos ?? []).slice(0, 4);
   const turns = [-4, 3, 2.5, -3];
   return (
     <div className={`${s.body} ${s.center}`}>
       <div className={`${s.in} ${s.lead}`} style={at(100)}>
-        {repos.length ? "every repo gets a stamp, drawn from its own commits." : "no public repos this year."}
+        {repos.length ? "every repo gets a stamp, and something to live on it." : "no public repos this year."}
       </div>
       {repos.length > 0 ? (
         <div className={s.stampSheet}>
           {repos.map((repo, i) => (
             <div key={repo.owner + repo.name} className={s.stampDrop} style={{ ...at(700 + i * 260), ["--turn" as string]: `${turns[i]}deg` }}>
               <Px w={186} h={242}>
-                <RepoStamp repo={repo} year={stats.year} size={186} theme={theme} />
+                <RepoStamp repo={repo} year={stats.year} size={186} />
               </Px>
             </div>
           ))}
@@ -374,7 +374,7 @@ function Stamps({ stats, theme }: SlideProps) {
       )}
       {repos.length > 0 && (
         <div className={`${s.in} ${s.line}`} style={at(900 + repos.length * 260)}>
-          face value: commits. no refunds.
+          more commits, more company.
         </div>
       )}
     </div>
