@@ -11,7 +11,8 @@ import {
 } from "@/lib/stats";
 import { persona } from "@/lib/persona";
 import type { Theme } from "@/components/card/types";
-import { Arch, Burst, Grain, Tape, Wordmark } from "@/components/card/parts";
+import { Arch, Burst, Grain, Wordmark } from "@/components/card/parts";
+import { paintYear } from "@/components/card/layouts/Melt";
 import s from "./Story.module.css";
 
 export interface StoryProps {
@@ -21,6 +22,8 @@ export interface StoryProps {
   avatarUrl?: string;
   /** Called when the last slide finishes or the viewer skips. */
   onDone: () => void;
+  /** How the calendar slide draws the year: one square per day, or the usual ribbons. */
+  calendar?: "days" | "ribbons";
 }
 
 const SLIDES = 8;
@@ -62,53 +65,6 @@ function useCountUp(target: number, ms: number, animate: boolean, delay: number)
   return { value, done };
 }
 
-type FigureKind = "tunnel" | "fan" | "stairs" | "spiral";
-
-/**
- * The living background: a stack of contribution squares, each a little smaller and
- * turned a little further than the last, slowly swaying. One system, four arrangements.
- * `burst` holds the squares back, then throws them open (used for the verdict).
- */
-function Figure({ kind, burst = false, colors }: { kind: FigureKind; burst?: boolean; colors?: string[] }) {
-  const count = kind === "stairs" ? 9 : kind === "fan" ? 11 : 13;
-  const layers = Array.from({ length: count }, (_, i) => {
-    const t = i / (count - 1);
-    let transform = "";
-    if (kind === "tunnel") transform = `translate(-50%, -50%) rotate(${i * 8}deg) scale(${Math.pow(0.865, i).toFixed(4)})`;
-    if (kind === "spiral") transform = `translate(-50%, -50%) rotate(${i * 19}deg) translateX(calc(var(--u) * ${(i * 3.4).toFixed(1)})) scale(${Math.pow(0.9, i).toFixed(4)})`;
-    if (kind === "fan") transform = `rotate(${-i * 7.5}deg) scale(${(1 - i * 0.03).toFixed(3)})`;
-    if (kind === "stairs") transform = `translate(calc(var(--u) * ${i * 9}), calc(var(--u) * ${-i * 9}))`;
-    const background = colors
-      ? colors[i % colors.length]
-      : kind === "stairs"
-        ? // the steps fade as they climb, so the words above them stay clear
-          `color-mix(in srgb, var(--c2) ${Math.round(30 - t * 25)}%, var(--bgc))`
-        : `color-mix(in srgb, var(--c2) ${Math.round(7 + t * 34)}%, var(--bgc))`;
-    return (
-      <div
-        key={i}
-        className={`${s.layer} ${burst ? s.layerBurst : ""}`}
-        style={{ transform, ["--d" as string]: `${1150 + i * 38}ms` }}
-      >
-        <i style={{ background, animationDelay: `${-i * 0.55}s` }} />
-      </div>
-    );
-  });
-  return (
-    <div className={`${s.figure} ${s["fig_" + kind]}`} aria-hidden>
-      <div className={s.figTurn}>
-        <div className={s.figBreathe}>{layers}</div>
-      </div>
-    </div>
-  );
-}
-
-const FIGURES: FigureKind[] = ["fan", "tunnel", "stairs", "spiral", "fan", "stairs", "tunnel", "spiral"];
-/** The verdict throws its squares open in full colour. */
-const VERDICT_COLORS = ["var(--t-violet)", "var(--t-pink)", "var(--t-sun)", "var(--t-lime)", "var(--t-sky)"].map(
-  (c) => `color-mix(in srgb, ${c} 50%, #100f2c)`
-);
-
 /** Parts sized in px, scaled with the stage. `w` and `h` are the size at a 480px stage. */
 function Px({ w, h, className, style, children }: {
   w: number;
@@ -138,10 +94,8 @@ interface SlideProps extends StoryProps {
 function Intro({ stats, username, avatarUrl }: SlideProps) {
   return (
     <div className={`${s.body} ${s.center}`}>
-      <div className={s.in} style={at(80)}>
-        <Px w={220} h={48} className={s.introTape}>
-          <Tape rotate={-4}>your year on github</Tape>
-        </Px>
+      <div className={`${s.in} ${s.cap} ${s.introLabel}`} style={at(80)}>
+        your year on github
       </div>
       <div className={`${s.pop} ${s.introStamp}`} style={at(260)}>
         <Px w={196} h={228}>
@@ -191,12 +145,45 @@ function Total({ stats, still, shift }: SlideProps) {
   );
 }
 
-function Calendar({ stats }: SlideProps) {
+/** The year as one square per day, in order, fifteen across, filling the screen. */
+function EveryDay({ stats }: SlideProps) {
+  const counts = stats.calendarData.map((d) => d.contributionCount);
+  const sorted = counts.filter((c) => c > 0).sort((a, b) => a - b);
+  const cut = (q: number) => sorted[Math.floor((sorted.length - 1) * q)] ?? 1;
+  const top = Math.max(...counts, 1);
+  const level = (c: number) =>
+    c === 0 ? 0 : c === top ? 5 : c <= cut(0.25) ? 1 : c <= cut(0.5) ? 2 : c <= cut(0.8) ? 3 : 4;
+  const active = activeDays(stats);
+  const off = stats.calendarData.length - active;
+  return (
+    <>
+      <div className={s.dayGrid} aria-hidden>
+        {counts.map((c, i) => (
+          <i key={i} className={`${s.grow} ${s["q" + level(c)]}`} style={at(250 + Math.floor(i / 15) * 55 + (i % 15) * 8)} />
+        ))}
+      </div>
+      <div className={`${s.in} ${s.dayPanel}`} style={at(1900)}>
+        <div className={s.lead}>every square is a day. you showed up for</div>
+        <div className={`uw-serif ${s.big}`}>
+          {active} <span>days</span>
+        </div>
+        <div className={s.line}>
+          that&rsquo;s {showUpRate(stats)}% of the year so far.
+          {off > 0 ? ` the other ${off} were for thinking.` : " not one day off."}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Calendar(props: SlideProps) {
+  const { stats } = props;
   const cols = heatColumns(stats);
   const half = Math.ceil(cols.length / 2);
   const rows = [cols.slice(0, half), cols.slice(half)];
   const active = activeDays(stats);
   const off = stats.calendarData.length - active;
+  if (props.calendar !== "ribbons") return <EveryDay {...props} />;
   return (
     <div className={s.body}>
       <div className={`${s.in} ${s.lead}`} style={at(80)}>
@@ -236,7 +223,7 @@ function Biggest({ stats }: SlideProps) {
     <div className={s.body}>
       <div className={`${s.pop} ${s.burstSpot}`} style={at(1250)}>
         <Px w={150} h={150}>
-          <Burst size={150} fill="var(--ink)" points={16}>
+          <Burst size={150} fill="var(--pop)" points={16}>
             <span className={`uw-type ${s.burstText}`}>{best.label}</span>
           </Burst>
         </Px>
@@ -330,12 +317,11 @@ function Languages({ stats }: SlideProps) {
 function Verdict({ stats }: SlideProps) {
   const p = persona(stats);
   const size = p.title.length <= 14 ? 17 : p.title.length <= 24 ? 14 : p.title.length <= 34 ? 11.5 : 9.6;
-  const tones = [s.chipSun, s.chipLime, s.chipSky];
   return (
     <div className={s.body}>
       <div className={`${s.pop} ${s.verdictBurst}`} style={at(1550)}>
         <Px w={120} h={120}>
-          <Burst size={120} fill="var(--t-pink)" points={14}>
+          <Burst size={120} fill="var(--pop)" points={14}>
             <span className={`uw-serif ${s.burstYear}`}>{stats.year}</span>
           </Burst>
         </Px>
@@ -358,7 +344,7 @@ function Verdict({ stats }: SlideProps) {
       </div>
       <div className={s.chipRow}>
         {p.traits.map((t, i) => (
-          <span key={t} className={`${s.chip} ${s.pop} ${tones[i % 3]}`} style={at(1850 + i * 110)}>
+          <span key={t} className={`${s.chip} ${s.pop}`} style={at(1850 + i * 110)}>
             {t}
           </span>
         ))}
@@ -379,7 +365,7 @@ function Outro({ onDone }: SlideProps) {
         </div>
       </div>
       <div className={`${s.in} ${s.line}`} style={at(1150)}>
-        five layouts, five colours. yours to post.
+        five colours, three sizes. yours to post.
       </div>
       <button type="button" className={`${s.pop} ${s.cta}`} style={at(1450)} onClick={onDone}>
         make my card
@@ -405,6 +391,12 @@ export default function Story(props: StoryProps) {
   const [arriving, setArriving] = useState(false);
   const [still, setStill] = useState(false);
   const [scale, setScale] = useState(390 / 480);
+
+  // Four takes on the year's ribbons, shared between the slides.
+  const [fields, setFields] = useState<string[]>([]);
+  useEffect(() => {
+    setFields([0, 1, 2, 3].map((seed) => paintYear(props.stats, theme, 270, 540, 9, seed)));
+  }, [props.stats, theme]);
 
   const stage = useRef<HTMLDivElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
@@ -559,7 +551,11 @@ export default function Story(props: StoryProps) {
               style={{ ["--shift" as string]: `${shift}ms` }}
             >
               <div className={s.sheet} />
-              <Figure kind={FIGURES[i]} burst={i === 6} colors={i === 6 ? VERDICT_COLORS : undefined} />
+              {!(i === 2 && props.calendar !== "ribbons") && (
+                <div className={`${s.figure} ${s.ribbons} ${s["m" + i]}`} aria-hidden>
+                  {fields.length > 0 && <img src={fields[i % 4]} alt="" />}
+                </div>
+              )}
               <div className={s.content}>
                 <Body {...props} still={still} shift={shift} />
               </div>
@@ -567,7 +563,7 @@ export default function Story(props: StoryProps) {
           );
         })}
 
-        <Grain />
+        <Grain dark />
 
         <div className={s.bars} aria-hidden>
           {Array.from({ length: SLIDES }, (_, i) => (

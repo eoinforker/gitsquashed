@@ -10,10 +10,20 @@ export type Theme = (typeof THEMES)[number];
 export const CARD_W = 1080;
 export const CARD_H = 1350;
 
+/** The sizes a card can be saved at. Every one is 1080 wide. */
+export const FORMATS = {
+  story: { label: "story 9:16", height: 1920 },
+  post: { label: "post 4:5", height: CARD_H },
+  square: { label: "square 1:1", height: 1080 },
+} as const;
+export type Format = keyof typeof FORMATS;
+
 export interface LayoutProps {
   stats: Stats;
   username: string;
   theme: Theme;
   /** Where the avatar comes from. Leave out to show the first letter of the name. */
   avatarUrl?: string;
+  /** Only the melt layout draws itself at every size; the others are always post size. */
+  format?: Format;
 }

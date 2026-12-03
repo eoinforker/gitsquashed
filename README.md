@@ -2,26 +2,23 @@
 
 Your year on GitHub, squashed into one card.
 
-Type a username and gitsquashed turns the year's contribution graph into a share card: the totals, the streaks, the busiest day, the languages, an unofficial job title, and a few dry facts. Pick a layout and a colour, then save a 1080 x 1350 image for LinkedIn, Instagram or anywhere else.
+Type a username and gitsquashed turns the year's contribution graph into a share card: the totals, the streaks, the busiest day, the languages, an unofficial job title, and a few dry facts. Pick a colour and a size, then save the image for LinkedIn, Instagram or anywhere else.
 
 ## Examples
 
 These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 
 <p>
-  <img src="docs/finale.jpg" width="270" alt="Finale card: the year drawn as a disc, with top languages, busiest months, contributions and longest streak" />
-  <img src="docs/tiles.jpg" width="270" alt="Tiles card: cut-paper stickers led by an unofficial title" />
-  <img src="docs/torn.jpg" width="270" alt="Torn card: large serif numbers above a torn sheet of facts" />
+  <img src="docs/story.jpg" width="230" alt="Story size: the contribution year painted as glowing ribbons behind the profile stamp, with four facts below" />
+  <img src="docs/post.jpg" width="270" alt="Post size of the same card" />
+  <img src="docs/square.jpg" width="270" alt="Square size of the same card" />
 </p>
 <p>
-  <img src="docs/ribbon.jpg" width="270" alt="Ribbon card: a striped ribbon looping around the avatar, headlined by the biggest day" />
-  <img src="docs/deadpan.jpg" width="270" alt="Deadpan card: one large number and three dry facts" />
-  <img src="docs/melt.jpg" width="270" alt="Melt card: the contribution year painted as glowing ribbons behind the profile stamp" />
 </p>
 
 ## What you get
 
-- **Six layouts.** `finale`, `melt`, `torn`, `tiles`, `ribbon` and `deadpan`.
+- **One look, five colourways.** The year is painted as ribbons drawn from the contribution calendar, so no two cards match. Earlier layouts are still at `/preview/<layout>`.
 - **A story first.** Every profile opens with a short tap-through story of the year before the card. It can be skipped or replayed.
 - **An unofficial title.** Each year gets a job title worked out from how it actually went: weekends, streaks, comebacks, one big month.
 - **Code twins.** Add a second username to get a card for the pair, with a score for how alike the two years were.

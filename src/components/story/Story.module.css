@@ -24,96 +24,20 @@
   cursor: pointer;
 }
 
-/* one colour pair per slide: the sheet, and the colour its squares step towards */
-.bg0 {
-  --bgc: var(--paper);
-  --c2: var(--accent);
-  --fg: var(--ink);
-  --bar: var(--ink);
-}
-.bg1 {
-  --bgc: var(--accent);
-  --c2: #15143a;
-  --fg: var(--on-accent);
-  --bar: var(--on-accent);
-}
-.bg2 {
-  --bgc: #15143a;
-  --c2: var(--pop);
-  --fg: #f3efe6;
-  --bar: #f3efe6;
-}
-.bg3 {
-  --bgc: var(--t-sun);
-  --c2: var(--t-pink);
-  --fg: var(--ink);
-  --bar: var(--ink);
-}
-.bg4 {
-  --bgc: var(--t-pink);
-  --c2: var(--t-violet);
-  --fg: var(--ink);
-  --bar: var(--ink);
-}
-.bg5 {
-  --bgc: var(--t-lime);
-  --c2: var(--t-sky);
-  --fg: var(--ink);
-  --bar: var(--ink);
-}
-.bg6 {
-  --bgc: #100f2c;
-  --c2: var(--pop);
-  --fg: #f3efe6;
-  --bar: #f3efe6;
-}
+/* every slide is the same dark sheet; the ribbons carry the colour */
+.bg0,
+.bg1,
+.bg2,
+.bg3,
+.bg4,
+.bg5,
+.bg6,
 .bg7 {
-  --bgc: var(--accent);
-  --c2: #15143a;
-  --fg: var(--on-accent);
-  --bar: var(--on-accent);
+  --bgc: #151419;
+  --fg: var(--pop);
+  --bar: var(--pop);
 }
 
-/* progress */
-.bars {
-  position: absolute;
-  top: calc(var(--u) * 3.2);
-  left: calc(var(--u) * 4);
-  right: calc(var(--u) * 4);
-  display: flex;
-  gap: calc(var(--u) * 1);
-  pointer-events: none;
-}
-.bar {
-  flex: 1;
-  height: 3px;
-  border-radius: 3px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--bar) 24%, transparent);
-}
-.barFill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--bar);
-  transform-origin: left center;
-}
-.skip {
-  position: absolute;
-  top: calc(var(--u) * 6);
-  right: calc(var(--u) * 4);
-  padding: calc(var(--u) * 1.4) calc(var(--u) * 3);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bar) 12%, transparent);
-  color: var(--bar);
-  font-family: var(--sans);
-  font-size: calc(var(--u) * 3.5);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-}
-
-/* slide frame: a sheet of colour, the living figure, then the words */
 .slide {
   position: absolute;
   inset: 0;
@@ -596,11 +520,12 @@
   letter-spacing: -0.02em;
   line-height: 1;
   white-space: nowrap;
-  color: #15143a;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.45) var(--fg);
 }
 .chipSolid {
   background: var(--fg);
-  color: var(--accent);
+  color: #151419;
 }
 .chipSun {
   background: var(--t-sun);
@@ -703,7 +628,8 @@
   right: calc(var(--u) * 6);
 }
 .burstText {
-  color: #f3efe6;
+  color: #151419;
+  font-weight: 700;
   font-size: 21px;
   transform: rotate(8deg);
 }
@@ -756,9 +682,8 @@
   align-self: flex-start;
   max-width: 100%;
   padding: calc(var(--u) * 5.5) calc(var(--u) * 6) calc(var(--u) * 6.5);
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: calc(var(--u) * 1.8) calc(var(--u) * 1.8) 0 var(--t-pink);
+  background: var(--pop);
+  color: #151419;
   transform: rotate(-3deg);
   /* slightly uneven, like a cut label */
   clip-path: polygon(0 3%, 2% 0, 98.5% 1.5%, 100% 5%, 99% 96%, 97% 100%, 1.5% 98.5%, 0 95%);
@@ -774,7 +699,7 @@
   font-weight: 550;
   letter-spacing: -0.02em;
   line-height: 1.24;
-  text-shadow: 0 0 calc(var(--u) * 3) #100f2c, 0 0 calc(var(--u) * 1.2) #100f2c;
+  text-shadow: 0 0 calc(var(--u) * 3) #151419, 0 0 calc(var(--u) * 1.2) #151419;
 }
 
 /* 7: outro */
@@ -791,11 +716,128 @@
   padding: calc(var(--u) * 4.6) calc(var(--u) * 8);
   border-radius: 999px;
   background: var(--fg);
-  color: var(--accent);
+  color: #151419;
   font-family: var(--sans);
   font-size: calc(var(--u) * 5.6);
   font-weight: 800;
   letter-spacing: -0.025em;
   cursor: pointer;
   box-shadow: 0 calc(var(--u) * 1.2) 0 color-mix(in srgb, var(--fg) 45%, transparent);
+}
+
+/* ---------- one style: dark sheet, heavy sans, ribbons made from the year ---------- */
+
+.stage :global(.uw-serif) {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-variation-settings: normal;
+}
+.introLabel {
+  margin-bottom: calc(var(--u) * 7);
+  font-size: calc(var(--u) * 4.4);
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.ribbons {
+  overflow: hidden;
+}
+.ribbons img {
+  max-width: none;
+  position: absolute;
+  left: -15%;
+  top: -10%;
+  width: 130%;
+  height: 120%;
+  animation: drift 13s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translate(-4%, -3%) scale(1);
+    filter: hue-rotate(-22deg);
+  }
+  to {
+    transform: translate(4%, 3%) scale(1.14);
+    filter: hue-rotate(24deg);
+  }
+}
+/* where the ribbons show on each slide */
+.m0,
+.m7 {
+  -webkit-mask-image: radial-gradient(ellipse 88% 40% at 50% 50%, transparent 58%, #000 100%);
+  mask-image: radial-gradient(ellipse 88% 40% at 50% 50%, transparent 58%, #000 100%);
+}
+.m1,
+.m6 {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 14%, transparent 30%, transparent 72%, #000 92%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 14%, transparent 30%, transparent 72%, #000 92%);
+}
+.m2 {
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 6%, transparent 22%);
+  mask-image: linear-gradient(to top, #000 0%, #000 6%, transparent 22%);
+}
+.m3 {
+  -webkit-mask-image: radial-gradient(circle at 88% 10%, #000 0%, #000 24%, transparent 56%);
+  mask-image: radial-gradient(circle at 88% 10%, #000 0%, #000 24%, transparent 56%);
+}
+.m4 {
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 10%, transparent 30%);
+  mask-image: linear-gradient(to top, #000 0%, #000 10%, transparent 30%);
+}
+.m5 {
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, #000 26%, transparent 58%);
+  mask-image: radial-gradient(circle at 100% 100%, #000 0%, #000 26%, transparent 58%);
+}
+
+/* 2: every day */
+.dayGrid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  align-content: start;
+  gap: calc(var(--u) * 0.7);
+  padding: calc(var(--u) * 9) calc(var(--u) * 1) 0;
+}
+.dayGrid i {
+  aspect-ratio: 1;
+  border-radius: 24%;
+  transform-origin: center;
+}
+.q0 {
+  background: color-mix(in srgb, var(--pop) 11%, #151419);
+}
+.q1 {
+  background: color-mix(in srgb, var(--pop) 34%, #151419);
+}
+.q2 {
+  background: color-mix(in srgb, var(--pop) 58%, #151419);
+}
+.q3 {
+  background: color-mix(in srgb, var(--pop) 80%, #151419);
+}
+.q4 {
+  background: var(--pop);
+}
+.q5 {
+  background: #fff;
+  box-shadow: 0 0 calc(var(--u) * 4) #fff;
+}
+.dayPanel {
+  position: absolute;
+  left: calc(var(--u) * 5);
+  right: calc(var(--u) * 5);
+  bottom: calc(var(--u) * 9);
+  padding: calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 7);
+  border-radius: calc(var(--u) * 7);
+  background: #151419;
+  box-shadow: 0 0 0 calc(var(--u) * 0.45) color-mix(in srgb, var(--pop) 35%, #151419),
+    0 calc(var(--u) * 6) calc(var(--u) * 14) rgba(0, 0, 0, 0.6);
+}
+.dayPanel .lead {
+  font-size: calc(var(--u) * 5.2);
+}
+.dayPanel .line {
+  margin-top: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 4.4);
 }

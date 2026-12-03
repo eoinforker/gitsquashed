@@ -1,5 +1,5 @@
 import { ComponentType, forwardRef } from "react";
-import { CARD_H, CARD_W, Layout, LayoutProps } from "./card/types";
+import { CARD_W, FORMATS, Layout, LayoutProps } from "./card/types";
 import Torn from "./card/layouts/Torn";
 import Tiles from "./card/layouts/Tiles";
 import Finale from "./card/layouts/Finale";
@@ -23,8 +23,9 @@ const Card = forwardRef<HTMLDivElement, LayoutProps & { layout: Layout }>(functi
   ref
 ) {
   const Body = BODIES[layout];
+  const height = FORMATS[layout === "melt" ? props.format ?? "post" : "post"].height;
   return (
-    <div ref={ref} className="uw-card" data-theme={props.theme} style={{ width: CARD_W, height: CARD_H }}>
+    <div ref={ref} className="uw-card" data-theme={props.theme} style={{ width: CARD_W, height }}>
       <Body {...props} />
     </div>
   );

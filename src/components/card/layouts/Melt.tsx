@@ -18,7 +18,7 @@ const INKS: Record<Theme, number[][]> = {
  * Paints the contribution calendar as a soft contour map: each week is a column, each weekday
  * a row, busy stretches become bright rings. Returns a data URL so it survives image export.
  */
-export function paintYear(stats: Stats, theme: Theme, W = 540, H = 400, fadeFrom = 0.92): string {
+export function paintYear(stats: Stats, theme: Theme, W = 540, H = 400, fadeFrom = 0.92, seed = 0): string {
   const cols = heatColumns(stats);
   const nx = cols.length;
   const at = (x: number, y: number) => cols[Math.max(0, Math.min(nx - 1, x))][Math.max(0, Math.min(6, y))] / 4;
@@ -60,9 +60,10 @@ export function paintYear(stats: Stats, theme: Theme, W = 540, H = 400, fadeFrom
       const u = px / W;
       const v = py / H;
       // Bend the sampling so the bands swirl instead of sitting in a grid.
-      const bu = u + 0.07 * Math.sin(v * 5.1 + u * 2.3);
-      const bv = v + 0.12 * Math.sin(u * 6.3 + 1.7);
-      const level = sample(bu, bv) + 0.2 * Math.sin(u * 3.1 - v * 2.2 + 0.6) + 0.25;
+      const bu = u + 0.07 * Math.sin(v * 5.1 + u * 2.3 + seed * 1.7);
+      const bv = v + 0.12 * Math.sin(u * 6.3 + 1.7 + seed * 2.3);
+      // Odd seeds run the year top to bottom instead of left to right.
+      const level = (seed % 2 ? sample(bv, bu) : sample(bu, bv)) + 0.2 * Math.sin(u * 3.1 - v * 2.2 + 0.6 + seed) + 0.25;
       // Ribbons: lit zones with dark gaps between, colours cycling inside each lit zone.
       const lit = Math.pow(0.5 + 0.5 * Math.cos(6.2832 * (level * 1.25 + 0.05)), 1.6);
       const turn = (((level * 5) % 1) + 1) % 1 * inks.length;
@@ -85,17 +86,20 @@ export function paintYear(stats: Stats, theme: Theme, W = 540, H = 400, fadeFrom
 }
 
 /** Dark card: the year melted into a contour map, the profile stamp on top, four facts below. */
-export default function Melt({ stats, username, theme, avatarUrl }: LayoutProps) {
+const FIELD_H = { story: 600, post: 400, square: 280 };
+const STAMP = { story: 560, post: 430, square: 300 };
+
+export default function Melt({ stats, username, theme, avatarUrl, format = "post" }: LayoutProps) {
   const [field, setField] = useState("");
-  useEffect(() => setField(paintYear(stats, theme)), [stats, theme]);
+  useEffect(() => setField(paintYear(stats, theme, 540, FIELD_H[format])), [stats, theme, format]);
   const who = persona(stats);
   const languages = stats.topLanguages.slice(0, 3);
 
   return (
-    <div className={s.root}>
+    <div className={s.root} data-format={format}>
       {field && <img className={s.field} src={field} alt="" />}
       <div className={s.stamp}>
-        <Arch username={username} url={avatarUrl} size={430} />
+        <Arch username={username} url={avatarUrl} size={STAMP[format]} />
       </div>
 
       <div className={s.facts}>

@@ -75,3 +75,67 @@
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+
+/* story, 1080 x 1920 */
+.root[data-format="story"] .field {
+  height: 1200px;
+}
+.root[data-format="story"] .stamp {
+  left: 260px;
+  top: 250px;
+}
+.root[data-format="story"] .facts {
+  top: 1110px;
+  gap: 64px 48px;
+}
+.root[data-format="story"] .facts span {
+  font-size: 30px;
+}
+.root[data-format="story"] .facts b {
+  font-size: 62px;
+}
+.root[data-format="story"] .facts .big {
+  font-size: 108px;
+}
+.root[data-format="story"] .facts li {
+  font-size: 46px;
+}
+.root[data-format="story"] .foot {
+  bottom: 150px;
+  font-size: 32px;
+}
+
+/* square, 1080 x 1080 */
+.root[data-format="square"] .field {
+  height: 560px;
+}
+.root[data-format="square"] .stamp {
+  left: 390px;
+  top: 72px;
+}
+.root[data-format="square"] .facts {
+  top: 540px;
+  gap: 26px 48px;
+}
+.root[data-format="square"] .facts span {
+  font-size: 23px;
+}
+.root[data-format="square"] .facts b {
+  font-size: 44px;
+  margin-top: 4px;
+}
+.root[data-format="square"] .facts .big {
+  font-size: 76px;
+}
+.root[data-format="square"] .facts li {
+  font-size: 34px;
+  margin-top: 0;
+}
+.root[data-format="square"] .facts .small {
+  font-size: 22px;
+  margin-top: 4px;
+}
+.root[data-format="square"] .foot {
+  bottom: 44px;
+  font-size: 25px;
+}

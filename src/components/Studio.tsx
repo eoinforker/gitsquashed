@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import Card, { CARD_H, CARD_W, LAYOUTS, Layout, THEMES, Theme } from "@/components/Card";
-import { Grain, Wordmark } from "@/components/card/parts";
+import Card, { CARD_W, FORMATS, Format, THEMES, Theme } from "@/components/Card";
 import { BRAND } from "@/lib/brand";
 import { downloadBlob, elementToPng } from "@/lib/exportImage";
 import type { Stats } from "@/lib/stats";
@@ -13,14 +12,6 @@ export const SWATCH: Record<Theme, string> = {
   sun: "#ffb627",
 };
 
-/** The sizes a card can be saved at. Every one is 1080 wide. */
-const FORMATS = {
-  story: { label: "story 9:16", height: 1920 },
-  post: { label: "post 4:5", height: CARD_H },
-  square: { label: "square 1:1", height: 1080 },
-} as const;
-type Format = keyof typeof FORMATS;
-
 interface Props {
   stats: Stats;
   username: string;
@@ -31,9 +22,8 @@ interface Props {
   caption?: string;
 }
 
-/** The card with its controls: layout, colour, size, and share. */
+/** The card with its controls: colour, size, and share. */
 export default function Studio({ stats, username, avatarUrl, theme, onTheme, caption }: Props) {
-  const [layout, setLayout] = useState<Layout>("finale");
   const [format, setFormat] = useState<Format>("story");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -42,9 +32,6 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
   const frame = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
-  // The site's address is only known in the browser.
-  const [host, setHost] = useState("");
-  useEffect(() => setHost(window.location.host), []);
   useEffect(() => {
     const el = frame.current;
     if (!el) return;
@@ -109,52 +96,20 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
       flash("link copied.");
     });
 
-  const cardProps = { stats, username, layout, theme, avatarUrl };
+  const cardProps = { stats, username, layout: "melt" as const, theme, avatarUrl, format };
 
   return (
     <div className="st">
       <div className="st-stage" data-format={format}>
         <div className="st-frame" ref={frame} style={{ aspectRatio: `${CARD_W} / ${height}` }}>
           <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-            {format === "post" ? (
-              <Card ref={card} {...cardProps} />
-            ) : (
-              <div
-                ref={card}
-                className={`uw-card st-mat st-mat-${format}`}
-                data-theme={theme}
-                style={{ width: CARD_W, height }}
-              >
-                {format === "story" && (
-                  <div className="st-story-top">
-                    <Wordmark size={64} />
-                    <span>{stats.year}</span>
-                  </div>
-                )}
-                <div className="st-mat-card">
-                  <Card {...cardProps} />
-                </div>
-                {format === "story" && (
-                  <div className="st-story-foot">{host ? `see yours at ${host}` : ""}</div>
-                )}
-                <Grain dark />
-              </div>
-            )}
+            <Card ref={card} {...cardProps} />
           </div>
         </div>
         {caption && <div className="st-caption">{caption}</div>}
       </div>
 
       <div className="st-controls">
-        <div className="st-label">layout</div>
-        <div className="st-seg">
-          {LAYOUTS.map((l) => (
-            <button key={l} type="button" aria-pressed={l === layout} onClick={() => setLayout(l)}>
-              {l}
-            </button>
-          ))}
-        </div>
-
         <div className="st-label">colour</div>
         <div className="st-swatches">
           {THEMES.map((t) => (

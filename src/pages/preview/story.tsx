@@ -1,15 +1,35 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Story from "@/components/story/Story";
 import { demoStats } from "@/lib/demo";
 import { THEMES, Theme } from "@/components/card/types";
+import type { Stats } from "@/lib/stats";
 
-/** The story on its own with example numbers. ?theme=pink picks a colour, ?slide=3 opens on a slide. */
+/**
+ * The story on its own. ?theme=pink picks a colour, ?slide=3 opens on a slide,
+ * ?cal=ribbons swaps the calendar slide, ?user=name loads a real profile.
+ */
 export default function Page() {
   const { query } = useRouter();
   const theme = (THEMES as readonly string[]).includes(String(query.theme))
     ? (query.theme as Theme)
     : "violet";
-  const stats = useMemo(() => demoStats(), []);
-  return <Story stats={stats} username="ada" theme={theme} onDone={() => {}} />;
+  const user = typeof query.user === "string" ? query.user : "";
+  const [stats, setStats] = useState<Stats>(() => demoStats());
+  useEffect(() => {
+    if (!user) return;
+    fetch(`/api/stats?username=${user}`)
+      .then((r) => r.json())
+      .then((d) => d.calendarData && setStats(d));
+  }, [user]);
+  return (
+    <Story
+      stats={stats}
+      username={user || "ada"}
+      avatarUrl={user ? `/api/avatar?username=${user}` : undefined}
+      theme={theme}
+      calendar={query.cal === "ribbons" ? "ribbons" : "days"}
+      onDone={() => {}}
+    />
+  );
 }
