@@ -18,9 +18,9 @@
   --tint: #d9d0ff;
   --pop: #b9a8ff;
   /* type */
-  --serif: "Fraunces Variable", Georgia, serif;
-  --sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --type: "Courier Prime", "Courier New", monospace;
+  --serif: "Gramercy Display", "Allo", Georgia, serif;
+  --sans: "Diatype", "Allo", system-ui, sans-serif;
+  --type: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
   position: relative;
   overflow: hidden;
   background: var(--paper);
@@ -176,4 +176,29 @@
 .uw-grain-dark {
   opacity: 0.22;
   mix-blend-mode: overlay;
+}
+
+/* the ribbons behind a stamp's animal drift slowly */
+.stamp-field {
+  position: absolute;
+  left: -20%;
+  top: -20%;
+  width: 140%;
+  height: 140%;
+  max-width: none;
+  animation: stampDrift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes stampDrift {
+  from {
+    transform: translate(-9%, 8%) rotate(-4deg) scale(1);
+  }
+  to {
+    transform: translate(9%, -8%) rotate(5deg) scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp-field {
+    animation: none;
+  }
 }

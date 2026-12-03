@@ -20,7 +20,7 @@ These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 
 - **One look, five colourways.** The year is painted as ribbons drawn from the contribution calendar, so no two cards match. Earlier layouts are still at `/preview/<layout>`.
 - **Two share designs.** The contributor card and the year. Both come in five colourways and three sizes.
-- **Stamps.** Each repository you committed to gets a stamp: a halftone animal or pond find on its own colour, on the back of the card and in the story.
+- **Stamps.** Each repository you committed to gets a stamp: an animal, plant or pond find over that repository's own year, painted as drifting ribbons. They sit on the back of the card and in the story.
 - **Sound.** Put an audio file at `public/music/track.mp3` and the story plays it on a loop, with a button to switch it off. Without the file there is no sound and no button.
 - **A story first.** Every profile opens with a short tap-through story of the year before the card. It can be skipped or replayed.
 - **An unofficial title.** Each year gets a job title worked out from how it actually went: weekends, streaks, comebacks, one big month.
@@ -87,3 +87,9 @@ GET /api/stats?username=<github-username>&year=<year>
 ## Licence
 
 MIT. The stats API began as the Git Wrapped API by gabriel-pineda, also MIT. See `LICENSE`.
+
+## Type
+
+The site ships with Allo by Josh Puckett, under the SIL Open Font License (`public/fonts/allo`). Licensed faces are picked up from `public/fonts/licensed` when their files are there; that folder is not kept in the repository. See its `README.txt` for the file names.
+
+A few stamps use moving pictures from [ascii.rest](https://github.com/bas3line/ascii) by bas3line, under the MIT licence.

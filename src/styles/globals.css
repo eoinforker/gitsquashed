@@ -9,14 +9,14 @@
   --line: rgba(239, 234, 224, 0.16);
   --lift: #1d1c23;
   --hi: #b9a8ff;
-  --display: "Fraunces Variable", Georgia, serif;
+  --display: "Gramercy Display", "Allo", Georgia, serif;
 }
 
 html,
 body {
   background: var(--page);
   color: var(--text);
-  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  font-family: "Diatype", "Allo", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
@@ -85,7 +85,7 @@ body {
   }
 }
 .pg-kicker {
-  font-family: "Courier Prime", ui-monospace, monospace;
+  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -318,7 +318,7 @@ body {
 }
 .st-label {
   margin: 20px 0 9px;
-  font-family: "Courier Prime", ui-monospace, monospace;
+  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
