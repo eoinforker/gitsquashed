@@ -88,7 +88,7 @@ export default function CardStage({ reveal = false, ...card }: Props) {
         role="button"
         aria-label="Flip the card"
       >
-        <div ref={tilt} className={`${s.tilt} ${arrived ? "" : s.reveal}`}>
+        <div ref={tilt} className={`${s.tilt} ${arrived ? s.steady : s.reveal}`}>
           <div className={`${s.flip} ${flipped ? s.flipped : ""}`}>
             {(["front", "back"] as const).map((side) => (
               <div key={side} className={`${s.face} ${side === "back" ? s.faceBack : ""}`}>

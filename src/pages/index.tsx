@@ -203,9 +203,9 @@ export default function Home() {
           <div className="hm-open">
             <div className="hm-tile hm-tile-year">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="hm-year" src="/home/year.webp" alt="An example of the year card" loading="lazy" />
+              <img className="hm-year" src="/home/year.webp" alt="The year card: a contribution calendar painted as ribbons, with the totals below" loading="lazy" />
               <h2 className="hm-head">The whole year, as one picture.</h2>
-              <p className="hm-sub">Busy weeks pull the colour into rings. Quiet ones leave it dark.</p>
+              <p className="hm-sub">Your calendar painted as ribbons, with the numbers that mattered underneath.</p>
             </div>
             <div className="hm-tile">
               <div className="hm-chips">

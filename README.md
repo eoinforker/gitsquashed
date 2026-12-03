@@ -18,7 +18,7 @@ These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 - **An unofficial title.** A job title worked out from how the year actually went: weekends, streaks, one big month, one repository that took everything.
 - **A card with two sides.** The front carries the photo, the title and the headline numbers. The back shows every day as a square, with the details.
 - **Stamps.** Each repository you pushed to gets a stamp. The picture is matched to words in the repository's name and description, and sits over that repository's own year.
-- **The year as a picture.** The contribution calendar painted as ribbons: busy weeks pull the colour into rings, quiet ones leave it dark. No two come out the same.
+- **The year as a picture.** The contribution calendar painted as ribbons: busy weeks glow and quiet ones stay dark. No two come out the same.
 - **Three designs, three sizes, five colours.** The card, the back and the year, each as a story (1080 x 1920), a post (1080 x 1350) or a square (1080 x 1080), in `violet`, `pink`, `lime`, `sky` or `sun`. Save, copy or share straight from a phone.
 - **Share links.** `/<username>` opens that person's year directly.
 
