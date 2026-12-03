@@ -18,7 +18,7 @@ import { RepoStamp } from "@/components/card/Stamp";
 import { INKS } from "@/components/card/layouts/Melt";
 import { FieldKind, inkText } from "@/lib/fields";
 import LiveField from "./LiveField";
-import { YearSong } from "@/lib/music";
+import { Soundtrack } from "@/lib/music";
 import s from "./Story.module.css";
 
 export interface StoryProps {
@@ -498,20 +498,21 @@ export default function Story(props: StoryProps) {
     return kind;
   };
 
-  // The soundtrack is made from the calendar. Browsers only allow sound after a tap, so it
-  // starts on the first one unless the viewer has turned it off before.
-  const song = useRef<YearSong | null>(null);
+  // Browsers only allow sound after a tap, so the track starts on the first one unless the
+  // viewer has turned it off before. With no track on the site, the button is not shown.
+  const song = useRef<Soundtrack | null>(null);
+  const [silent, setSilent] = useState(false);
   const [sound, setSound] = useState(true);
   const [heard, setHeard] = useState(false);
   useEffect(() => {
-    song.current = new YearSong(props.stats);
+    song.current = new Soundtrack(() => setSilent(true));
     try {
       if (window.localStorage.getItem("sound") === "off") setSound(false);
     } catch {
       /* private browsing: keep the default */
     }
     return () => song.current?.stop();
-  }, [props.stats]);
+  }, []);
   const wake = () => {
     if (sound && song.current && !song.current.playing) {
       song.current.start();
@@ -713,9 +714,11 @@ export default function Story(props: StoryProps) {
           ))}
         </div>
 
-        <button type="button" data-sound className={s.sound} onClick={toggleSound} aria-pressed={sound && heard}>
-          {sound && heard ? "sound on" : heard || !sound ? "sound off" : "tap for sound"}
-        </button>
+        {!silent && (
+          <button type="button" data-sound className={s.sound} onClick={toggleSound} aria-pressed={sound && heard}>
+            {sound && heard ? "sound on" : heard || !sound ? "sound off" : "tap for sound"}
+          </button>
+        )}
 
         {index < SLIDES - 1 && (
           <button type="button" className={s.skip} onClick={() => onDone()}>

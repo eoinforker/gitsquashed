@@ -21,7 +21,7 @@ These are [@eoinforker](https://github.com/eoinforker)'s cards for 2026.
 - **One look, five colourways.** The year is painted as ribbons drawn from the contribution calendar, so no two cards match. Earlier layouts are still at `/preview/<layout>`.
 - **Two share designs.** The contributor card and the year. Both come in five colourways and three sizes.
 - **Stamps.** Each repository you committed to gets a stamp with ASCII creatures living on it, more of them the more you committed, on the back of the card and in the story.
-- **Sound.** A soundtrack made in the browser from your calendar: each day is a note. It can be switched off.
+- **Sound.** Put an audio file at `public/music/track.mp3` and the story plays it on a loop, with a button to switch it off. Without the file there is no sound and no button.
 - **A story first.** Every profile opens with a short tap-through story of the year before the card. It can be skipped or replayed.
 - **An unofficial title.** Each year gets a job title worked out from how it actually went: weekends, streaks, comebacks, one big month.
 - **Code twins.** Add a second username to get a card for the pair, with a score for how alike the two years were.
