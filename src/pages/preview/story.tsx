@@ -10,18 +10,21 @@ import type { Stats } from "@/lib/stats";
  * ?cal=ribbons swaps the calendar slide, ?user=name loads a real profile.
  */
 export default function Page() {
-  const { query } = useRouter();
+  const { query, isReady } = useRouter();
   const theme = (THEMES as readonly string[]).includes(String(query.theme))
     ? (query.theme as Theme)
     : "violet";
   const user = typeof query.user === "string" ? query.user : "";
-  const [stats, setStats] = useState<Stats>(() => demoStats());
+  const [stats, setStats] = useState<Stats | null>(null);
   useEffect(() => {
-    if (!user) return;
+    if (!isReady) return;
+    if (!user) return setStats(demoStats());
     fetch(`/api/stats?username=${user}`)
       .then((r) => r.json())
       .then((d) => d.calendarData && setStats(d));
-  }, [user]);
+  }, [user, isReady]);
+  // nothing shows until the right numbers are in hand
+  if (!stats) return null;
   return (
     <Story
       stats={stats}

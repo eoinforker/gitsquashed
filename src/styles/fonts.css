@@ -1,7 +1,7 @@
-/* Allo, by Josh Puckett, under the SIL Open Font License. */
+/* Allo, by Josh Puckett, under the SIL Open Font License. This copy keeps the Latin range only. */
 @font-face {
   font-family: "Allo";
-  src: url("/fonts/allo/AlloVariableFriendly.woff2") format("woff2");
+  src: url("/fonts/allo/Allo.woff2") format("woff2");
   font-weight: 100 900;
-  font-display: swap;
+  font-display: block;
 }

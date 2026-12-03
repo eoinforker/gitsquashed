@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import CardStage from "@/components/collect/CardStage";
 import { RepoStamp } from "@/components/card/Stamp";
-import { BRAND, BRAND_PREFIX, BRAND_WORD, TAGLINE } from "@/lib/brand";
+import { BRAND, BRAND_PREFIX, BRAND_WORD, TAGLINE, YEAR } from "@/lib/brand";
 import { demoStats } from "@/lib/demo";
 import type { Stats } from "@/lib/stats";
 
@@ -33,33 +33,43 @@ const FEATURED = ["torvalds", "sindresorhus", "mitchellh", "shadcn", "karpathy",
 
 export default function Home() {
   const router = useRouter();
-  const thisYear = new Date().getUTCFullYear();
+  const thisYear = YEAR;
   const [input, setInput] = useState("");
-  const [year, setYear] = useState(thisYear);
   const demo = useMemo(() => demoStats(thisYear), [thisYear]);
-  // The example card shows a real public profile once its numbers arrive; until then, a made-up one.
-  const [turn, setTurn] = useState(0);
+  const [fieldIn, setFieldIn] = useState(false);
+  // The example card is a real public profile. Nothing is shown until its numbers and photo are
+  // both in hand, so the card arrives once and whole. If that fails, a made-up one stands in.
+  const [turn, setTurn] = useState(-1);
   const [real, setReal] = useState<{ username: string; stats: Stats } | null>(null);
+  const [fallback, setFallback] = useState(false);
   useEffect(() => setTurn(Math.floor(Math.random() * FEATURED.length)), []);
   useEffect(() => {
+    if (turn < 0) return;
     const username = FEATURED[turn % FEATURED.length];
     let live = true;
-    fetch(`/api/stats?username=${username}`)
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
-      .then((stats: Stats) => live && stats.calendarData?.length && setReal({ username, stats }))
-      .catch(() => undefined);
+    const photo = new Promise<void>((resolve) => {
+      const img = new Image();
+      img.onload = img.onerror = () => resolve();
+      img.src = `/api/avatar?username=${username}`;
+    });
+    Promise.all([fetch(`/api/stats?username=${username}&year=${YEAR}`).then((response) => (response.ok ? response.json() : Promise.reject())), photo])
+      .then(([stats]: [Stats, void]) => {
+        if (!live) return;
+        if (stats.calendarData?.length) setReal({ username, stats });
+        else setFallback(true);
+      })
+      .catch(() => live && setFallback(true));
     return () => {
       live = false;
     };
   }, [turn]);
 
-  const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const username = input.trim().replace(/^@/, "");
     if (!username) return;
-    router.push(year === thisYear ? `/${username}` : `/${username}?year=${year}`);
+    router.push(`/${username}`);
   };
 
   return (
@@ -88,7 +98,7 @@ export default function Home() {
         </nav>
         <section className="hm-hero" id="top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="hm-field" src="/home/field.webp" alt="" />
+          <img className="hm-field" src="/home/field.webp" alt="" fetchPriority="high" data-in={fieldIn || undefined} ref={(img) => { if (img?.complete) setFieldIn(true); }} onLoad={() => setFieldIn(true)} />
           <div className="hm-shade" />
           <div className="hm-wrap hm-hero-in">
             <div className="pg-bar">
@@ -123,13 +133,6 @@ export default function Home() {
                     autoCorrect="off"
                     spellCheck={false}
                   />
-                  <select className="pg-select" value={year} onChange={(e) => setYear(parseInt(e.target.value, 10))} aria-label="Year">
-                    {years.map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
                   <button className="pg-btn" type="submit">
                     squash it
                   </button>
@@ -145,9 +148,11 @@ export default function Home() {
 
               <div className="hm-card" data-theme="violet">
                 {real ? (
-                  <CardStage key={real.username} stats={real.stats} username={real.username} avatarUrl={`/api/avatar?username=${real.username}`} theme="violet" />
+                  <CardStage key={real.username} stats={real.stats} username={real.username} avatarUrl={`/api/avatar?username=${real.username}`} theme="violet" reveal />
+                ) : fallback ? (
+                  <CardStage stats={demo} username="ada" theme="violet" reveal />
                 ) : (
-                  <CardStage stats={demo} username="ada" theme="violet" />
+                  <div className="hm-card-wait" />
                 )}
                 <div className="pg-show-note">
                   {real ? (
@@ -157,8 +162,10 @@ export default function Home() {
                         show another
                       </button>
                     </>
-                  ) : (
+                  ) : fallback ? (
                     "an example, with made-up numbers"
+                  ) : (
+                    "\u00a0"
                   )}
                 </div>
               </div>

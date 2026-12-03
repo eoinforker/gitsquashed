@@ -9,7 +9,7 @@ import { INKS } from "@/components/card/layouts/Melt";
 import Story from "@/components/story/Story";
 import Card, { CARD_W, FORMATS } from "@/components/Card";
 import type { Format, Layout, Theme } from "@/components/Card";
-import { BRAND, BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
+import { BRAND, BRAND_PREFIX, BRAND_WORD, YEAR } from "@/lib/brand";
 import type { Stats } from "@/lib/stats";
 import { track } from "@/lib/track";
 
@@ -46,7 +46,7 @@ function Fit({ height, children }: { height: number; children: React.ReactNode }
 export default function UserPage() {
   const router = useRouter();
   const username = typeof router.query.username === "string" ? router.query.username.replace(/^@/, "") : "";
-  const year = typeof router.query.year === "string" ? router.query.year : "";
+  const year = String(YEAR);
 
   const [phase, setPhase] = useState<Phase>("loading");
   const [stats, setStats] = useState<Stats | null>(null);
@@ -137,8 +137,12 @@ export default function UserPage() {
 
         {phase === "loading" && (
           <div className="pg-wait" role="status">
-            <div className="pg-wait-name">@{username}</div>
-            <div className="pg-wait-line">{WAITING[line]}</div>
+            <div className="pg-wait-kicker">squashing</div>
+            <div className="pg-wait-name">{username ? `@${username}` : "\u00a0"}</div>
+            <div className="pg-wait-line" key={line}>
+              {WAITING[line]}
+            </div>
+            <div className="pg-wait-bar" />
           </div>
         )}
 
@@ -154,7 +158,7 @@ export default function UserPage() {
 
         {phase === "card" && stats && (
           <>
-            <div className="pg-split">
+            <div className="pg-split pg-enter">
               <div className="pg-show" data-theme={theme}>
                 <LiveField kind="tunnel" inks={inks} stats={stats} />
                 <div className="pg-show-card">
