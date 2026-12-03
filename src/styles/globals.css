@@ -147,7 +147,10 @@ body {
   color: rgba(239, 234, 224, 0.3);
 }
 .pg-select {
-  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23efeae0' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 10px 6px no-repeat;
   border: 0;
   outline: 0;
   font: inherit;
@@ -427,8 +430,8 @@ body {
 }
 @media (min-width: 980px) {
   .hm-top {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-    gap: 40px;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 72px;
     margin-top: 9vh;
   }
 }
@@ -436,8 +439,8 @@ body {
   margin-top: 14px;
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(68px, 13.5vw, 196px);
-  line-height: 0.86;
+  font-size: clamp(60px, 9.4vw, 148px);
+  line-height: 0.88;
   letter-spacing: -0.035em;
   text-shadow: 0 2px 40px rgba(15, 14, 19, 0.55);
 }
@@ -464,10 +467,8 @@ body {
   max-width: 600px;
   padding: 10px 10px 10px 22px;
   border-radius: 20px;
-  background: rgba(15, 14, 19, 0.72);
+  background: rgba(15, 14, 19, 0.9);
   box-shadow: inset 0 0 0 1.5px rgba(239, 234, 224, 0.22), 0 24px 60px rgba(0, 0, 0, 0.45);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
   transition: box-shadow 0.2s ease;
 }
 .hm-form:focus-within {
@@ -514,8 +515,8 @@ body {
   display: flex;
   gap: 22px;
   width: max-content;
-  animation: hmRun 70s linear infinite;
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.5));
+  animation: hmRun 80s linear infinite;
+  will-change: transform;
 }
 .hm-run[data-back] .hm-run-in {
   animation-direction: reverse;
@@ -538,9 +539,7 @@ body {
   display: flex;
   flex-direction: column;
   border: 1.5px solid rgba(239, 234, 224, 0.5);
-  background: rgba(15, 14, 19, 0.6);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(15, 14, 19, 0.88);
 }
 .hm-rail a {
   display: grid;
@@ -556,6 +555,18 @@ body {
 .hm-rail a:hover {
   background: var(--hi);
   color: #151419;
+}
+.hm-rail a[data-brand="github"]:hover {
+  background: #2da44e;
+  color: #fff;
+}
+.hm-rail a[data-brand="x"]:hover {
+  background: #fff;
+  color: #000;
+}
+.hm-rail a[data-brand="instagram"]:hover {
+  background: linear-gradient(45deg, #f58529, #dd2a7b 55%, #8134af);
+  color: #fff;
 }
 @media (max-width: 700px) {
   .hm-rail {
@@ -611,14 +622,10 @@ body {
   flex: none;
   width: 216px;
   height: 384px;
-  overflow: hidden;
+  max-width: none;
   border-radius: 14px;
   transform: rotate(-3deg);
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
-}
-.hm-year > * {
-  transform: scale(0.2);
-  transform-origin: top left;
 }
 .hm-chips {
   margin-top: 22px;
@@ -654,55 +661,46 @@ body {
   align-self: flex-start;
 }
 
-@property --dx {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
 .hm-foot {
   position: relative;
   margin-top: 96px;
   overflow: hidden;
   background: #0f0e13;
-  --dx: 0px;
-  animation: hmLean 9s ease-in-out infinite alternate;
-  transition: --dx 0.35s ease-out;
-}
-.hm-foot[data-led] {
-  animation: none;
-}
-@keyframes hmLean {
-  from {
-    --dx: -2.6px;
-  }
-  to {
-    --dx: 2.6px;
-  }
 }
 .hm-foot-field {
-  opacity: 0.9;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 80%;
+  transform: scaleY(-1);
 }
 .hm-foot-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, var(--page) 0%, rgba(21, 20, 25, 0.55) 26%, rgba(21, 20, 25, 0.1) 70%, rgba(21, 20, 25, 0.35) 100%);
+  background: linear-gradient(to bottom, var(--page) 0%, rgba(21, 20, 25, 0.82) 30%, rgba(21, 20, 25, 0.45) 100%);
 }
 .hm-foot-in {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 36px 24px;
-  padding-top: 110px;
+  padding-top: 150px;
 }
 .hm-foot-about {
   grid-column: 1 / -1;
+}
+.hm-foot-about .pg-mark {
+  font-size: 34px;
 }
 .hm-foot-about p {
   margin-top: 12px;
   max-width: 20em;
   font-size: 17px;
   line-height: 1.35;
-  color: rgba(239, 234, 224, 0.85);
+  color: rgba(239, 234, 224, 0.88);
 }
 @media (min-width: 820px) {
   .hm-foot-in {
@@ -716,74 +714,46 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 9px;
+  gap: 10px;
   font-size: 17px;
   font-weight: 500;
 }
 .hm-foot-col b {
   margin-bottom: 6px;
-  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: rgba(239, 234, 224, 0.7);
+}
+.hm-foot-col a {
+  transition: color 0.15s ease;
 }
 .hm-foot-col a:hover {
   color: #d6f06a;
 }
-.hm-big {
-  position: relative;
-  margin: 64px 0 0;
-  padding-bottom: 0.86em;
-  text-align: center;
-  white-space: nowrap;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 15.6vw;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  color: #d6f06a;
-  -webkit-text-stroke: 0.012em #151419;
-  paint-order: stroke fill;
-}
-.hm-big i {
-  font-style: normal;
-}
-.hm-status {
+.hm-foot-end {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0 4px;
-  padding: 0 14px;
-  background: #151419;
-  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--dim);
-}
-.hm-status span {
-  padding: 9px 10px 8px;
-  background: #d6f06a;
-  color: #151419;
-}
-.hm-status a {
-  padding: 9px 10px 8px;
-}
-.hm-status a:hover {
-  background: var(--lift);
-  color: var(--text);
-}
-.hm-status em {
-  margin-left: auto;
-  padding: 9px 0 8px;
-  font-style: normal;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding-top: 110px;
+  padding-bottom: 34px;
+  font-size: 14px;
+  color: rgba(239, 234, 224, 0.75);
 }
 @media (prefers-reduced-motion: reduce) {
   .hm-field,
-  .hm-foot,
   .hm-run-in {
     animation: none;
   }
+}
+
+/* a share card shown large on the profile page */
+.pg-fit {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
 }

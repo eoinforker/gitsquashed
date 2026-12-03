@@ -142,6 +142,19 @@ function plan(row: Repo[]): { picture: Picture; tone: number; seed: number }[] {
 
 const painted = new Map<string, string>();
 
+/** Keyword pictures, fetched once and kept as data URLs so they survive image export. */
+const fetched = new Map<string, Promise<string>>();
+function iconUrl(name: string): Promise<string> {
+  let wait = fetched.get(name);
+  if (!wait) {
+    wait = fetch(`/stamps/icons/${name}.svg`)
+      .then((response) => response.text())
+      .then((svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+    fetched.set(name, wait);
+  }
+  return wait;
+}
+
 /**
  * Paint the repository's year as ribbons: the weeks run up the stamp, and busy weeks pull the
  * bands into bright rings. The same drawing as the share cards, small, with its grain baked in.
@@ -150,8 +163,8 @@ function paintField(weeks: number[], inks: number[][], seed: number): string {
   const key = `${seed}:${inks[0].join()}`;
   const hit = painted.get(key);
   if (hit) return hit;
-  const W = 300;
-  const H = 390;
+  const W = 220;
+  const H = 286;
   const top = Math.max(1, ...weeks);
   const soft = weeks.map((_, i) => {
     let sum = 0;
@@ -195,7 +208,7 @@ function paintField(weeks: number[], inks: number[][], seed: number): string {
       image.data[i + 3] = 255;
     }
   ctx.putImageData(image, 0, 0);
-  const url = canvas.toDataURL("image/png");
+  const url = canvas.toDataURL("image/jpeg", 0.9);
   painted.set(key, url);
   return url;
 }
@@ -204,9 +217,9 @@ function paintField(weeks: number[], inks: number[][], seed: number): string {
  * A postage stamp for one repository: an animal, plant or pond find over that repository's own year, painted as
  * slowly drifting ribbons. The picture comes from the repository's name, so a repository keeps its
  * stamp. The face value is the commit count. Pass `row`, the stamps shown together, so neighbours
- * differ. With `live` off the moving-type creatures are left out.
+ * differ. With `live` off the moving-type creatures are left out; with `still` the ribbons hold.
  */
-export function RepoStamp({ repo, year, size, row, live = true }: { repo: Repo; year: number; size: number; row?: Repo[]; live?: boolean }) {
+export function RepoStamp({ repo, year, size, row, live = true, still = false }: { repo: Repo; year: number; size: number; row?: Repo[]; live?: boolean; still?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const all = row && row.includes(repo) ? row : [repo];
   const { picture, tone, seed } = plan(all)[all.indexOf(repo)];
@@ -214,8 +227,26 @@ export function RepoStamp({ repo, year, size, row, live = true }: { repo: Repo; 
   useEffect(() => {
     // A repository with no weekly numbers still gets ribbons, shaped by its name.
     const weeks = repo.weeks?.length ? repo.weeks : Array.from({ length: 53 }, (_, i) => 1 + Math.sin(i * 0.4 + seed) + Math.sin(i * 0.13 + seed * 2));
-    setField(paintField(weeks, RIBBONS[tone], seed));
+    // one at a time, between frames, so a page of stamps never holds up scrolling
+    let live = true;
+    const paint = () => live && setField(paintField(weeks, RIBBONS[tone], seed));
+    const idle = (window as unknown as { requestIdleCallback?: (run: () => void) => number }).requestIdleCallback;
+    const timer = idle ? idle(paint) : window.setTimeout(paint, 30);
+    return () => {
+      live = false;
+      if (!idle) window.clearTimeout(timer);
+    };
   }, [repo.weeks, tone, seed]);
+
+  const [icon, setIcon] = useState("");
+  useEffect(() => {
+    if (picture.kind !== "icon") return;
+    let live = true;
+    iconUrl(picture.name).then((url) => live && setIcon(url), () => {});
+    return () => {
+      live = false;
+    };
+  }, [picture.kind, picture.name]);
 
   const w = size;
   const h = Math.round(size * 1.3);
@@ -253,7 +284,7 @@ export function RepoStamp({ repo, year, size, row, live = true }: { repo: Repo; 
       <div style={{ position: "absolute", left: m, top: m, width: iw, height: ih, overflow: "hidden", background: DARK }}>
         {field && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={field} alt="" draggable={false} className="stamp-field" style={{ animationDelay: `${-(seed % 17)}s` }} />
+          <img src={field} alt="" draggable={false} className="stamp-field" style={still ? { animation: "none" } : { animationDelay: `${-(seed % 17)}s` }} />
         )}
         {/* a pool of shade so the animal reads against any ribbon */}
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 62% 46% at 50% 54%, rgba(13,13,17,0.86) 0%, rgba(13,13,17,0.62) 55%, rgba(13,13,17,0) 100%)" }} />
@@ -271,9 +302,9 @@ export function RepoStamp({ repo, year, size, row, live = true }: { repo: Repo; 
             style={{ position: "absolute", left: iw * 0.09, top: ih * 0.25, width: iw * 0.82, height: ih * 0.56, maxWidth: "none", objectFit: "contain", objectPosition: "center bottom" }}
           />
         )}
-        {picture.kind === "icon" && (
+        {picture.kind === "icon" && icon && (
           // a solid shape that breaks into halftone dots towards its foot, like the prints
-          <div className="stamp-icon" style={{ left: (iw - iw * 0.66) / 2, top: ih * 0.24, width: iw * 0.66, height: iw * 0.66, ["--icon" as string]: `url(/stamps/icons/${picture.name}.svg)`, ["--dot" as string]: `${Math.max(2.4, iw * 0.022)}px` }}>
+          <div className="stamp-icon" style={{ left: (iw - iw * 0.66) / 2, top: ih * 0.24, width: iw * 0.66, height: iw * 0.66, ["--icon" as string]: icon, ["--dot" as string]: `${Math.max(2.4, iw * 0.022)}px` }}>
             <i />
             <b />
           </div>

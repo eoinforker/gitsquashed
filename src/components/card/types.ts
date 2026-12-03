@@ -1,6 +1,6 @@
 import type { Stats } from "@/lib/stats";
 
-export const LAYOUTS = ["collect", "melt", "finale", "torn", "tiles", "ribbon", "deadpan"] as const;
+export const LAYOUTS = ["collect", "back", "melt", "finale", "torn", "tiles", "ribbon", "deadpan"] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
 export const THEMES = ["violet", "pink", "lime", "sky", "sun"] as const;
@@ -31,5 +31,6 @@ export interface LayoutProps {
 /** The designs offered for sharing, in the order they are shown. */
 export const SHARE: { layout: Layout; label: string }[] = [
   { layout: "collect", label: "the card" },
+  { layout: "back", label: "the back" },
   { layout: "melt", label: "the year" },
 ];

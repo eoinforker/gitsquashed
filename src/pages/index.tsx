@@ -1,9 +1,7 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { useEffect, useMemo, useState } from "react";
-import Card from "@/components/Card";
+import { useMemo, useState } from "react";
 import CardStage from "@/components/collect/CardStage";
-import { paintYear } from "@/components/card/layouts/Melt";
 import { RepoStamp } from "@/components/card/Stamp";
 import { BRAND, BRAND_PREFIX, BRAND_WORD, TAGLINE } from "@/lib/brand";
 import { demoStats } from "@/lib/demo";
@@ -22,22 +20,11 @@ const SHELF = [
 }));
 
 /** Where to find the person who made this. Glyphs from Phosphor Icons. */
-const SOCIALS: { label: string; href: string; paths: string[] }[] = [
-  { label: "The source on GitHub", href: "https://github.com/eoinforker/gitsquashed", paths: ["M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"] },
-  { label: "Eoin on X", href: "https://x.com/eoinfr", paths: ["M214.75,211.71l-62.6-98.38,61.77-67.95a8,8,0,0,0-11.84-10.76L143.24,99.34,102.75,35.71A8,8,0,0,0,96,32H48a8,8,0,0,0-6.75,12.3l62.6,98.37-61.77,68a8,8,0,1,0,11.84,10.76l58.84-64.72,40.49,63.63A8,8,0,0,0,160,224h48a8,8,0,0,0,6.75-12.29ZM164.39,208,62.57,48h29L193.43,208Z"] },
-  { label: "Eoin on Instagram", href: "https://www.instagram.com/eoin.fr/", paths: ["M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"] },
+const SOCIALS: { brand: string; label: string; href: string; paths: string[] }[] = [
+  { brand: "github", label: "The source on GitHub", href: "https://github.com/eoinforker/gitsquashed", paths: ["M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"] },
+  { brand: "x", label: "Eoin on X", href: "https://x.com/eoinfr", paths: ["M214.75,211.71l-62.6-98.38,61.77-67.95a8,8,0,0,0-11.84-10.76L143.24,99.34,102.75,35.71A8,8,0,0,0,96,32H48a8,8,0,0,0-6.75,12.3l62.6,98.37-61.77,68a8,8,0,1,0,11.84,10.76l58.84-64.72,40.49,63.63A8,8,0,0,0,160,224h48a8,8,0,0,0,6.75-12.29ZM164.39,208,62.57,48h29L193.43,208Z"] },
+  { brand: "instagram", label: "Eoin on Instagram", href: "https://www.instagram.com/eoin.fr/", paths: ["M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"] },
 ];
-
-/** The stack of offset copies that makes the footer wordmark stand up off the page. */
-const DEPTH = Array.from({ length: 34 }, (_, n) => {
-  const i = n + 1;
-  const t = n / 33;
-  const from = [255, 90, 120];
-  const to = [124, 92, 255];
-  const ink = `rgb(${from.map((c, k) => Math.round(c + (to[k] - c) * t)).join(", ")})`;
-  // each step is a dark hairline, then a band of colour just below it
-  return `calc(var(--dx) * ${i}) ${(i * 0.021 - 0.006).toFixed(4)}em 0 #151419, calc(var(--dx) * ${i}) ${(i * 0.021).toFixed(4)}em 0 ${ink}`;
-}).join(", ");
 
 export default function Home() {
   const router = useRouter();
@@ -45,8 +32,6 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [year, setYear] = useState(thisYear);
   const demo = useMemo(() => demoStats(thisYear), [thisYear]);
-  const [field, setField] = useState<string | null>(null);
-  useEffect(() => setField(paintYear(demo, "violet", 1400, 900, 2, 2)), [demo]);
   const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
 
   const submit = (e: React.FormEvent) => {
@@ -70,8 +55,8 @@ export default function Home() {
       </Head>
       <main className="hm">
         <nav className="hm-rail" aria-label="Elsewhere">
-          {SOCIALS.map(({ label, href, paths }) => (
-            <a key={href} href={href} aria-label={label} title={label}>
+          {SOCIALS.map(({ brand, label, href, paths }) => (
+            <a key={href} href={href} aria-label={label} title={label} data-brand={brand}>
               <svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden>
                 {paths.map((d) => (
                   <path key={d.slice(0, 24)} d={d} />
@@ -82,7 +67,7 @@ export default function Home() {
         </nav>
         <section className="hm-hero" id="top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {field && <img className="hm-field" src={field} alt="" />}
+          <img className="hm-field" src="/home/field.webp" alt="" />
           <div className="hm-shade" />
           <div className="hm-wrap hm-hero-in">
             <div className="pg-bar">
@@ -156,7 +141,7 @@ export default function Home() {
               <div className="hm-run-in">
                 {[0, 1].map((copy) =>
                   SHELF.filter((_, i) => i % 2 === line).map((repo) => (
-                    <RepoStamp key={copy + repo.name} repo={repo} year={thisYear} size={168} row={SHELF} live={copy === 0} />
+                    <RepoStamp key={copy + repo.name} repo={repo} year={thisYear} size={168} row={SHELF} live={false} still />
                   ))
                 )}
               </div>
@@ -166,9 +151,8 @@ export default function Home() {
 
         <section className="hm-wrap hm-open">
           <div className="hm-tile hm-tile-year" data-theme="violet">
-            <div className="hm-year">
-              <Card layout="melt" stats={demo} username="ada" theme="violet" format="story" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="hm-year" src="/home/year.webp" alt="An example of the year card" loading="lazy" />
             <div className="hm-tile-say">
               <h2 className="hm-head">The whole year, as one picture.</h2>
               <p className="hm-sub">Busy weeks pull the colour into rings. Quiet ones leave it dark. Sized for a story, a post or a square.</p>
@@ -189,17 +173,9 @@ export default function Home() {
           </div>
         </section>
 
-        <footer
-          className="hm-foot"
-          onPointerMove={(e) => {
-            if (e.pointerType !== "mouse") return;
-            const lean = (e.clientX / window.innerWidth - 0.5) * -7;
-            e.currentTarget.style.setProperty("--dx", `${lean.toFixed(2)}px`);
-            e.currentTarget.dataset.led = "";
-          }}
-        >
+        <footer className="hm-foot">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {field && <img className="hm-field hm-foot-field" src={field} alt="" />}
+          <img className="hm-foot-field" src="/home/field.webp" alt="" loading="lazy" />
           <div className="hm-foot-shade" />
           <div className="hm-wrap hm-foot-in">
             <div className="hm-foot-about">
@@ -223,17 +199,9 @@ export default function Home() {
               <a href="https://github.com/eoinforker">GitHub</a>
             </div>
           </div>
-          <div className="hm-big" aria-hidden style={{ textShadow: DEPTH }}>
-            {BRAND_PREFIX}
-            {BRAND_WORD}
-            <i>.</i>
-          </div>
-          <div className="hm-status">
-            <span>[{BRAND}]</span>
-            <a href="https://github.com/eoinforker/gitsquashed">source</a>
-            <a href="https://x.com/eoinfr">x</a>
-            <a href="https://www.instagram.com/eoin.fr/">instagram</a>
-            <em>not affiliated with github</em>
+          <div className="hm-wrap hm-foot-end">
+            <span>© {thisYear} {BRAND}</span>
+            <span>Not affiliated with GitHub.</span>
           </div>
         </footer>
       </main>

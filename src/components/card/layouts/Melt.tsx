@@ -18,7 +18,15 @@ export const INKS: Record<Theme, number[][]> = {
  * Paints the contribution calendar as a soft contour map: each week is a column, each weekday
  * a row, busy stretches become bright rings. Returns a data URL so it survives image export.
  */
+/** Pictures already painted for a set of stats, so a re-render or a colour flipped back is free. */
+const painted = new WeakMap<Stats, Map<string, string>>();
+
 export function paintYear(stats: Stats, theme: Theme, W = 1080, H = 800, fadeFrom = 0.92, seed = 0, grainy = true): string {
+  const key = [theme, W, H, fadeFrom, seed, grainy].join(":");
+  const kept = painted.get(stats) ?? new Map<string, string>();
+  painted.set(stats, kept);
+  const hit = kept.get(key);
+  if (hit) return hit;
   const cols = heatColumns(stats);
   const nx = cols.length;
   const at = (x: number, y: number) => cols[Math.max(0, Math.min(nx - 1, x))][Math.max(0, Math.min(6, y))] / 4;
@@ -48,17 +56,23 @@ export function paintYear(stats: Stats, theme: Theme, W = 1080, H = 800, fadeFro
     return top * (1 - fy) + bottom * fy;
   };
 
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d")!;
-  const image = ctx.createImageData(W, H);
+  // The colour is soft, so it is worked out on a canvas a third the size and scaled up.
+  // Only the grain needs every pixel.
+  const S = 3;
+  const w = Math.ceil(W / S);
+  const h = Math.ceil(H / S);
+  const small = document.createElement("canvas");
+  small.width = w;
+  small.height = h;
+  const sctx = small.getContext("2d")!;
+  const image = sctx.createImageData(w, h);
+  const light = new Float32Array(w * h);
   const inks = INKS[theme];
   const smooth = (t: number) => t * t * (3 - 2 * t);
-  for (let py = 0; py < H; py++)
-    for (let px = 0; px < W; px++) {
-      const u = px / W;
-      const v = py / H;
+  for (let py = 0; py < h; py++)
+    for (let px = 0; px < w; px++) {
+      const u = px / w;
+      const v = py / h;
       // Bend the sampling so the bands swirl instead of sitting in a grid.
       const bu = u + 0.07 * Math.sin(v * 5.1 + u * 2.3 + seed * 1.7);
       const bv = v + 0.12 * Math.sin(u * 6.3 + 1.7 + seed * 2.3);
@@ -72,17 +86,41 @@ export function paintYear(stats: Stats, theme: Theme, W = 1080, H = 800, fadeFro
       const mix = smooth(turn - Math.floor(turn));
       const fade = smooth(Math.min(1, Math.max(0, (fadeFrom - v) / 0.4)));
       const k = lit * fade;
-      const i = (py * W + px) * 4;
-      // Film grain, baked in so it survives export: stronger where the picture is lit.
-      const grain = grainy ? (Math.random() - 0.5) * (10 + 34 * k) : 0;
+      light[py * w + px] = k;
+      const i = (py * w + px) * 4;
       for (let c = 0; c < 3; c++) {
         const base = [21, 20, 25][c];
-        image.data[i + c] = base + ((from[c] * (1 - mix) + to[c] * mix) - base) * k + grain;
+        image.data[i + c] = base + ((from[c] * (1 - mix) + to[c] * mix) - base) * k;
       }
       image.data[i + 3] = 255;
     }
-  ctx.putImageData(image, 0, 0);
-  return canvas.toDataURL("image/png");
+  sctx.putImageData(image, 0, 0);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(small, 0, 0, W, H);
+  if (grainy) {
+    // Film grain, baked in so it survives export: stronger where the picture is lit.
+    const full = ctx.getImageData(0, 0, W, H);
+    const data = full.data;
+    for (let py = 0; py < H; py++) {
+      const row = Math.min(h - 1, (py / S) | 0) * w;
+      for (let px = 0; px < W; px++) {
+        const grain = (Math.random() - 0.5) * (10 + 34 * light[row + Math.min(w - 1, (px / S) | 0)]);
+        const i = (py * W + px) * 4;
+        data[i] += grain;
+        data[i + 1] += grain;
+        data[i + 2] += grain;
+      }
+    }
+    ctx.putImageData(full, 0, 0);
+  }
+  const url = canvas.toDataURL("image/jpeg", 0.93);
+  kept.set(key, url);
+  return url;
 }
 
 /** Dark card: the year melted into a contour map, the profile stamp on top, four facts below. */

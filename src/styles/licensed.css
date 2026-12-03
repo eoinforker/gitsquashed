@@ -1,0 +1,55 @@
+/* Licensed faces, loaded when their files are present. See public/fonts/licensed. */
+@font-face {
+  font-family: "Diatype";
+  src: url("/fonts/licensed/Diatype-Regular.woff2") format("woff2"), url("/fonts/licensed/Diatype-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Diatype";
+  src: url("/fonts/licensed/Diatype-Medium.woff2") format("woff2"), url("/fonts/licensed/Diatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Diatype";
+  src: url("/fonts/licensed/Diatype-Bold.woff2") format("woff2"), url("/fonts/licensed/Diatype-Bold.otf") format("opentype");
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Diatype Mono";
+  src: url("/fonts/licensed/DiatypeMono-Regular.woff2") format("woff2"), url("/fonts/licensed/DiatypeMono-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Diatype Mono";
+  src: url("/fonts/licensed/DiatypeMono-Medium.woff2") format("woff2"), url("/fonts/licensed/DiatypeMono-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Diatype Mono";
+  src: url("/fonts/licensed/DiatypeMono-Bold.woff2") format("woff2"), url("/fonts/licensed/DiatypeMono-Bold.otf") format("opentype");
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gramercy Display";
+  src: url("/fonts/licensed/GramercyDisplay-Book.woff2") format("woff2"), url("/fonts/licensed/GramercyDisplay-Book.otf") format("opentype");
+  font-weight: 300 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gramercy Display";
+  src: url("/fonts/licensed/GramercyDisplay-Medium.woff2") format("woff2"), url("/fonts/licensed/GramercyDisplay-Medium.otf") format("opentype");
+  font-weight: 500 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gramercy Display";
+  src: url("/fonts/licensed/GramercyDisplay-Bold.woff2") format("woff2"), url("/fonts/licensed/GramercyDisplay-Bold.otf") format("opentype");
+  font-weight: 700 900;
+  font-display: swap;
+}

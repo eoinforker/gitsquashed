@@ -1,13 +1,14 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Studio from "@/components/Studio";
 import CardStage from "@/components/collect/CardStage";
 import LiveField from "@/components/story/LiveField";
 import { INKS } from "@/components/card/layouts/Melt";
 import Story from "@/components/story/Story";
-import type { Layout, Theme } from "@/components/Card";
+import Card, { CARD_W, FORMATS } from "@/components/Card";
+import type { Format, Layout, Theme } from "@/components/Card";
 import { BRAND, BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
 import type { Stats } from "@/lib/stats";
 
@@ -21,6 +22,26 @@ const WAITING = [
 
 type Phase = "loading" | "error" | "story" | "card";
 
+/** Shows a full-size card scaled down to fit the panel it is in. */
+function Fit({ height, children }: { height: number; children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setScale(el.clientWidth / CARD_W);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="pg-fit" style={{ aspectRatio: `${CARD_W} / ${height}`, maxWidth: `calc(68vh * ${CARD_W} / ${height})` }}>
+      <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>{children}</div>
+    </div>
+  );
+}
+
 export default function UserPage() {
   const router = useRouter();
   const username = typeof router.query.username === "string" ? router.query.username.replace(/^@/, "") : "";
@@ -33,6 +54,8 @@ export default function UserPage() {
   const [line, setLine] = useState(0);
   const [design, setDesign] = useState<Layout>("collect");
   const inks = useMemo(() => INKS[theme].slice(0, 3), [theme]);
+  const [view, setView] = useState<{ layout: Layout; format: Format }>({ layout: "collect", format: "story" });
+  const onView = useCallback((layout: Layout, format: Format) => setView({ layout, format }), []);
 
   useEffect(() => {
     if (!router.isReady || !username) return;
@@ -133,7 +156,13 @@ export default function UserPage() {
               <div className="pg-show" data-theme={theme}>
                 <LiveField kind="tunnel" inks={inks} stats={stats} />
                 <div className="pg-show-card">
-                  <CardStage stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} reveal />
+                  {view.layout === "collect" ? (
+                    <CardStage stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} reveal />
+                  ) : (
+                    <Fit height={FORMATS[view.format].height}>
+                      <Card layout={view.layout} stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} format={view.format} />
+                    </Fit>
+                  )}
                 </div>
               </div>
               <div>
@@ -141,7 +170,7 @@ export default function UserPage() {
                 <h1 className="pg-name">
                   @{username}, <span>squashed.</span>
                 </h1>
-                <Studio key={design} design={design} stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} />
+                <Studio key={design} design={design} stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} onView={onView} />
               </div>
             </div>
             <div className="pg-again">

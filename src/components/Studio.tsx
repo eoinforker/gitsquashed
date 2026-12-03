@@ -22,12 +22,15 @@ interface Props {
   caption?: string;
   /** The share design to open on. */
   design?: Layout;
+  /** Told which design and size are showing, so the page can show the same thing large. */
+  onView?: (layout: Layout, format: Format) => void;
 }
 
 /** The card with its controls: colour, size, and share. */
-export default function Studio({ stats, username, avatarUrl, theme, onTheme, caption, design }: Props) {
+export default function Studio({ stats, username, avatarUrl, theme, onTheme, caption, design, onView }: Props) {
   const [layout, setLayout] = useState<Layout>(design ?? "collect");
   const [format, setFormat] = useState<Format>("story");
+  useEffect(() => onView?.(layout, format), [layout, format, onView]);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 

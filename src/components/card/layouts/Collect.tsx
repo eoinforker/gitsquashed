@@ -12,8 +12,8 @@ const PLACE = {
   square: { scale: 0.9, top: 86 },
 };
 
-/** The contributor card on the year's ribbons, ready to post. */
-export default function Collect({ format = "post", ...card }: LayoutProps) {
+/** The contributor card, front or back, on the year's ribbons, ready to post. */
+export default function Collect({ format = "post", side = "front", ...card }: LayoutProps & { side?: "front" | "back" }) {
   const height = FORMATS[format].height;
   const [field, setField] = useState("");
   useEffect(
@@ -35,7 +35,7 @@ export default function Collect({ format = "post", ...card }: LayoutProps) {
         }}
       >
         <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-          <ContributorCard {...card} />
+          <ContributorCard {...card} side={side} live />
         </div>
       </div>
       {format !== "square" && (
@@ -49,4 +49,9 @@ export default function Collect({ format = "post", ...card }: LayoutProps) {
       <Grain dark />
     </div>
   );
+}
+
+/** The back of the card: the day grid, the numbers and the stamps. */
+export function CollectBack(props: LayoutProps) {
+  return <Collect {...props} side="back" />;
 }

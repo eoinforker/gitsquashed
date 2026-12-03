@@ -28,9 +28,17 @@ async function withRealColours<T>(node: HTMLElement, run: () => Promise<T>): Pro
 
 /** Turns a fixed-size element into a PNG at exactly that size. */
 export async function elementToPng(node: HTMLElement, width: number, height: number): Promise<Blob> {
-  const blob = await withRealColours(node, () =>
-    toBlob(node, { width, height, pixelRatio: 1, style: { transform: "none", left: "0", top: "0" } })
-  );
+  // Safari draws the copy before the pictures inside it have decoded, so its first passes come
+  // out with the photo and the backdrop missing. Drawing again fixes it; the last pass is kept.
+  const agent = navigator.userAgent;
+  const webkit = /AppleWebKit/.test(agent) && !/Chrome|Chromium|Edg|Android/.test(agent);
+  const passes = webkit ? 4 : 1;
+  const blob = await withRealColours(node, async () => {
+    let last: Blob | null = null;
+    for (let pass = 0; pass < passes; pass++)
+      last = await toBlob(node, { width, height, pixelRatio: 1, style: { transform: "none", left: "0", top: "0" } });
+    return last;
+  });
   if (!blob) throw new Error("Could not make the image.");
   return blob;
 }

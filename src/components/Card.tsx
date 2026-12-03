@@ -6,12 +6,13 @@ import Finale from "./card/layouts/Finale";
 import Ribbon from "./card/layouts/Ribbon";
 import Deadpan from "./card/layouts/Deadpan";
 import Melt from "./card/layouts/Melt";
-import Collect from "./card/layouts/Collect";
+import Collect, { CollectBack } from "./card/layouts/Collect";
 
 export * from "./card/types";
 
 const BODIES: Record<Layout, ComponentType<LayoutProps>> = {
   collect: Collect,
+  back: CollectBack,
   melt: Melt,
   finale: Finale,
   torn: Torn,
@@ -20,7 +21,7 @@ const BODIES: Record<Layout, ComponentType<LayoutProps>> = {
   deadpan: Deadpan,
 };
 
-const NATIVE: Layout[] = ["collect", "melt"];
+const NATIVE: Layout[] = ["collect", "back", "melt"];
 
 const Card = forwardRef<HTMLDivElement, LayoutProps & { layout: Layout }>(function Card(
   { layout, ...props },
