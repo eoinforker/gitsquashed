@@ -46,6 +46,7 @@ export default function Home() {
   const [year, setYear] = useState(thisYear);
   const demo = useMemo(() => demoStats(thisYear), [thisYear]);
   const [field, setField] = useState<string | null>(null);
+  useEffect(() => setField(paintYear(demo, "violet", 1400, 900, 2, 2)), [demo]);
   const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
 
   const submit = (e: React.FormEvent) => {
