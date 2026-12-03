@@ -361,8 +361,24 @@ function Languages({ stats }: SlideProps) {
   );
 }
 
-function Stamps({ stats }: SlideProps) {
+/** Plays each sound at its moment after the slide arrives, and drops any still waiting when it goes. */
+function useCues(cues: [ms: number, play: () => void][], shift: number | undefined, still: boolean | undefined) {
+  useEffect(() => {
+    if (still) return;
+    const timers = cues.map(([ms, play]) => window.setTimeout(play, ms + (shift ?? 0)));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    // The cues are fixed when the slide mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+
+function Stamps({ stats, shift, still }: SlideProps) {
   const repos = (stats.repos ?? []).slice(0, 4);
+  useCues(
+    repos.map((_, i) => [700 + i * 260 + 140, () => sfx.stamp()]),
+    shift,
+    still
+  );
   const turns = [-4, 3, 2.5, -3];
   return (
     <div className={`${s.body} ${s.center}`}>
@@ -393,8 +409,18 @@ function Stamps({ stats }: SlideProps) {
   );
 }
 
-function Verdict({ stats }: SlideProps) {
+function Verdict({ stats, shift, still }: SlideProps) {
   const p = persona(stats);
+  useCues(
+    [
+      [420, () => sfx.dot(0)],
+      [640, () => sfx.dot(1)],
+      [860, () => sfx.dot(2)],
+      [1150, () => sfx.title()],
+    ],
+    shift,
+    still
+  );
   const size = p.title.length <= 14 ? 15 : p.title.length <= 24 ? 12.5 : p.title.length <= 34 ? 10.5 : 9;
   return (
     <div className={`${s.body} ${s.center}`}>
@@ -537,6 +563,7 @@ export default function Story(props: StoryProps) {
   const wake = () => {
     if (sound && !heard) {
       sfx.enable(true);
+      sfx.chord(indexRef.current);
       song.current?.start();
       setHeard(true);
     }
@@ -546,6 +573,7 @@ export default function Story(props: StoryProps) {
     setSound(on);
     setHeard(on);
     sfx.enable(on);
+    if (on) sfx.chord(indexRef.current);
     if (on) song.current?.start();
     else song.current?.stop();
     try {
@@ -578,8 +606,10 @@ export default function Story(props: StoryProps) {
     } else {
       setPrev(from);
       setArriving(true);
+      sfx.turn();
       leaveTimer.current = window.setTimeout(() => setPrev(null), LEAVE_MS);
     }
+    sfx.chord(clamped);
     setIndex(clamped);
   }, []);
 
