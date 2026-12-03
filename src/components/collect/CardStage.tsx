@@ -80,7 +80,7 @@ export default function CardStage({ reveal = false, ...card }: Props) {
             {(["front", "back"] as const).map((side) => (
               <div key={side} className={`${s.face} ${side === "back" ? s.faceBack : ""}`}>
                 <div className="uw-card" data-theme={card.theme} style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: COLLECT_W, height: COLLECT_H, background: "none" }}>
-                  <ContributorCard {...card} side={side} live={side === "back" && flipped} />
+                  <ContributorCard {...card} side={side} />
                 </div>
                 <div className={s.sheen} />
               </div>
