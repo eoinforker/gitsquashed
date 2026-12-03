@@ -43,7 +43,3 @@ next-env.d.ts
 !.dev.vars.example
 
 !.env.example
-
-# licensed typefaces stay out of the repository
-/public/fonts/licensed/*
-!/public/fonts/licensed/README.txt

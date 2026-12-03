@@ -144,10 +144,12 @@ export default function Melt({ stats, username, theme, avatarUrl, format = "post
         <div>
           <span>contributions</span>
           <b className={s.big}>{fmt(stats.totalCommits)}</b>
+          {stats.totalCommits > 0 && /^top/i.test(stats.commitRank) && <span className={s.small}>{stats.commitRank.toLowerCase()} of github, roughly</span>}
         </div>
         <div>
           <span>unofficial title</span>
           <b>{who.title}</b>
+          {stats.mostActiveMonth.commits > 0 && <span className={s.small}>busiest month: {stats.mostActiveMonth.name.toLowerCase()}</span>}
         </div>
         <div>
           <span>longest streak</span>

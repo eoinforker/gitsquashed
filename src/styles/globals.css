@@ -9,14 +9,14 @@
   --line: rgba(239, 234, 224, 0.16);
   --lift: #1d1c23;
   --hi: #b9a8ff;
-  --display: "Gramercy Display", "Allo", Georgia, serif;
+  --display: "Allo", system-ui, sans-serif;
 }
 
 html,
 body {
   background: var(--page);
   color: var(--text);
-  font-family: "Diatype", "Allo", system-ui, sans-serif;
+  font-family: "Allo", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
@@ -84,7 +84,7 @@ body {
   }
 }
 .pg-kicker {
-  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: "Allo", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -279,7 +279,7 @@ body {
   position: relative;
 }
 .pg-wait-kicker {
-  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: "Allo", system-ui, sans-serif;
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -390,7 +390,7 @@ body {
 }
 .st-label {
   margin: 20px 0 9px;
-  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: "Allo", system-ui, sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -730,7 +730,7 @@ body {
 .hm-chips span,
 .hm-notes span {
   padding: 5px 9px 4px;
-  font-family: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: "Allo", system-ui, sans-serif;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.06em;

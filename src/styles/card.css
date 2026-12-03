@@ -18,9 +18,9 @@
   --tint: #d9d0ff;
   --pop: #b9a8ff;
   /* type */
-  --serif: "Gramercy Display", "Allo", Georgia, serif;
-  --sans: "Diatype", "Allo", system-ui, sans-serif;
-  --type: "Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --serif: "Allo", system-ui, sans-serif;
+  --sans: "Allo", system-ui, sans-serif;
+  --type: "Allo", system-ui, sans-serif;
   position: relative;
   overflow: hidden;
   background: var(--paper);

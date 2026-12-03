@@ -170,6 +170,10 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
     // GraphQL query to fetch user's GitHub data for the year
     const query = `
       query($username: String!, $from: DateTime!, $to: DateTime!) {
+        rateLimit {
+          cost
+          remaining
+        }
         user(login: $username) {
           contributionsCollection(from: $from, to: $to) {
             commitContributionsByRepository(maxRepositories: 100) {
@@ -230,6 +234,23 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
       to: to.toISOString(),
     })) as any;
     const userData = graphqlResponse.user;
+
+    // note what the lookup cost against GitHub's hourly allowance
+    try {
+      const { env, ctx } = getCloudflareContext();
+      const db = (env as { DB?: Store }).DB;
+      const limit = graphqlResponse.rateLimit;
+      if (db && limit) {
+        const note = db
+          .prepare("INSERT INTO events (kind, username, year, detail) VALUES (?, ?, ?, ?)")
+          .bind("github", username.toLowerCase(), year, `cost ${limit.cost}, ${limit.remaining} left`)
+          .run()
+          .catch(() => undefined);
+        ctx?.waitUntil?.(note);
+      }
+    } catch {
+      // not on Cloudflare
+    }
 
     // Process contribution data for the year (GitHub pads the calendar to full weeks)
     const fromDay = `${year}-01-01`;
@@ -325,7 +346,14 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
     return res.status(200).json(stats);
   } catch (error: any) {
     console.error("Error fetching GitHub stats:", error);
-    return res.status(500).json({ error: error.message || "Failed to fetch GitHub statistics" });
+    const message = String(error?.message ?? "");
+    if (/rate limit/i.test(message)) {
+      return res.status(429).json({ error: "GitHub has asked us to slow down. Give it a few minutes and try again." });
+    }
+    if (/could not resolve to a user/i.test(message)) {
+      return res.status(404).json({ error: "There is no GitHub user by that name." });
+    }
+    return res.status(500).json({ error: message || "Failed to fetch GitHub statistics" });
   }
 }
 

@@ -49,8 +49,9 @@ export function persona(s: Stats): Persona {
     best.count > 0 ? `${fmt(best.count)} on ${best.label}` : `${active} active days`,
   ];
 
-  // Each kind of year has several titles. Which one you get is fixed by your own numbers.
-  const seed = total * 31 + s.longestStreak * 17 + best.count * 7 + active * 3 + s.year;
+  // Each kind of year has several titles. Which one you get is fixed by how your January and
+  // February went, so it does not change every time you push.
+  const seed = s.calendarData.slice(0, 59).reduce((sum, d, i) => sum + d.contributionCount * (i + 1), s.year);
   const make = (titles: string[], verdict: string): Persona => ({ title: titles[seed % titles.length], verdict, traits });
 
   if (total === 0) {

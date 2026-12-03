@@ -51,7 +51,7 @@ export default function AsciiPiece({ name, width, height }: { name: PieceName; w
         top: "50%",
         transform: "translate(-50%, -50%)",
         margin: 0,
-        fontFamily: '"Diatype Mono", ui-monospace, Menlo, monospace',
+        fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
         fontWeight: 700,
         fontSize: size,
         lineHeight: 1.18,

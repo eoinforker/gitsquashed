@@ -34,7 +34,7 @@ const RIBBONS: number[][][] = [
   [[60, 210, 200], [150, 110, 255]],
 ];
 
-const FONT = "'Diatype', 'Allo', sans-serif";
+const FONT = "'Allo', sans-serif";
 const DARK = "#0d0d11";
 const PALE = "#f6f1e4";
 
