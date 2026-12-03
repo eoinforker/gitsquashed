@@ -96,4 +96,4 @@ Keyword pictures on the stamps and the link glyphs are from [Phosphor Icons](htt
 
 ## Usage counts
 
-When a profile is squashed or a card is shared, the site writes one row to a D1 database (`events`): what happened, the GitHub username, the year, and the visitor's country. No IP address or other detail about the visitor is kept. The binding is `DB` in `wrangler.jsonc`; without it the site works the same and counts nothing.
+When a profile is squashed or a card is shared, the site writes one row to a D1 database (`events`): what happened, the GitHub username, the year, and the visitor's country. No IP address or other detail about the visitor is kept. The same database keeps the last answer for each profile looked up (`snapshots`), so a repeat lookup returns at once and is refreshed in the background after three hours. The binding is `DB` in `wrangler.jsonc`; without it the site works the same and counts nothing.

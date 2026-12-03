@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Octokit } from "@octokit/rest";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 
 interface ContributionDay {
@@ -138,7 +139,7 @@ const MONTH_NAMES = [
  *   'year' parameter (default: the current year). Every number is for that year only.
  * @returns JSON response with processed GitHub statistics
  */
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "setHeader">) {
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
     return res.status(500).json({
@@ -326,4 +327,88 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     console.error("Error fetching GitHub stats:", error);
     return res.status(500).json({ error: error.message || "Failed to fetch GitHub statistics" });
   }
+}
+
+/** How long a saved answer is served as it is, and how long a stale one may still be served. */
+const FRESH = 3 * 60 * 60 * 1000;
+const KEEP = 14 * 24 * 60 * 60 * 1000;
+
+type Row = { body: string; at: number };
+type Store = {
+  prepare: (sql: string) => { bind: (...values: unknown[]) => { first: <T>() => Promise<T | null>; run: () => Promise<unknown> } };
+};
+
+/** Asks GitHub, and hands back the status and body instead of sending them. */
+async function ask(req: NextApiRequest): Promise<{ code: number; body: unknown }> {
+  const out = { code: 200, body: undefined as unknown };
+  const res = {
+    setHeader: () => res,
+    status: (code: number) => {
+      out.code = code;
+      return { json: (body: unknown) => void (out.body = body), end: () => undefined };
+    },
+  };
+  await live(req, res as unknown as NextApiResponse);
+  return out;
+}
+
+/**
+ * The public endpoint. Answers are kept in the database, so a profile that has been looked up
+ * before comes back at once: a recent answer is served as it is, an older one is served while a
+ * new one is fetched behind it. Without a database it simply asks GitHub every time.
+ */
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const username = (typeof req.query.username === "string" ? req.query.username : "").toLowerCase();
+  const year = parseInt(typeof req.query.year === "string" ? req.query.year : String(new Date().getUTCFullYear()), 10);
+
+  let db: Store | undefined;
+  let later: ((work: Promise<unknown>) => void) | undefined;
+  try {
+    const { env, ctx } = getCloudflareContext();
+    db = (env as { DB?: Store }).DB;
+    later = ctx?.waitUntil?.bind(ctx);
+  } catch {
+    // not running on Cloudflare
+  }
+
+  const save = async (body: unknown) => {
+    try {
+      await db!
+        .prepare("INSERT INTO snapshots (username, year, body, at) VALUES (?, ?, ?, ?) ON CONFLICT (username, year) DO UPDATE SET body = excluded.body, at = excluded.at")
+        .bind(username, year, JSON.stringify(body), Date.now())
+        .run();
+    } catch {
+      // a missed save only costs the next visitor a wait
+    }
+  };
+
+  if (db && /^[a-z0-9-]{1,39}$/.test(username) && Number.isFinite(year)) {
+    let row: Row | null = null;
+    try {
+      row = await db.prepare("SELECT body, at FROM snapshots WHERE username = ? AND year = ?").bind(username, year).first<Row>();
+    } catch {
+      row = null;
+    }
+    const age = row ? Date.now() - row.at : Infinity;
+    if (row && age < KEEP) {
+      if (age > FRESH) {
+        const refresh = ask(req).then((next) => (next.code === 200 ? save(next.body) : undefined)).catch(() => undefined);
+        if (later) later(refresh);
+      }
+      res.setHeader("Cache-Control", "public, max-age=300");
+      res.setHeader("Content-Type", "application/json");
+      return res.status(200).send(row.body);
+    }
+    const next = await ask(req);
+    if (next.code === 200) {
+      const saving = save(next.body);
+      if (later) later(saving);
+      else await saving;
+      res.setHeader("Cache-Control", "public, max-age=300");
+    }
+    return res.status(next.code).json(next.body);
+  }
+
+  const next = await ask(req);
+  return res.status(next.code).json(next.body);
 }

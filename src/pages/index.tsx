@@ -47,10 +47,12 @@ export default function Home() {
     if (turn < 0) return;
     const username = FEATURED[turn % FEATURED.length];
     let live = true;
+    // wait for the photo too, but not for long
     const photo = new Promise<void>((resolve) => {
       const img = new Image();
       img.onload = img.onerror = () => resolve();
       img.src = `/api/avatar?username=${username}`;
+      window.setTimeout(resolve, 700);
     });
     Promise.all([fetch(`/api/stats?username=${username}&year=${YEAR}`).then((response) => (response.ok ? response.json() : Promise.reject())), photo])
       .then(([stats]: [Stats, void]) => {
