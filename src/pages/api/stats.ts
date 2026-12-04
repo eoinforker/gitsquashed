@@ -93,7 +93,7 @@ function getTopLanguages(userData: any): string[] {
  * These thresholds are approximations based on general GitHub activity patterns
  */
 function getCommitRank(totalCommits: number): string {
-  if (totalCommits >= 40000) return "Top 0.01%";
+  if (totalCommits >= 40000) return "Top 0.03%";
   if (totalCommits >= 30000) return "Top 0.05%";
   if (totalCommits >= 20000) return "Top 0.1%";
   if (totalCommits >= 5000) return "Top 0.5%-1%";
@@ -101,8 +101,8 @@ function getCommitRank(totalCommits: number): string {
   if (totalCommits >= 1000) return "Top 5%-10%";
   if (totalCommits >= 500) return "Top 10%-15%";
   if (totalCommits >= 200) return "Top 25%-30%";
-  if (totalCommits >= 50) return "Median 50%";
-  return "Bottom 30%";
+  if (totalCommits >= 50) return "Top 25%";
+  return "Warming up";
 }
 
 // Constants for date formatting
