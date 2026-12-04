@@ -268,7 +268,7 @@ export default function Home() {
                 <span>webgl</span>
               </div>
               <h2 className="hm-head">Open source. Take it apart.</h2>
-              <p className="hm-sub">MIT licensed. It reads public activity from GitHub and keeps nothing.</p>
+              <p className="hm-sub">MIT licensed. It reads public activity only, and never asks you to sign in.</p>
               <a className="pg-btn hm-read" href="https://github.com/eoinforker/gitsquashed">
                 read the code
               </a>
