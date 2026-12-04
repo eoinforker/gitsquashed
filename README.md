@@ -12,9 +12,9 @@
 <a href="#working-on-it">Working on it</a>
 </p>
 
-<p align="center"><img src="docs/examples.jpg" alt="Three share images, one per person and colour. The contributor card for torvalds in blue, titled Calendar Completionist, with 3,731 contributions and a 104-day streak. The back of the card for mitchellh in green, with every day of the year as a square, 337 days shown up out of 337, and a stamp for each repository. The year for sindresorhus in pink, with 6,333 contributions and the title Director of No Days Off." width="900"></p>
+<p align="center"><img src="docs/year.jpg" alt="Three share images for one profile: the contributor card with a photo, the title Director of No Days Off, 8,883 contributions and a 32-day streak; the year, with the contribution calendar painted as ribbons behind a stamp of the photo and four facts below; and the back of the card, with every day as a square, the streaks, the languages and a stamp for each repository" width="900"></p>
 
-<p align="center"><sub>Real 2026 numbers for <a href="https://gitsquashed.com/torvalds">@torvalds</a>, <a href="https://gitsquashed.com/mitchellh">@mitchellh</a> and <a href="https://gitsquashed.com/sindresorhus">@sindresorhus</a>, as of 4 December. The pictures stand in for their profile photos, which the site shows live.</sub></p>
+<p align="center"><sub>These are <a href="https://gitsquashed.com/eoinforker">@eoinforker</a>'s, with real numbers. See a few others live: <a href="https://gitsquashed.com/torvalds">@torvalds</a>, <a href="https://gitsquashed.com/mitchellh">@mitchellh</a>, <a href="https://gitsquashed.com/sindresorhus">@sindresorhus</a>.</sub></p>
 
 ## What it is
 
