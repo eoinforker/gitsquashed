@@ -14,7 +14,7 @@
 
 <p align="center"><img src="docs/examples.jpg" alt="Three share images, one per person and colour. The contributor card for posva in violet, titled Perfect Attendance Prefect, with 4,278 contributions and a 103-day streak. The back of the card for mitchellh in green, with every day of the year as a square, 337 days shown up out of 337, and a stamp for each repository. The year for natemoo-re in blue, titled Daily Driver, with 3,849 contributions and a 27-day streak." width="900"></p>
 
-<p align="center"><sub>Real 2026 numbers, as of 4 December, for <a href="https://gitsquashed.com/posva">@posva</a>, <a href="https://gitsquashed.com/mitchellh">@mitchellh</a> and <a href="https://gitsquashed.com/natemoo-re">@natemoo-re</a>.</sub></p>
+<p align="center"><sub>Real 2026 numbers, as of 4 December, for <a href="https://github.com/posva">Eduardo San Martin Morote</a> (<a href="https://gitsquashed.com/posva">@posva</a>), <a href="https://github.com/mitchellh">Mitchell Hashimoto</a> (<a href="https://gitsquashed.com/mitchellh">@mitchellh</a>) and <a href="https://github.com/natemoo-re">Nate Moore</a> (<a href="https://gitsquashed.com/natemoo-re">@natemoo-re</a>). Profile pictures are their own.</sub></p>
 
 ## What it is
 
@@ -113,6 +113,7 @@ MIT. See `LICENSE`. The licence asks that the copyright notice stays in any copy
 - The stats API began as the Git Wrapped API by gabriel-pineda, also MIT.
 - The site is set in Allo by Josh Puckett, under the SIL Open Font License (`public/fonts/allo`).
 - Keyword pictures on the stamps and the link glyphs are from [Phosphor Icons](https://github.com/phosphor-icons/core), under the MIT licence.
+- The example cards at the top show public 2026 activity for [@posva](https://github.com/posva), [@mitchellh](https://github.com/mitchellh) and [@natemoo-re](https://github.com/natemoo-re). The profile pictures on them belong to each of them. If one is yours and you would rather it was not here, open an issue and it comes down.
 - A few stamps use moving pictures from [ascii.rest](https://github.com/bas3line/ascii) by bas3line, under the MIT licence.
 
 <p align="center"><sub>gitsquashed. Your year on GitHub, squashed.</sub></p>
