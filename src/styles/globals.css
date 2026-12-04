@@ -804,6 +804,19 @@ body {
   line-height: 1.5;
   color: rgba(239, 234, 224, 0.82);
 }
+.gd-code {
+  margin-top: 14px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1.5px solid rgba(239, 234, 224, 0.25);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.gd-body .hm-head {
+  font-size: clamp(38px, 6vw, 68px);
+}
 .hm-asked {
   padding-top: 96px;
 }

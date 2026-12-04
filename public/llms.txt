@@ -4,7 +4,13 @@
 
 Site: https://gitsquashed.com
 A profile's year: https://gitsquashed.com/<github-username>
-Guide: https://gitsquashed.com/guides/github-wrapped-2026
+
+## Guides
+
+- How do I get a GitHub Wrapped for 2026? https://gitsquashed.com/guides/github-wrapped-2026
+- What counts as a contribution on GitHub? https://gitsquashed.com/guides/what-counts-as-a-github-contribution
+- Why is my GitHub contribution count different in different places? https://gitsquashed.com/guides/why-is-my-github-contribution-count-different
+- How do I see how many commits I made this year? https://gitsquashed.com/guides/how-many-commits-did-i-make-this-year
 
 ## What it is
 
