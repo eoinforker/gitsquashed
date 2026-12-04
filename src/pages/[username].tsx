@@ -121,6 +121,8 @@ export default function UserPage() {
           avatarUrl={avatarUrl}
           onDone={(chosen) => {
             if (chosen) setDesign(chosen);
+            // reached the last slide and picked a design, or left early
+            track("story_done", username, stats.year, chosen ? "finished" : "skipped");
             setPhase("card");
           }}
         />
