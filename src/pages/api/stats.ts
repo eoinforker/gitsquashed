@@ -100,7 +100,7 @@ function getCommitRank(totalCommits: number): string {
   if (totalCommits >= 2000) return "Top 1%-3%";
   if (totalCommits >= 1000) return "Top 5%-10%";
   if (totalCommits >= 500) return "Top 10%-15%";
-  if (totalCommits >= 200) return "Top 25%-30%";
+  if (totalCommits >= 200) return "Top 20%";
   if (totalCommits >= 50) return "Top 25%";
   return "Warming up";
 }
