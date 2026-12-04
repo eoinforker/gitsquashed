@@ -50,7 +50,7 @@ A profile's number here will often be lower than the one on its GitHub page. Git
 ## What is kept
 
 - **No account and no analytics script.** There is nothing to sign in to, and the only thing remembered in the browser is whether sound was switched off.
-- **One row per event.** When a profile is squashed or a card is shared, the site writes one row to a D1 database (`events`): what happened, the GitHub username, the year and the visitor's country. No IP address or other detail about the visitor is kept.
+- **One row per event.** When a profile is squashed or a card is shared, the site writes one row to a D1 database (`events`): what happened, the GitHub username, the year, the visitor's country and the name of the site they came from. No IP address or other detail about the visitor is kept.
 - **The last answer for each profile.** The same database keeps the most recent response for each username looked up (`snapshots`), so a repeat lookup returns at once and is refreshed in the background after three hours. All of it is public GitHub data.
 - **The token stays on the server.** The GitHub token is a secret in the Worker. It is never sent to the browser and needs no scopes, because the site reads public data only.
 

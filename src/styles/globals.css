@@ -205,6 +205,15 @@ body {
   font-weight: 600;
   color: #ff9d8a;
 }
+.pg-quiet {
+  margin-top: 18px;
+  max-width: 34em;
+  padding: 14px 16px;
+  border: 1.5px solid rgba(239, 234, 224, 0.4);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+}
 .pg-notes {
   margin-top: 26px;
   display: flex;

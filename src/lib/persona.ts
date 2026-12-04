@@ -57,7 +57,7 @@ export function persona(s: Stats): Persona {
   if (total === 0) {
     return make(
       ["Professional Observer", "Silent Partner", "Read-Only Member", "Gap Year Scholar", "Minister without Portfolio", "Keeper of the Empty Calendar"],
-      "Not one contribution all year. A spotless record."
+      "Nothing public this year. A spotless record, or a private one."
     );
   }
   if (weekend >= 30) {

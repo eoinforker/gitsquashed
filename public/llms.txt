@@ -22,7 +22,7 @@ Guide: https://gitsquashed.com/guides/github-wrapped-2026
 - A profile's total here is often lower than on its GitHub profile page, because GitHub shows the last twelve months and gitsquashed counts from 1 January.
 - The "top X% of github" line is a rough estimate from the year's total, not a ranking against other users.
 - Made by Eoin Forker as a side project. Not affiliated with GitHub.
-- What is kept: one row per lookup or share (the GitHub username, the year and the visitor's country). No IP address.
+- What is kept: one row per lookup or share (the GitHub username, the year, the visitor's country and the site they came from). No IP address.
 
 ## API
 

@@ -107,8 +107,18 @@ export default function UserPage({ seen }: { seen: Seen | null }) {
         await new Promise((resolve) => setTimeout(resolve, wait));
         if (cancelled) return;
         setStats(data);
-        setPhase("story");
-        track("squash", username, data.year);
+        // With nothing public to show, a story of zeroes would only say the person did nothing.
+        setPhase(data.totalCommits > 0 ? "story" : "card");
+        // where the visitor came from, as a site name only, so it is clear which places send people
+        let from = "";
+        try {
+          const tagged = new URLSearchParams(window.location.search).get("utm_source");
+          const referrer = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "";
+          from = tagged || (referrer && referrer !== window.location.hostname ? referrer : "");
+        } catch {
+          /* no referrer to read */
+        }
+        track("squash", username, data.year, from ? `from ${from}`.slice(0, 60) : undefined);
       } catch (err: any) {
         if (cancelled) return;
         setError(err.message || "Couldn't load that profile.");
@@ -221,6 +231,13 @@ export default function UserPage({ seen }: { seen: Seen | null }) {
                 <h1 className="pg-name">
                   @{username}, <span>squashed.</span>
                 </h1>
+                {stats.totalCommits === 0 && (
+                  <p className="pg-quiet">
+                    GitHub shared no public activity for @{username} in {stats.year}. That usually means the profile is set to private, or the work is in private repositories and GitHub is not
+                    sharing the counts. In your GitHub profile settings, untick &ldquo;Make profile private and hide activity&rdquo;, or turn on &ldquo;Include private contributions on my
+                    profile&rdquo;, then squash again.
+                  </p>
+                )}
                 <Studio key={design} design={design} stats={stats} username={username} avatarUrl={avatarUrl} theme={theme} onTheme={setTheme} onView={onView} />
               </div>
             </div>

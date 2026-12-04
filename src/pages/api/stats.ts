@@ -420,7 +420,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       row = null;
     }
     const age = row ? Date.now() - row.at : Infinity;
-    if (row && age < KEEP) {
+    // An empty year is never served from the saved copy: the person may have just made their
+    // activity visible, and they should see it straight away.
+    const empty = !!row && /"totalCommits":0[,}]/.test(row.body);
+    if (row && age < KEEP && !empty) {
       if (age > FRESH) {
         const refresh = ask(req).then((next) => (next.code === 200 ? save(next.body) : undefined)).catch(() => undefined);
         if (later) later(refresh);
