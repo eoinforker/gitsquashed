@@ -1,5 +1,7 @@
 /** Where the soundtrack lives. Put an audio file here and the story plays it. */
 export const TRACK = "/music/track.mp3";
+/** No track ships with the site. Set this to true after adding one, and the story will play it. */
+export const HAS_TRACK = false;
 
 /**
  * The story's soundtrack: one audio file, looped, faded in and out. Browsers only let sound

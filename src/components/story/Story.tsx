@@ -18,7 +18,7 @@ import { RepoStamp } from "@/components/card/Stamp";
 import { INKS } from "@/components/card/layouts/Melt";
 import { FieldKind, inkText } from "@/lib/fields";
 import LiveField from "./LiveField";
-import { Soundtrack, TRACK } from "@/lib/music";
+import { HAS_TRACK, Soundtrack, TRACK } from "@/lib/music";
 import { sfx } from "@/lib/sfx";
 import s from "./Story.module.css";
 
@@ -543,13 +543,15 @@ export default function Story(props: StoryProps) {
   const [sound, setSound] = useState(true);
   const [heard, setHeard] = useState(false);
   useEffect(() => {
-    song.current = new Soundtrack(() => (song.current = null));
-    // with no track on the server the button still works: it turns the small sounds on and off
-    fetch(TRACK, { method: "HEAD" })
-      .then((response) => {
-        if (!response.ok || !(response.headers.get("content-type") ?? "").startsWith("audio")) song.current = null;
-      })
-      .catch(() => (song.current = null));
+    if (HAS_TRACK) {
+      song.current = new Soundtrack(() => (song.current = null));
+      // with no track on the server the button still works: it turns the small sounds on and off
+      fetch(TRACK, { method: "HEAD" })
+        .then((response) => {
+          if (!response.ok || !(response.headers.get("content-type") ?? "").startsWith("audio")) song.current = null;
+        })
+        .catch(() => (song.current = null));
+    }
     try {
       if (window.localStorage.getItem("sound") === "off") setSound(false);
     } catch {
