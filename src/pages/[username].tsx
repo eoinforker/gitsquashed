@@ -1,3 +1,4 @@
+import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -12,6 +13,8 @@ import type { Format, Layout, Theme } from "@/components/Card";
 import { BRAND, BRAND_PREFIX, BRAND_WORD, YEAR } from "@/lib/brand";
 import type { Stats } from "@/lib/stats";
 import { track } from "@/lib/track";
+import { persona } from "@/lib/persona";
+import { fmt } from "@/lib/stats";
 
 const WAITING = [
   "reading the whole year",
@@ -43,7 +46,37 @@ function Fit({ height, children }: { height: number; children: React.ReactNode }
   );
 }
 
-export default function UserPage() {
+/** What a pasted link says about this profile, when its year has been looked up before. */
+interface Seen {
+  title: string;
+  total: number;
+}
+
+/**
+ * Reads the last saved answer for this profile, if there is one, so that a link pasted into a
+ * chat names the person's title and total. It never asks GitHub, so it cannot slow the page.
+ */
+export const getServerSideProps: GetServerSideProps<{ seen: Seen | null }> = async ({ params }) => {
+  const name = String(params?.username ?? "").replace(/^@/, "").toLowerCase();
+  let seen: Seen | null = null;
+  if (/^[a-z0-9-]{1,39}$/.test(name)) {
+    try {
+      const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+      const { env } = getCloudflareContext();
+      const db = (env as { DB?: { prepare: (sql: string) => { bind: (...values: unknown[]) => { first: <T>() => Promise<T | null> } } } }).DB;
+      const row = await db?.prepare("SELECT body FROM snapshots WHERE username = ? AND year = ?").bind(name, YEAR).first<{ body: string }>();
+      if (row?.body) {
+        const saved = JSON.parse(row.body) as Stats;
+        if (saved.calendarData?.length) seen = { title: persona(saved).title, total: saved.totalCommits };
+      }
+    } catch {
+      // no database here, or nothing saved: the page carries its plain title
+    }
+  }
+  return { props: { seen } };
+};
+
+export default function UserPage({ seen }: { seen: Seen | null }) {
   const router = useRouter();
   const username = typeof router.query.username === "string" ? router.query.username.replace(/^@/, "") : "";
   const year = String(YEAR);
@@ -94,7 +127,10 @@ export default function UserPage() {
   }, [phase]);
 
   const avatarUrl = username ? `/api/avatar?username=${encodeURIComponent(username)}` : undefined;
-  const title = username ? `@${username}'s ${stats?.year ?? "year"}, squashed` : BRAND;
+  const title = username ? (seen ? `@${username} is ${YEAR}\u2019s ${seen.title}` : `@${username}\u2019s ${stats?.year ?? "year"}, squashed`) : BRAND;
+  const blurb = seen
+    ? `${fmt(seen.total)} contributions on GitHub in ${YEAR}, squashed into a card. See the year, then squash your own.`
+    : "See their year on GitHub, then squash your own.";
 
   return (
     <>
@@ -105,7 +141,7 @@ export default function UserPage() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#151419" />
         <meta property="og:title" content={title} />
-        <meta property="og:description" content="See their year on GitHub, then squash your own." />
+        <meta property="og:description" content={blurb} />
         <meta property="og:image" content="https://gitsquashed.com/og-card.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
