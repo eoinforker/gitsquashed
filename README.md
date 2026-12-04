@@ -12,9 +12,9 @@
 <a href="#working-on-it">Working on it</a>
 </p>
 
-<p align="center"><img src="docs/profiles.jpg" alt="Three share images, one per person and colour. The contributor card for dtolnay in pink, titled Head of Sunday Operations, with 2,618 contributions and a 24-day streak. The back of the card for mitchellh in green, with every day of the year as a square, 337 days shown up out of 337, and a stamp for each repository. The year for sokra in blue, titled The Regular, with 7,316 contributions and a 37-day streak." width="900"></p>
+<p align="center"><img src="docs/examples.jpg" alt="Three share images, one per person and colour. The contributor card for posva in violet, titled Perfect Attendance Prefect, with 4,278 contributions and a 103-day streak. The back of the card for mitchellh in green, with every day of the year as a square, 337 days shown up out of 337, and a stamp for each repository. The year for natemoo-re in blue, titled Daily Driver, with 3,849 contributions and a 27-day streak." width="900"></p>
 
-<p align="center"><sub>Real 2026 numbers, as of 4 December, for <a href="https://gitsquashed.com/dtolnay">@dtolnay</a>, <a href="https://gitsquashed.com/mitchellh">@mitchellh</a> and <a href="https://gitsquashed.com/sokra">@sokra</a>.</sub></p>
+<p align="center"><sub>Real 2026 numbers, as of 4 December, for <a href="https://gitsquashed.com/posva">@posva</a>, <a href="https://gitsquashed.com/mitchellh">@mitchellh</a> and <a href="https://gitsquashed.com/natemoo-re">@natemoo-re</a>.</sub></p>
 
 ## What it is
 
