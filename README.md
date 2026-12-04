@@ -106,7 +106,7 @@ A postage stamp: cream perforated paper around a dark field of drifting ribbons,
 
 ## Credits and licence
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. The licence asks that the copyright notice stays in any copy. If you build something on this, a link back to [gitsquashed.com](https://gitsquashed.com) is appreciated.
 
 - The stats API began as the Git Wrapped API by gabriel-pineda, also MIT.
 - The site is set in Allo by Josh Puckett, under the SIL Open Font License (`public/fonts/allo`).
