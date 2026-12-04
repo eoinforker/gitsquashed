@@ -170,15 +170,15 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
 
     // GraphQL query to fetch user's GitHub data for the year
     const query = `
-      query($username: String!, $from: DateTime!, $to: DateTime!) {
+      query($username: String!, $from: DateTime!, $to: DateTime!, $repos: Int!, $days: Int!) {
         rateLimit {
           cost
           remaining
         }
         user(login: $username) {
           contributionsCollection(from: $from, to: $to) {
-            commitContributionsByRepository(maxRepositories: 100) {
-              contributions(first: 100) {
+            commitContributionsByRepository(maxRepositories: $repos) {
+              contributions(first: $days) {
                 totalCount
                 nodes {
                   occurredAt
@@ -229,11 +229,26 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
       }
     `;
 
-    const graphqlResponse = (await octokit.graphql(query, {
-      username,
-      from: yearStart.toISOString(),
-      to: to.toISOString(),
-    })) as any;
+    // Very busy accounts can be too much for GitHub to answer in one go: it gives up with a 502
+    // or a timeout. When that happens, ask again for fewer repositories and less detail on each.
+    const sizes: [repos: number, days: number][] = [[100, 100], [40, 60], [15, 30], [6, 10]];
+    let graphqlResponse: any;
+    for (let i = 0; i < sizes.length; i++) {
+      try {
+        graphqlResponse = await octokit.graphql(query, {
+          username,
+          from: yearStart.toISOString(),
+          to: to.toISOString(),
+          repos: sizes[i][0],
+          days: sizes[i][1],
+        });
+        break;
+      } catch (error: any) {
+        const text = String(error?.message ?? "");
+        const tooHeavy = [502, 503, 504].includes(error?.status) || /\b50[234]\b|timeout|timed out|something went wrong/i.test(text);
+        if (!tooHeavy || i === sizes.length - 1) throw error;
+      }
+    }
     const userData = graphqlResponse.user;
 
     // note what the lookup cost against GitHub's hourly allowance
@@ -353,6 +368,9 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
     }
     if (/could not resolve to a user/i.test(message)) {
       return res.status(404).json({ error: "There is no GitHub user by that name." });
+    }
+    if ([502, 503, 504].includes(error?.status) || /\b50[234]\b|timeout|timed out/i.test(message)) {
+      return res.status(502).json({ error: "GitHub took too long to answer for this profile. Try again in a minute." });
     }
     return res.status(500).json({ error: message || "Failed to fetch GitHub statistics" });
   }
