@@ -304,6 +304,7 @@ export default function Home() {
             <div className="hm-foot-col">
               <b>Here</b>
               <a href="#top">Squash a username</a>
+              <Link href="/guides/github-wrapped-2026">How it counts</Link>
               <a href="https://github.com/eoinforker/gitsquashed">Read the code</a>
               <a href="https://github.com/eoinforker/gitsquashed/blob/main/LICENSE">MIT licence</a>
             </div>

@@ -758,6 +758,43 @@ body {
   align-self: flex-start;
 }
 
+/* the guide: one column of questions and answers */
+.gd {
+  min-height: 100vh;
+  padding-bottom: 96px;
+}
+.gd-bar {
+  padding-top: 22px;
+}
+.gd-body {
+  max-width: 760px;
+  padding-top: 72px;
+}
+.gd-lead {
+  margin-top: 22px;
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.gd-form {
+  margin: 34px 0 20px;
+}
+.gd-body section {
+  padding-top: 44px;
+}
+.gd-body h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.gd-body section p {
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(239, 234, 224, 0.82);
+}
 .hm-asked {
   padding-top: 96px;
 }

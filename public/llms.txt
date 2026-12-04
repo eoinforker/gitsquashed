@@ -4,6 +4,7 @@
 
 Site: https://gitsquashed.com
 A profile's year: https://gitsquashed.com/<github-username>
+Guide: https://gitsquashed.com/guides/github-wrapped-2026
 
 ## What it is
 
