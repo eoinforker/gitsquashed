@@ -81,16 +81,18 @@
 .faceBack {
   transform: rotateY(180deg);
 }
-/* Once the card has landed, which side shows is set outright and swapped as it passes edge-on,
-   so the flip never depends on a browser hiding the far side of a turned element. */
-.steady .face {
-  backface-visibility: visible;
-  -webkit-backface-visibility: visible;
-  transition: visibility 0s linear 0.11s;
-}
-.steady .flip:not(.flipped) .faceBack,
-.steady .flip.flipped .face:not(.faceBack) {
-  visibility: hidden;
+/* Firefox does not hide the far side of the turned card here, so there, once the card has landed,
+   which side shows is set outright and swapped as it passes edge-on. Other browsers hide the far
+   side themselves, exactly at the turn, and are left to it. */
+@supports (-moz-appearance: none) {
+  .steady .face {
+    backface-visibility: visible;
+    transition: visibility 0s linear 0.12s;
+  }
+  .steady .flip:not(.flipped) .faceBack,
+  .steady .flip.flipped .face:not(.faceBack) {
+    visibility: hidden;
+  }
 }
 /* light sliding across the card as it leans */
 .sheen {
