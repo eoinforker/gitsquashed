@@ -170,14 +170,14 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
 
     // GraphQL query to fetch user's GitHub data for the year
     const query = `
-      query($username: String!, $from: DateTime!, $to: DateTime!, $repos: Int!, $days: Int!) {
+      query($username: String!, $from: DateTime!, $to: DateTime!, $repos: Int!, $days: Int!, $withRepos: Boolean!, $withCalendar: Boolean!) {
         rateLimit {
           cost
           remaining
         }
         user(login: $username) {
           contributionsCollection(from: $from, to: $to) {
-            commitContributionsByRepository(maxRepositories: $repos) {
+            commitContributionsByRepository(maxRepositories: $repos) @include(if: $withRepos) {
               contributions(first: $days) {
                 totalCount
                 nodes {
@@ -206,7 +206,7 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
                 }
               }
             }
-            contributionCalendar {
+            contributionCalendar @include(if: $withCalendar) {
               totalContributions
               weeks {
                 contributionDays {
@@ -217,7 +217,7 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
               }
             }
           }
-          repositories(first: 100, orderBy: {field: STARGAZERS, direction: DESC}) {
+          repositories(first: 100, orderBy: {field: STARGAZERS, direction: DESC}) @include(if: $withCalendar) {
             nodes {
               stargazerCount
               primaryLanguage {
@@ -230,24 +230,79 @@ async function live(req: NextApiRequest, res: Pick<NextApiResponse, "status" | "
     `;
 
     // Very busy accounts can be too much for GitHub to answer in one go: it gives up with a 502
-    // or a timeout. When that happens, ask again for fewer repositories and less detail on each.
-    const sizes: [repos: number, days: number][] = [[100, 100], [40, 60], [15, 30], [6, 10]];
+    // or a timeout. Everyone is first asked for in a single request, exactly as before. Only when
+    // that fails is the same year asked for in pieces (the calendar on its own, then the
+    // repositories a quarter at a time, and a month at a time for a quarter that still fails) and
+    // put back together, so a busy profile gets the full result rather than a reduced one.
+    const tooHeavy = (error: any) =>
+      [502, 503, 504].includes(error?.status) ||
+      /\b50[234]\b|timeout|timed out|something went wrong/i.test(String(error?.message ?? ""));
+    const ask = (from: Date, until: Date, withRepos: boolean, withCalendar: boolean) =>
+      octokit.graphql(query, {
+        username,
+        from: from.toISOString(),
+        to: until.toISOString(),
+        repos: 100,
+        days: 100,
+        withRepos,
+        withCalendar,
+      }) as Promise<any>;
+
     let graphqlResponse: any;
-    for (let i = 0; i < sizes.length; i++) {
-      try {
-        graphqlResponse = await octokit.graphql(query, {
-          username,
-          from: yearStart.toISOString(),
-          to: to.toISOString(),
-          repos: sizes[i][0],
-          days: sizes[i][1],
-        });
-        break;
-      } catch (error: any) {
-        const text = String(error?.message ?? "");
-        const tooHeavy = [502, 503, 504].includes(error?.status) || /\b50[234]\b|timeout|timed out|something went wrong/i.test(text);
-        if (!tooHeavy || i === sizes.length - 1) throw error;
+    try {
+      graphqlResponse = await ask(yearStart, to, true, true);
+    } catch (error) {
+      if (!tooHeavy(error)) throw error;
+
+      const base = await ask(yearStart, to, false, true);
+      let cost = base.rateLimit?.cost ?? 0;
+      let remaining = base.rateLimit?.remaining;
+      const merged = new Map<string, any>();
+      const take = (answer: any) => {
+        cost += answer.rateLimit?.cost ?? 0;
+        remaining = answer.rateLimit?.remaining ?? remaining;
+        for (const item of answer.user?.contributionsCollection?.commitContributionsByRepository ?? []) {
+          if (!item?.repository) continue;
+          const key = `${item.repository.owner?.login ?? ""}/${item.repository.name}`;
+          const seen = merged.get(key);
+          if (!seen) {
+            merged.set(key, {
+              repository: item.repository,
+              contributions: {
+                totalCount: item.contributions?.totalCount ?? 0,
+                nodes: [...(item.contributions?.nodes ?? [])],
+              },
+            });
+          } else {
+            seen.contributions.totalCount += item.contributions?.totalCount ?? 0;
+            seen.contributions.nodes.push(...(item.contributions?.nodes ?? []));
+          }
+        }
+      };
+      /** The months [first, last] of the year as one date range, cut off at today. */
+      const span = (first: number, last: number): [Date, Date] | null => {
+        const start = new Date(Date.UTC(year, first, 1));
+        if (start > to) return null;
+        const end = new Date(Date.UTC(year, last + 1, 1) - 1000);
+        return [start, end < to ? end : to];
+      };
+      for (let quarter = 0; quarter < 4; quarter++) {
+        const range = span(quarter * 3, quarter * 3 + 2);
+        if (!range) break;
+        try {
+          take(await ask(range[0], range[1], true, false));
+        } catch (inner) {
+          if (!tooHeavy(inner)) throw inner;
+          for (let month = quarter * 3; month < quarter * 3 + 3; month++) {
+            const one = span(month, month);
+            if (!one) break;
+            take(await ask(one[0], one[1], true, false));
+          }
+        }
       }
+      base.user.contributionsCollection.commitContributionsByRepository = Array.from(merged.values());
+      base.rateLimit = { cost, remaining };
+      graphqlResponse = base;
     }
     const userData = graphqlResponse.user;
 
