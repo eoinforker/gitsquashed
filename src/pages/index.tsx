@@ -29,6 +29,56 @@ const SOCIALS: { brand: string; label: string; href: string; paths: string[] }[]
 ];
 
 /** Well-known public profiles shown on the example card, one at a time. */
+/** The questions people ask about this, answered in plain words. Also given to search and answer engines. */
+const QUESTIONS: [question: string, answer: string][] = [
+  [
+    "What is gitsquashed?",
+    "gitsquashed is a free GitHub Wrapped for 2026. Type a GitHub username and it turns that year's public contributions into a short story, an unofficial job title and a card you can save or post.",
+  ],
+  [
+    "Is it free? Do I need to sign in?",
+    "It is free, with no sign-in and no account. It only reads what is already public on a GitHub profile.",
+  ],
+  [
+    "What does my year in review show?",
+    "Total contributions, your longest streak, your biggest day, how many days you showed up, your top three languages, and a stamp for every repository you pushed to. You also get an unofficial job title worked out from how your year went.",
+  ],
+  [
+    "Why is my number lower than on my GitHub profile?",
+    "GitHub's profile page counts the last twelve months. gitsquashed counts the calendar year, from 1 January 2026 to today, so last December is left out.",
+  ],
+  [
+    "Can I share it?",
+    "Yes. The card, its back and the picture of your year each save as an image sized for a story, a post or a square, in five colours. You can also send anyone a link straight to their own year: gitsquashed.com/their-username.",
+  ],
+  [
+    "Is this made by GitHub?",
+    "No. gitsquashed is an independent side project by Eoin Forker and is not affiliated with GitHub.",
+  ],
+];
+
+const SCHEMA = JSON.stringify([
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "gitsquashed",
+    url: "https://gitsquashed.com/",
+    description: "A free GitHub Wrapped for 2026: type a GitHub username and get the year as a short story, an unofficial job title and a card to save or post. No sign-in.",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Any",
+    browserRequirements: "A modern web browser",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    image: "https://gitsquashed.com/og-card.jpg",
+    author: { "@type": "Person", name: "Eoin Forker", url: "https://github.com/eoinforker" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: QUESTIONS.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+  },
+]);
+
 const FEATURED = ["torvalds", "sindresorhus", "mitchellh", "shadcn", "karpathy", "antirez"];
 
 export default function Home() {
@@ -77,11 +127,14 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>{`${BRAND} · ${TAGLINE}`}</title>
+        <title>{`${BRAND} · GitHub Wrapped ${YEAR}: your year as a card`}</title>
+        <link rel="canonical" href="https://gitsquashed.com/" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#151419" />
-        <meta name="description" content="Your year on GitHub as a short story and a card worth posting. No sign-in." />
-        <meta property="og:title" content={`${BRAND} · ${TAGLINE}`} />
+        <meta name="description" content={`gitsquashed is a free GitHub Wrapped for ${YEAR}. Type a GitHub username and get your year in review as a short story, an unofficial job title and a card worth posting. No sign-in.`} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SCHEMA }} />
+        <meta property="og:title" content={`${BRAND} · your GitHub year, squashed`} />
+        <meta property="og:url" content="https://gitsquashed.com/" />
         <meta property="og:description" content="Type a GitHub username. Get your year as a short story and a card worth posting." />
         <meta property="og:image" content="https://gitsquashed.com/og-card.jpg" />
         <meta property="og:image:width" content="1200" />
@@ -221,6 +274,18 @@ export default function Home() {
               </a>
             </div>
           </div>
+        </section>
+
+        <section className="hm-wrap hm-asked">
+          <h2 className="hm-head">Asked, answered.</h2>
+          <dl className="hm-qa">
+            {QUESTIONS.map(([question, answer]) => (
+              <div key={question}>
+                <dt>{question}</dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <footer className="hm-foot">

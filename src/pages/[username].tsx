@@ -100,6 +100,8 @@ export default function UserPage() {
     <>
       <Head>
         <title>{title}</title>
+        <meta name="description" content={username ? `@${username}\u2019s ${YEAR} on GitHub as a short story and a card: contributions, longest streak, top languages and an unofficial job title. Free, no sign-in.` : "Your year on GitHub, squashed into a card."} />
+        {username && <link rel="canonical" href={`https://gitsquashed.com/${username}`} />}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#151419" />
         <meta property="og:title" content={title} />

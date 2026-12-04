@@ -1,0 +1,28 @@
+# gitsquashed
+
+> gitsquashed is a free GitHub Wrapped for 2026. Type a GitHub username and it turns that year's public contributions into a short story, an unofficial job title, and a card you can save or post. No sign-in.
+
+Site: https://gitsquashed.com
+A profile's year: https://gitsquashed.com/<github-username>
+
+## What it is
+
+- A year in review for one GitHub profile, covering 1 January 2026 to today.
+- It shows total contributions, the longest streak, the biggest day, the days shown up, the top three languages, and a stamp for each repository pushed to.
+- It gives each profile an unofficial job title worked out from how the year went, for example "Weekend Shift Supervisor" or "Calendar Completionist".
+- Three share images: the contributor card, the back of the card, and the year painted as ribbons from the contribution calendar. Each comes as a story (1080 x 1920), a post (1080 x 1350) or a square (1080 x 1080), in five colours.
+
+## Facts
+
+- Price: free. There is no paid plan.
+- Sign-in: none. There is no account.
+- Data: public GitHub activity only. Private repositories are not read.
+- Year covered: 2026 only.
+- A profile's total here is often lower than on its GitHub profile page, because GitHub shows the last twelve months and gitsquashed counts from 1 January.
+- The "top X% of github" line is a rough estimate from the year's total, not a ranking against other users.
+- Made by Eoin Forker as a side project. Not affiliated with GitHub.
+- What is kept: one row per lookup or share (the GitHub username, the year and the visitor's country). No IP address.
+
+## API
+
+GET https://gitsquashed.com/api/stats?username=<github-username> returns the year's totals, streaks, calendar, languages and repositories as JSON.

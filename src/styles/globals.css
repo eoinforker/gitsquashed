@@ -758,6 +758,38 @@ body {
   align-self: flex-start;
 }
 
+.hm-asked {
+  padding-top: 96px;
+}
+.hm-qa {
+  margin-top: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 48px;
+  border-top: 1.5px solid rgba(239, 234, 224, 0.4);
+}
+.hm-qa > div {
+  padding: 22px 0 24px;
+  border-bottom: 1.5px solid rgba(239, 234, 224, 0.18);
+}
+.hm-qa dt {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.hm-qa dd {
+  margin: 8px 0 0;
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+@media (min-width: 820px) {
+  .hm-qa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
 .hm-foot {
   position: relative;
   margin-top: 96px;
