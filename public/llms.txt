@@ -5,6 +5,8 @@
 Site: https://gitsquashed.com
 A profile's year: https://gitsquashed.com/<github-username>
 
+Also called: GitHub Wrapped, Git Wrapped, GitHub year in review, GitHub yearly stats, GitHub stats for the year.
+
 ## Guides
 
 - How do I get a GitHub Wrapped for 2026? https://gitsquashed.com/guides/github-wrapped-2026

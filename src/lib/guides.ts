@@ -45,6 +45,13 @@ export const GUIDES: Guide[] = [
         ],
       },
       {
+        head: "Your GitHub stats for the year, by any name",
+        say: [
+          `GitHub Wrapped, Git Wrapped, a GitHub year in review and GitHub yearly stats all mean the same thing: your contributions for one calendar year, added up and made into something you can look at. gitsquashed gives you those stats for ${YEAR}.`,
+          "If you only want the numbers, they are all on the back of the card: total contributions, days you showed up, your biggest day, your longest streak and your top languages.",
+        ],
+      },
+      {
         head: "Other ways to look back on your year",
         say: [
           "Your GitHub profile already has the raw material: pick a year in the list beside the contribution graph to see that year's squares and activity. gitsquashed is for when you want that as something to post.",
