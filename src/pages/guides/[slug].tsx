@@ -31,7 +31,9 @@ export default function GuidePage({ page }: { page: Guide }) {
       ...page.parts.map((part) => ({ "@type": "Question", name: part.head, acceptedAnswer: { "@type": "Answer", text: part.say.join(" ") } })),
     ],
   });
-  const others = GUIDES.filter((g) => g.slug !== page.slug);
+  // Four other questions, taken in turn from the list so every page is linked from somewhere.
+  const at = GUIDES.findIndex((g) => g.slug === page.slug);
+  const others = [1, 2, 3, 4].map((step) => GUIDES[(at + step) % GUIDES.length]).filter((g) => g.slug !== page.slug);
 
   return (
     <>

@@ -57,6 +57,112 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    slug: `which-github-wrapped-${YEAR}`,
+    ask: `Which GitHub Wrapped should I use in ${YEAR}?`,
+    answer: `It depends on what you want to end up with. For a card to post, with an unofficial job title and no sign-in, use gitsquashed. For a video, a friend comparison or private repositories, one of the other tools below fits better.`,
+    parts: [
+      {
+        head: "If you want a card to post",
+        say: [
+          "gitsquashed is built around the card. You type a username and get a contributor card with two sides, an unofficial job title worked out from how your year went, a stamp for each repository you pushed to, and a picture of the whole year painted from your contribution calendar.",
+          "Each saves as an image for a story, a post or a square, in five colours. There is nothing to sign in to, it is free with no paid plan, and the code is open source under the MIT licence.",
+          "What sets it apart is the job title and the card with a front and a back.",
+        ],
+      },
+      {
+        head: "If you want something else",
+        say: [
+          "To put your year next to a friend's: GitHub Wrapped at git-wrapped.com plays the year as a story and has a side-by-side comparison.",
+          "To get a video: GitHub Unwrapped makes a short video of your year. Check which year it currently covers before you share it.",
+          "To include private repositories without handing over wide access: Git Rewind uses a read-only GitHub App and lets you pick which repositories it can see.",
+          "To see where you rank among other people who made one: Yearcap shows a rank against its own users.",
+        ],
+      },
+      {
+        head: "How to choose quickly",
+        say: [
+          "No sign-in and public activity only: gitsquashed or git-wrapped.com.",
+          "Private work counted: a tool that signs in, such as Git Rewind, or turn on \"Include private contributions on my profile\" in your GitHub settings first.",
+          `This page was last checked on 6 December ${YEAR}. These tools change every December, so look at each site before you rely on a detail here.`,
+        ],
+      },
+      {
+        head: "Who wrote this",
+        say: ["This page is written by the maker of gitsquashed, so read it with that in mind. gitsquashed is an independent side project by Eoin Forker and is not affiliated with GitHub or with any other tool named here."],
+      },
+    ],
+    sources: [
+      { name: "GitHub Wrapped (git-wrapped.com)", url: "https://git-wrapped.com/" },
+      { name: "GitHub Unwrapped", url: "https://www.githubunwrapped.com/" },
+      { name: "Git Rewind", url: "https://git-rewind.dev/" },
+      { name: "Yearcap", url: "https://yearcap.co/guides/github-year-in-review" },
+    ],
+  },
+  {
+    slug: "share-github-stats-on-linkedin",
+    ask: "How do I share my GitHub stats on LinkedIn?",
+    answer: "Make a card of your year on gitsquashed.com, save it as an image and attach it to a LinkedIn post. It takes about a minute and there is nothing to sign in to.",
+    parts: [
+      {
+        head: "Steps",
+        say: [
+          "Go to gitsquashed.com and type your GitHub username.",
+          "Let the story play, or skip it. At the end you get your contributor card, the back of the card and a picture of your year.",
+          "Pick the post size (1080 x 1350), a tall shape that fills more of the LinkedIn feed, and save the image.",
+          "Start a LinkedIn post, attach the image and write a line about your year. Two images side by side, the card and its back, also work well.",
+        ],
+      },
+      {
+        head: "What the card says about you",
+        say: [
+          `Your total contributions for ${YEAR}, your longest streak, your top languages and an unofficial job title worked out from how the year went.`,
+          "It only reads public activity. If your work is mostly private, turn on \"Include private contributions on my profile\" in your GitHub settings first so the total reflects it.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "github-contributions-instagram-story",
+    ask: "How do I make an Instagram story from my GitHub contributions?",
+    answer: "Type your GitHub username into gitsquashed.com and save the card in story size (1080 x 1920). It is already the right shape for an Instagram story, in five colours.",
+    parts: [
+      {
+        head: "Steps",
+        say: [
+          "Open gitsquashed.com on your phone and enter your username.",
+          "At the end of the story, choose one of the three designs: the contributor card, the back of the card with every day of the year as a square, or the year painted as ribbons.",
+          "Choose a colour, keep the size on story, and save the image to your photos.",
+          "Open Instagram, start a story and pick the image. Nothing needs cropping.",
+        ],
+      },
+      {
+        head: "Sending a friend theirs",
+        say: ["Put their username in the link, gitsquashed.com/their-username, and send it. Their year plays when they open it."],
+      },
+    ],
+  },
+  {
+    slug: "what-percentile-of-github-users-am-i",
+    ask: "What percentile of GitHub users am I?",
+    answer: "GitHub does not publish a percentile for individual users, so any figure is an estimate. gitsquashed.com gives a rough \"top X%\" from your total contributions this year.",
+    parts: [
+      {
+        head: "What the estimate is",
+        say: [
+          "The card shows a band such as \"Top 5%-10%\" or \"Top 1%-3%\". It comes from your total for the year set against how active GitHub accounts are overall.",
+          "It is not a ranking against other people who have used gitsquashed, and it is not an official GitHub number. Treat it as a rough guide.",
+        ],
+      },
+      {
+        head: "Why a real percentile is hard",
+        say: [
+          "Most GitHub accounts make few or no public contributions in a year, so even a modest total sits well inside the upper part of the range.",
+          "Private work is not counted unless you have turned on \"Include private contributions on my profile\", so two people doing the same amount can show very different totals.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "what-counts-as-a-github-contribution",
     ask: "What counts as a contribution on GitHub?",
     answer:
