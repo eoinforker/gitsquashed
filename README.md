@@ -110,7 +110,7 @@ A small picture of your year for a profile README. Swap in your username:
 [![my 2026 on gitsquashed](https://gitsquashed.com/api/badge?username=YOUR-USERNAME)](https://gitsquashed.com/YOUR-USERNAME)
 ```
 
-It shows the year's total and longest streak. Add `&title=1` to lead with the job title, and `&theme=pink`, `sun`, `sky` or `lime` for another colour. Look your username up on the site once first, since the badge reads the saved copy of your year and never asks GitHub itself.
+It shows the year's total and longest streak. Add `&title=1` to lead with the job title, and `&theme=pink`, `sun`, `sky` or `lime` for another colour. `&side=back` turns the card over: your four busiest repositories as their stamps, over the year as squares. Look your username up on the site once first, since the badge reads the saved copy of your year and never asks GitHub itself.
 
 ## The mark
 

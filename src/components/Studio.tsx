@@ -35,7 +35,7 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
   const [busy, setBusy] = useState(false);
   // The README badge has its own colour and look, apart from the card's.
   const [badgeTheme, setBadgeTheme] = useState<Theme>(theme);
-  const [badgeLook, setBadgeLook] = useState<"ribbons" | "plain">("ribbons");
+  const [badgeLook, setBadgeLook] = useState<"ribbons" | "plain" | "back">("ribbons");
   const [note, setNote] = useState("");
 
   // Scale the full-size card down to the width of its frame.
@@ -111,8 +111,8 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
       flash("link copied.");
     });
 
-  /** Where this person's README badge is drawn, in the colour they have picked. */
-  const badge = `/api/badge?username=${username}${badgeTheme === "violet" ? "" : `&theme=${badgeTheme}`}${badgeLook === "plain" ? "&plain=1" : ""}`;
+  /** Where this person's README badge is drawn, in the colour they have picked. Every look is the same size. */
+  const badge = `/api/badge?username=${username}${badgeTheme === "violet" ? "" : `&theme=${badgeTheme}`}${badgeLook === "plain" ? "&plain=1" : badgeLook === "back" ? "&side=back" : ""}`;
 
   /** The line of Markdown that puts this year's badge on a profile README. */
   const copyReadme = () =>
@@ -193,9 +193,9 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={badge} alt={`A badge of @${username}'s ${stats.year} for a profile README`} width={440} height={132} />
           <div className="st-seg">
-            {(["ribbons", "plain"] as const).map((look) => (
+            {(["ribbons", "plain", "back"] as const).map((look) => (
               <button key={look} type="button" aria-pressed={look === badgeLook} onClick={() => setBadgeLook(look)}>
-                {look}
+                {look === "back" ? "the back" : look}
               </button>
             ))}
           </div>
