@@ -84,7 +84,14 @@ const LEFT = SPINE + 22;
 const ROOM = W - LEFT - 22;
 
 /** The card every badge is drawn on: the dark sheen, the foil spine and its perforations. */
-function card(theme: Theme, label: string, defs: string, under: string, over: string): string {
+/** The card's dark, warmed a little towards an ink, so the corners glow in the colourway. */
+function tint(ink: string, by: number): string {
+  const dark = [21, 20, 26];
+  const to = [1, 3, 5].map((at) => parseInt(ink.slice(at, at + 2), 16));
+  return `rgb(${dark.map((c, i) => Math.round(c + (to[i] - c) * by)).join(",")})`;
+}
+
+function card(theme: Theme, ink: string, label: string, defs: string, under: string, over: string): string {
   // the spine is the colourway's own foil, as on the card
   const stops = foilStops(theme);
   return [
@@ -94,7 +101,7 @@ function card(theme: Theme, label: string, defs: string, under: string, over: st
     `<style>@font-face{font-family:"gs";src:url(data:font/woff2;base64,${BADGE_FONT}) format("woff2");}text{font-family:"gs",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:700;}</style>`,
     `<clipPath id="card"><rect width="${W}" height="${H}" rx="16"/></clipPath>`,
     `<linearGradient id="foil" x1="0" y1="0" x2="0" y2="1">${stops.map((stop, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${stop}"/>`).join("")}</linearGradient>`,
-    `<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a30"/><stop offset="0.45" stop-color="#15141a"/><stop offset="1" stop-color="#2a2718"/></linearGradient>`,
+    `<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${tint(ink, 0.1)}"/><stop offset="0.45" stop-color="#15141a"/><stop offset="1" stop-color="${tint(ink, 0.15)}"/></linearGradient>`,
     defs,
     `</defs>`,
     `<g clip-path="url(#card)">`,
@@ -138,7 +145,7 @@ export function draw(face: Face, theme: Theme, ink: string, inks: string[]): str
     face.line ? `<text x="${LEFT}" y="108" font-size="15" fill="${ink}" opacity="0.85">${esc(face.line)}</text>` : facts,
     face.days ? strip(face.days, ink, W - 22, 92) : "",
   ].join("");
-  return card(theme, label, defs, face.ribbons ? ribbons(face.ribbons, W, H, inks, !!face.bold) : "", over);
+  return card(theme, ink, label, defs, face.ribbons ? ribbons(face.ribbons, W, H, inks, !!face.bold) : "", over);
 }
 
 /** What a stamp carries: a keyword icon's own drawing, or a halftone print as a data URL. */
@@ -195,7 +202,7 @@ function stamp(s: BackStamp, i: number, x: number, y: number, scale: number): st
     defs,
     `<g mask="url(#stampHoles)"><rect width="${SW}" height="${SH}" fill="${PALE}"/><rect x="${n1(SM)}" y="${n1(SM)}" width="${n1(IW)}" height="${n1(IH)}" fill="${DARK}"/></g>`,
     `<image href="${s.field}" ${inner} preserveAspectRatio="none"/>`,
-    `<rect ${inner} filter="url(#stampGrain)" opacity="0.28"/>`,
+    `<rect ${inner} filter="url(#stampGrain)" opacity="0.22" style="mix-blend-mode:overlay"/>`,
     `<ellipse cx="${n1(SM + IW * 0.5)}" cy="${n1(SM + IH * 0.54)}" rx="${n1(IW * 0.62)}" ry="${n1(IH * 0.46)}" fill="url(#stampPool)" clip-path="url(#stampIn)"/>`,
     art,
     `<text x="${n1(SM + pad)}" y="${n1(SM + pad * 0.8 + valueSize * 0.76)}" font-size="${n1(valueSize)}" letter-spacing="-0.6" fill="${PALE}" ${shade}>${esc(value)}</text>`,
@@ -224,8 +231,8 @@ export function drawBack(back: Back, theme: Theme, ink: string): string {
   const defs = [
     `<mask id="stampHoles" maskUnits="userSpaceOnUse" x="0" y="0" width="${SW}" height="${SH}"><rect width="${SW}" height="${SH}" fill="#fff"/><g fill="#000">${holes.join("")}</g></mask>`,
     `<clipPath id="stampIn"><rect ${inner}/></clipPath>`,
-    // the grain the card's stamps are printed with
-    `<filter id="stampGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.68"/><feComposite in2="SourceGraphic" operator="in"/></filter>`,
+    // the grain the card's stamps are printed with: it shows in the bright ribbons and leaves the dark alone
+    `<filter id="stampGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feColorMatrix values="2.4 0 0 0 -0.7  2.4 0 0 0 -0.7  2.4 0 0 0 -0.7  0 0 0 0 1"/><feComposite in2="SourceGraphic" operator="in"/></filter>`,
     `<radialGradient id="stampPool"><stop offset="0" stop-color="${DARK}" stop-opacity="0.86"/><stop offset="0.55" stop-color="${DARK}" stop-opacity="0.62"/><stop offset="1" stop-color="${DARK}" stop-opacity="0"/></radialGradient>`,
     `<linearGradient id="stampInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0.38" stop-color="${PALE}"/><stop offset="0.78" stop-color="${PALE}" stop-opacity="0"/></linearGradient>`,
     `<pattern id="stampDots" patternUnits="userSpaceOnUse" width="3" height="3"><circle cx="1.5" cy="1.5" r="1" fill="${PALE}"/></pattern>`,
@@ -240,5 +247,5 @@ export function drawBack(back: Back, theme: Theme, ink: string): string {
     `<text x="${LEFT}" y="118" font-size="8.5" letter-spacing="1.3" fill="${ink}" opacity="0.8">${esc(said)}</text>`,
     strip(back.days, ink, W - 22, 102.5, 3.5),
   ].join("");
-  return card(theme, label, defs, "", over);
+  return card(theme, ink, label, defs, "", over);
 }
