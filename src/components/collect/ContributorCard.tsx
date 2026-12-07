@@ -1,5 +1,5 @@
 import { CSSProperties, useState } from "react";
-import { INKS } from "@/components/card/layouts/Melt";
+import { foilStops } from "@/lib/inks";
 import type { Theme } from "@/components/card/types";
 import { BRAND_PREFIX, BRAND_WORD } from "@/lib/brand";
 import { persona } from "@/lib/persona";
@@ -23,8 +23,7 @@ interface Props {
 
 /** The card's foil: the colourway's inks, lifted towards white, run top to bottom. */
 export function foil(theme: Theme, angle = 180): string {
-  const stops = INKS[theme].map((ink) => `rgb(${ink.map((c) => Math.round(c + (255 - c) * 0.35)).join(",")})`);
-  return `linear-gradient(${angle}deg, ${[...stops, stops[0]].join(", ")})`;
+  return `linear-gradient(${angle}deg, ${foilStops(theme).join(", ")})`;
 }
 
 function Photo({ username, url }: { username: string; url?: string }) {

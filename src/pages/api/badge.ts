@@ -6,6 +6,7 @@ import { Back, Face, RIBBONS, StampArt, draw, drawBack } from "@/lib/badgeDraw";
 import { RIBBONS as TONES, plan } from "@/lib/stampPlan";
 import { paintStill } from "@/lib/stampPaint";
 import type { Stats } from "@/lib/stats";
+import type { Theme } from "@/components/card/types";
 
 type Store = {
   prepare: (sql: string) => { bind: (...values: unknown[]) => { first: <T>() => Promise<T | null> } };
@@ -79,7 +80,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).send("Bad username");
   }
   const asked = typeof req.query.theme === "string" ? req.query.theme : "";
-  const name = asked in THEMES ? asked : "violet";
+  const name = (asked in THEMES ? asked : "violet") as Theme;
   const theme = THEMES[name];
 
   let stats: Stats | null = null;
@@ -148,5 +149,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=10800");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  return res.status(200).send(back ? drawBack(back, theme) : draw(face, theme, RIBBONS[name]));
+  return res.status(200).send(back ? drawBack(back, name, theme) : draw(face, name, theme, RIBBONS[name]));
 }

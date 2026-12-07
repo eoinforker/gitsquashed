@@ -1,5 +1,7 @@
 import { BRAND, YEAR } from "@/lib/brand";
 import { BADGE_FONT } from "@/lib/badgeFont";
+import { foilStops } from "@/lib/inks";
+import type { Theme } from "@/components/card/types";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** Font size that keeps `text` on one line inside `room`, as the cards do. */
@@ -20,9 +22,8 @@ export interface Face {
 }
 
 /** The year as a strip of squares, a column per week, brighter on busier days. */
-function strip(days: NonNullable<Face["days"]>, ink: string, right: number, top: number): string {
+function strip(days: NonNullable<Face["days"]>, ink: string, right: number, top: number, step = 3.9): string {
   if (!days.length) return "";
-  const step = 3.9;
   const counts = days.map((d) => d.contributionCount).filter((n) => n > 0).sort((a, b) => a - b);
   // Against a busy day rather than the busiest, so one huge day does not dim the rest.
   const busiest = Math.max(1, counts[Math.floor(counts.length * 0.9)] || 1);
@@ -34,12 +35,12 @@ function strip(days: NonNullable<Face["days"]>, ink: string, right: number, top:
       const at = offset + i;
       const n = d.contributionCount;
       const opacity = n === 0 ? 0.1 : Math.min(1, 0.35 + 0.65 * Math.sqrt(n / busiest));
-      return `<rect x="${(x0 + Math.floor(at / 7) * step).toFixed(1)}" y="${(top + (at % 7) * step).toFixed(1)}" width="3.1" height="3.1" rx="0.8" fill="${ink}" opacity="${opacity.toFixed(2)}"/>`;
+      return `<rect x="${(x0 + Math.floor(at / 7) * step).toFixed(1)}" y="${(top + (at % 7) * step).toFixed(1)}" width="${(step - 0.8).toFixed(1)}" height="${(step - 0.8).toFixed(1)}" rx="0.8" fill="${ink}" opacity="${opacity.toFixed(2)}"/>`;
     })
     .join("");
 }
 
-/** The inks each colourway paints its ribbons in, so the foil spine stays the only rainbow. */
+/** The inks each colourway paints its ribbons in. */
 export const RIBBONS: Record<string, string[]> = {
   violet: ["#7a5cfa", "#b9a6ff", "#5b9bf0"],
   pink: ["#ff8fbe", "#ffb3d1", "#ff5a8a"],
@@ -83,14 +84,16 @@ const LEFT = SPINE + 22;
 const ROOM = W - LEFT - 22;
 
 /** The card every badge is drawn on: the dark sheen, the foil spine and its perforations. */
-function card(label: string, defs: string, under: string, over: string): string {
+function card(theme: Theme, label: string, defs: string, under: string, over: string): string {
+  // the spine is the colourway's own foil, as on the card
+  const stops = foilStops(theme);
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`,
     `<title>${esc(label)}</title>`,
     `<defs>`,
     `<style>@font-face{font-family:"gs";src:url(data:font/woff2;base64,${BADGE_FONT}) format("woff2");}text{font-family:"gs",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:700;}</style>`,
     `<clipPath id="card"><rect width="${W}" height="${H}" rx="16"/></clipPath>`,
-    `<linearGradient id="foil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a4ff"/><stop offset="0.28" stop-color="#8fe3ff"/><stop offset="0.55" stop-color="#ff9ec4"/><stop offset="0.8" stop-color="#d9f08f"/><stop offset="1" stop-color="#b8a4ff"/></linearGradient>`,
+    `<linearGradient id="foil" x1="0" y1="0" x2="0" y2="1">${stops.map((stop, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${stop}"/>`).join("")}</linearGradient>`,
     `<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a30"/><stop offset="0.45" stop-color="#15141a"/><stop offset="1" stop-color="#2a2718"/></linearGradient>`,
     defs,
     `</defs>`,
@@ -108,7 +111,7 @@ function card(label: string, defs: string, under: string, over: string): string 
 }
 
 /** A small contributor card: the foil spine on the left, the title, and two numbers. */
-export function draw(face: Face, ink: string, inks: string[]): string {
+export function draw(face: Face, theme: Theme, ink: string, inks: string[]): string {
   const size = fit(face.title, ROOM, 34);
   const facts = face.facts
     .map(([label, value], i) => {
@@ -135,7 +138,7 @@ export function draw(face: Face, ink: string, inks: string[]): string {
     face.line ? `<text x="${LEFT}" y="108" font-size="15" fill="${ink}" opacity="0.85">${esc(face.line)}</text>` : facts,
     face.days ? strip(face.days, ink, W - 22, 92) : "",
   ].join("");
-  return card(label, defs, face.ribbons ? ribbons(face.ribbons, W, H, inks, !!face.bold) : "", over);
+  return card(theme, label, defs, face.ribbons ? ribbons(face.ribbons, W, H, inks, !!face.bold) : "", over);
 }
 
 /** What a stamp carries: a keyword icon's own drawing, or a halftone print as a data URL. */
@@ -205,11 +208,10 @@ function stamp(s: BackStamp, i: number, x: number, y: number, scale: number): st
  * The back of the card, small: the top four repositories as their stamps, each picture over that
  * repository's own weeks, and the year as squares underneath.
  */
-export function drawBack(back: Back, ink: string): string {
+export function drawBack(back: Back, theme: Theme, ink: string): string {
   const shown = back.days.filter((d) => d.contributionCount > 0).length;
-  const height = 79;
+  const height = 89;
   const scale = height / SH;
-  // Spread across the card, so the last stamp ends where the squares do.
   const gap = back.stamps.length > 1 ? Math.min(40, (ROOM - back.stamps.length * SW * scale) / (back.stamps.length - 1)) : 0;
   const r = SW * 0.038;
   const holes: string[] = [];
@@ -228,16 +230,15 @@ export function drawBack(back: Back, ink: string): string {
     `<linearGradient id="stampInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0.38" stop-color="${PALE}"/><stop offset="0.78" stop-color="${PALE}" stop-opacity="0"/></linearGradient>`,
     `<pattern id="stampDots" patternUnits="userSpaceOnUse" width="3" height="3"><circle cx="1.5" cy="1.5" r="1" fill="${PALE}"/></pattern>`,
   ].join("");
-  const stamps = back.stamps.map((s, i) => stamp(s, i, LEFT + i * (SW * scale + gap), 11, scale)).join("");
+  const stamps = back.stamps.map((s, i) => stamp(s, i, LEFT + i * (SW * scale + gap), 8, scale)).join("");
+  // one line beside the squares; a long name gives way to the count
+  const count = `${shown} of ${back.days.length} days`;
+  const said = (back.handle.length > 12 ? `showed up ${count}` : `${back.handle} ${count}`).toUpperCase();
   const label = `${back.handle} in ${YEAR}: ${back.stamps.map((s) => `${s.name}, ${s.commits} commits`).join("; ")}. Showed up on ${shown} of ${back.days.length} days.`;
   const over = [
     stamps,
-    `<text x="${LEFT}" y="106" font-size="8.5" letter-spacing="1.3" fill="${ink}" opacity="0.72">${esc(fitCaps(`${back.handle} showed up`))}</text>`,
-    `<text x="${LEFT}" y="123" font-size="15" fill="${ink}">${shown} of ${back.days.length} days</text>`,
-    strip(back.days, ink, W - 22, 96),
+    `<text x="${LEFT}" y="118" font-size="8.5" letter-spacing="1.3" fill="${ink}" opacity="0.8">${esc(said)}</text>`,
+    strip(back.days, ink, W - 22, 102.5, 3.5),
   ].join("");
-  return card(label, defs, "", over);
+  return card(theme, label, defs, "", over);
 }
-
-/** A small-caps label, shortened if it would run into the squares. */
-const fitCaps = (text: string) => (text.length > 22 ? text.slice(text.indexOf(" ") + 1) : text).toUpperCase();
