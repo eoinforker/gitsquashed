@@ -108,6 +108,16 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
       flash("link copied.");
     });
 
+  /** The line of Markdown that puts this year's badge on a profile README. */
+  const copyReadme = () =>
+    run(async () => {
+      track("link", username, stats.year, `readme:${theme}`);
+      const colour = theme === "violet" ? "" : `&theme=${theme}`;
+      const line = `[![my ${stats.year} on gitsquashed](https://gitsquashed.com/api/badge?username=${username}${colour})](https://gitsquashed.com/${username})`;
+      await navigator.clipboard.writeText(line);
+      flash("readme badge copied. paste it into your profile readme.");
+    });
+
   const cardProps = { stats, username, layout, theme, avatarUrl, format };
 
   return (
@@ -167,6 +177,9 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
           </button>
           <button className="pg-btn pg-btn-quiet" type="button" onClick={copyLink} disabled={busy}>
             link
+          </button>
+          <button className="pg-btn pg-btn-quiet" type="button" onClick={copyReadme} disabled={busy}>
+            readme badge
           </button>
         </div>
         <div className="st-note" role="status">
