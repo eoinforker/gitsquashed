@@ -102,6 +102,16 @@ GET /api/stats?username=<github-username>
 
 Returns the year's totals, streaks, calendar, languages and repositories as JSON. `topLanguages` are the top three languages of the repositories committed to that year, weighted by commits. With fewer than three public commits they fall back to the main language of the user's repositories.
 
+## The README badge
+
+A small picture of your year for a profile README. Swap in your username:
+
+```md
+[![my 2026 on gitsquashed](https://gitsquashed.com/api/badge?username=YOUR-USERNAME)](https://gitsquashed.com/YOUR-USERNAME)
+```
+
+It shows the job title and the year's total. Add `&theme=pink`, `sun`, `sky` or `lime` for another colour. Look your username up on the site once first, since the badge reads the saved copy of your year and never asks GitHub itself.
+
 ## The mark
 
 A postage stamp: cream perforated paper around a dark field of drifting ribbons, with a lowercase g and a pink full stop. The stamps on every card are made the same way, so the icon, the cards and the site share one look.

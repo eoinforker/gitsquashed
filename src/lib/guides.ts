@@ -170,6 +170,30 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    slug: "github-year-readme-badge",
+    ask: "How do I show my GitHub year on my profile README?",
+    answer: "Look your username up on gitsquashed.com once, then paste one line of Markdown into your profile README. It shows your unofficial job title and your total contributions for the year, and links to your card.",
+    parts: [
+      {
+        head: "The line to paste",
+        say: ["Swap in your username in both places."],
+        code: "[![my 2026 on gitsquashed](https://gitsquashed.com/api/badge?username=YOUR-USERNAME)](https://gitsquashed.com/YOUR-USERNAME)",
+      },
+      {
+        head: "Colours",
+        say: ["The badge comes in the same five colours as the cards. Add &theme=pink, sun, sky or lime to the picture's address. Without it the badge is violet."],
+        code: "https://gitsquashed.com/api/badge?username=YOUR-USERNAME&theme=pink",
+      },
+      {
+        head: "Why it might show a plain badge",
+        say: [
+          "The badge reads the saved copy of your year and never asks GitHub itself. If nobody has looked your username up yet, it says \"See the year on gitsquashed\". Open gitsquashed.com/your-username once and it fills in.",
+          "GitHub keeps its own copy of pictures in a README, so a change can take a few hours to show on your profile.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "what-counts-as-a-github-contribution",
     ask: "What counts as a contribution on GitHub?",
     answer:

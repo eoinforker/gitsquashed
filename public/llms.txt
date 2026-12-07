@@ -9,6 +9,7 @@ Also called: GitHub Wrapped, Git Wrapped, GitHub year in review, GitHub yearly s
 
 ## Guides
 
+- How do I show my GitHub year on my profile README? https://gitsquashed.com/guides/github-year-readme-badge
 - How do I get a GitHub Wrapped for 2026? https://gitsquashed.com/guides/github-wrapped-2026
 - Which GitHub Wrapped should I use in 2026? https://gitsquashed.com/guides/which-github-wrapped-2026
 - How do I share my GitHub stats on LinkedIn? https://gitsquashed.com/guides/share-github-stats-on-linkedin
