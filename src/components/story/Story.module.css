@@ -1087,12 +1087,13 @@
 /* the last slide: a row of things to post */
 .options {
   width: calc(100% + var(--u) * 16);
-  margin: calc(var(--u) * 5) calc(var(--u) * -8) 0;
+  /* room for the cards' shadows inside the scroller, taken back out of the layout */
+  margin: calc(var(--u) * -1) calc(var(--u) * -8) calc(var(--u) * -14);
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  padding: calc(var(--u) * 4) 0 calc(var(--u) * 6);
+  padding: calc(var(--u) * 10) 0 calc(var(--u) * 20);
 }
 .options::-webkit-scrollbar {
   display: none;
@@ -1172,6 +1173,7 @@
   transform-origin: left center;
 }
 .skip,
+.pause,
 .sound {
   position: absolute;
   z-index: 5;
@@ -1191,6 +1193,10 @@
 .sound {
   left: calc(var(--u) * 3);
 }
+.pause {
+  right: calc(var(--u) * 17.5);
+}
+.pause[aria-pressed="true"],
 .sound[aria-pressed="true"] {
   background: #fff;
   color: #151419;

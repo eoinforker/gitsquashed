@@ -35,7 +35,7 @@ export interface StoryProps {
 
 const SLIDES = 9;
 /** How long each slide plays, in ms. The last one waits for the viewer. */
-const DURATIONS = [7200, 11200, 7000, 7400, 6000, 6000, 7000, 9900, Infinity];
+const DURATIONS = [9000, 13500, 9000, 9500, 8000, 8000, 9000, 12000, Infinity];
 /** A line that sets a slide up, alone on the dark, before the slide plays. */
 const TEASES: (string | null)[] = [
   "this was your year on github.",
@@ -520,6 +520,7 @@ export default function Story(props: StoryProps) {
   const [prev, setPrev] = useState<number | null>(null);
   const [arriving, setArriving] = useState(false);
   const [still, setStill] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [scale, setScale] = useState(390 / 480);
 
   // Each slide takes its own three of the colourway's inks.
@@ -592,6 +593,7 @@ export default function Story(props: StoryProps) {
   const elapsed = useRef(0);
   const frozen = useRef(false); // reduced motion or ?slide=N: never auto-advance
   const holding = useRef(false);
+  const pausedRef = useRef(false); // the viewer asked for time to read
   const hold = useRef<{ timer: number; x: number } | null>(null);
   const leaveTimer = useRef(0);
 
@@ -652,7 +654,7 @@ export default function Story(props: StoryProps) {
       const dt = now - last;
       last = now;
       const duration = DURATIONS[indexRef.current];
-      if (!frozen.current && !holding.current && Number.isFinite(duration)) {
+      if (!frozen.current && !holding.current && !pausedRef.current && Number.isFinite(duration)) {
         elapsed.current += dt;
         if (elapsed.current >= duration) next();
       }
@@ -681,6 +683,12 @@ export default function Story(props: StoryProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [next, back, onDone]);
 
+  /** Stops the clock so a slide stays until the viewer taps on. */
+  const togglePause = () => {
+    pausedRef.current = !pausedRef.current;
+    setPaused(pausedRef.current);
+  };
+
   const isControl = (target: EventTarget) => !!(target as HTMLElement).closest("button, [role=button]");
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -703,7 +711,7 @@ export default function Story(props: StoryProps) {
       return;
     }
     const rect = e.currentTarget.getBoundingClientRect();
-    if (press.x - rect.left < rect.width / 3) back();
+    if (press.x - rect.left < rect.width / 4) back();
     else next();
   };
 
@@ -772,6 +780,12 @@ export default function Story(props: StoryProps) {
         {!silent && (
           <button type="button" data-sound className={s.sound} onClick={toggleSound} aria-pressed={sound && heard}>
             {sound && heard ? "sound on" : heard || !sound ? "sound off" : "tap for sound"}
+          </button>
+        )}
+
+        {index < SLIDES - 1 && !still && !frozen.current && (
+          <button type="button" className={s.pause} onClick={togglePause} aria-pressed={paused}>
+            {paused ? "paused" : "pause"}
           </button>
         )}
 
