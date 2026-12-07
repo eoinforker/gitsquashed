@@ -35,6 +35,7 @@ Status, 4 December 2026: live at [gitsquashed.com](https://gitsquashed.com). It 
 | The back | Every day of the year as a square, days shown up, biggest day, streak, languages and four stamps | Tap the card to flip it |
 | The year | The contribution calendar painted as ribbons, with four facts underneath | The third share design |
 | Stamps | One for each repository pushed to, with a picture matched to its name | On the back and in the story |
+| The README badge | A small contributor card for a profile README: the year's numbers on the front, four stamps on the back | [The README badge](#the-readme-badge) |
 
 Every share design comes as a story (1080 x 1920), a post (1080 x 1350) or a square (1080 x 1080), in `violet`, `pink`, `lime`, `sky` or `sun`. `/<username>` opens that person's year directly, so a link can be sent to someone with their own card waiting.
 
@@ -104,13 +105,44 @@ Returns the year's totals, streaks, calendar, languages and repositories as JSON
 
 ## The README badge
 
-A small picture of your year for a profile README. Swap in your username:
+A small picture of your year for a profile README, drawn as a contributor card with the same foil spine and type as the real one. It has two sides.
+
+<p align="center">
+<a href="https://gitsquashed.com/eoinforker"><img src="https://gitsquashed.com/api/badge?username=eoinforker" alt="The front of the badge for eoinforker in violet: the year's contributions as the headline, with the longest streak and a rough rank underneath, and the year painted as ribbons down the right edge" width="440"></a>
+<br>
+<a href="https://gitsquashed.com/eoinforker"><img src="https://gitsquashed.com/api/badge?username=eoinforker&side=back" alt="The back of the badge for eoinforker in violet: four postage stamps, one for each of the busiest repositories, with the days shown up and the year as a strip of squares underneath" width="440"></a>
+</p>
+
+Swap in your username in both places:
 
 ```md
 [![my 2026 on gitsquashed](https://gitsquashed.com/api/badge?username=YOUR-USERNAME)](https://gitsquashed.com/YOUR-USERNAME)
 ```
 
-It shows the year's total and longest streak. Add `&title=1` to lead with the job title, and `&theme=pink`, `sun`, `sky` or `lime` for another colour. `&side=back` turns the card over: your four busiest repositories as their stamps, over the year as squares. Look your username up on the site once first, since the badge reads the saved copy of your year and never asks GitHub itself.
+For the back, add `&side=back`:
+
+```md
+[![my 2026 repositories on gitsquashed](https://gitsquashed.com/api/badge?username=YOUR-USERNAME&side=back)](https://gitsquashed.com/YOUR-USERNAME)
+```
+
+The share screen builds either line for you: pick ribbons, plain or the back, pick a colour, and copy.
+
+| Add to the address | What it does |
+|---|---|
+| nothing | The front: the year's total, the longest streak and the rough rank, with the year painted as ribbons behind |
+| `&side=back` | The back: your four busiest repositories as the stamps the card gives them, each over that repository's own year, then the days you showed up and the year as squares |
+| `&theme=pink` | The colour: `violet` (the default), `pink`, `lime`, `sky` or `sun`. It sets the ink, the foil on the spine and the tint of the card |
+| `&title=1` | Leads the front with the unofficial job title, with the numbers underneath |
+| `&plain=1` | The front without the ribbons |
+| `&ribbons=quiet` | The front with the ribbons as a soft glow on the right edge |
+| `&year=1` | The front with the year as a strip of squares in place of the second number |
+
+Things to know:
+
+- **Look yourself up first.** The badge reads the saved copy of your year and never asks GitHub itself. Until someone has opened `gitsquashed.com/your-username`, it shows a plain badge that links to the site.
+- **Every badge is 440 x 132**, whichever side or look, so swapping one for another does not move anything around it.
+- **Nothing is loaded from elsewhere.** The type, the stamp pictures and their painted ribbons are all carried inside the SVG, which is what lets it through GitHub's image proxy.
+- **GitHub keeps its own copy** of a README picture for up to three hours, so a change to your year or to the address can take that long to show on a profile.
 
 ## The mark
 
