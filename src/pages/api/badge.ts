@@ -73,7 +73,8 @@ function draw(face: Face, ink: string): string {
 }
 
 /**
- * A small card for a profile README: the job title, the year's total and the longest streak.
+ * A small card for a profile README: the year's total and the longest streak, or the job title
+ * as the headline with ?title=1.
  * It only reads the saved copy of a year, so it never asks GitHub for anything. A profile
  * that has not been looked up yet gets a plain badge that links to the site.
  */
@@ -99,14 +100,29 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let face: Face = { handle: `@${username}`, title: `${YEAR}, squashed`, facts: [], line: `see the year on ${BRAND}.com` };
   if (stats && stats.totalCommits > 0) {
     try {
-      face = {
-        handle: `@${username}`,
-        title: persona(stats).title,
-        facts: [
-          ["contributions", stats.totalCommits.toLocaleString("en-GB")],
-          ["longest streak", `${stats.longestStreak} days`],
-        ],
-      };
+      const total = stats.totalCommits.toLocaleString("en-GB");
+      const streak = `${stats.longestStreak} days`;
+      const rank = /^top/i.test(stats.commitRank || "") ? stats.commitRank.toLowerCase() : "";
+      face =
+        req.query.title === "1"
+          ? {
+              handle: `@${username}`,
+              title: persona(stats).title,
+              facts: [
+                ["contributions", total],
+                ["longest streak", streak],
+              ],
+            }
+          : {
+              handle: `@${username} in ${YEAR}`,
+              title: `${total} contributions`,
+              facts: rank
+                ? [
+                    ["longest streak", streak],
+                    ["of github, roughly", rank],
+                  ]
+                : [["longest streak", streak]],
+            };
     } catch {
       // keep the plain badge
     }

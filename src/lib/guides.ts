@@ -172,12 +172,17 @@ export const GUIDES: Guide[] = [
   {
     slug: "github-year-readme-badge",
     ask: "How do I show my GitHub year on my profile README?",
-    answer: "Look your username up on gitsquashed.com once, then paste one line of Markdown into your profile README. It shows your unofficial job title and your total contributions for the year, and links to your card.",
+    answer: "Look your username up on gitsquashed.com once, then paste one line of Markdown into your profile README. It shows your total contributions and longest streak for the year, and links to your card.",
     parts: [
       {
         head: "The line to paste",
         say: ["Swap in your username in both places."],
         code: "[![my 2026 on gitsquashed](https://gitsquashed.com/api/badge?username=YOUR-USERNAME)](https://gitsquashed.com/YOUR-USERNAME)",
+      },
+      {
+        head: "With your job title",
+        say: ["Add &title=1 to the picture's address and the badge leads with your unofficial job title, with the numbers underneath."],
+        code: "https://gitsquashed.com/api/badge?username=YOUR-USERNAME&title=1",
       },
       {
         head: "Colours",
