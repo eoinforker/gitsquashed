@@ -448,6 +448,23 @@ body {
   flex-wrap: wrap;
   gap: 8px;
 }
+.st-readme {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.st-readme-label {
+  font-size: 14px;
+  color: var(--dim);
+}
+.st-readme img {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
 .st-note {
   min-height: 20px;
   margin-top: 10px;
