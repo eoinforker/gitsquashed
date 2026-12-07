@@ -33,6 +33,9 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
   const [format, setFormat] = useState<Format>("story");
   useEffect(() => onView?.(layout, format), [layout, format, onView]);
   const [busy, setBusy] = useState(false);
+  // The README badge has its own colour and look, apart from the card's.
+  const [badgeTheme, setBadgeTheme] = useState<Theme>(theme);
+  const [badgeLook, setBadgeLook] = useState<"ribbons" | "plain">("ribbons");
   const [note, setNote] = useState("");
 
   // Scale the full-size card down to the width of its frame.
@@ -109,12 +112,12 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
     });
 
   /** Where this person's README badge is drawn, in the colour they have picked. */
-  const badge = `/api/badge?username=${username}${theme === "violet" ? "" : `&theme=${theme}`}`;
+  const badge = `/api/badge?username=${username}${badgeTheme === "violet" ? "" : `&theme=${badgeTheme}`}${badgeLook === "plain" ? "&plain=1" : ""}`;
 
   /** The line of Markdown that puts this year's badge on a profile README. */
   const copyReadme = () =>
     run(async () => {
-      track("link", username, stats.year, `readme:${theme}`);
+      track("link", username, stats.year, `readme:${badgeLook}:${badgeTheme}`);
       const line = `[![my ${stats.year} on gitsquashed](https://gitsquashed.com${badge})](https://gitsquashed.com/${username})`;
       await navigator.clipboard.writeText(line);
       flash("readme badge copied. paste it into your profile readme.");
@@ -189,6 +192,26 @@ export default function Studio({ stats, username, avatarUrl, theme, onTheme, cap
           <div className="st-readme-label">for your github profile</div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={badge} alt={`A badge of @${username}'s ${stats.year} for a profile README`} width={440} height={132} />
+          <div className="st-seg">
+            {(["ribbons", "plain"] as const).map((look) => (
+              <button key={look} type="button" aria-pressed={look === badgeLook} onClick={() => setBadgeLook(look)}>
+                {look}
+              </button>
+            ))}
+          </div>
+          <div className="st-swatches">
+            {THEMES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className="st-swatch"
+                style={{ background: SWATCH[t] }}
+                aria-label={`badge in ${t}`}
+                aria-pressed={t === badgeTheme}
+                onClick={() => setBadgeTheme(t)}
+              />
+            ))}
+          </div>
           <button className="pg-btn pg-btn-quiet" type="button" onClick={copyReadme} disabled={busy}>
             copy readme badge
           </button>

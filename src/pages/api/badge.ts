@@ -180,7 +180,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const days = req.query.year === "1" ? stats.calendarData : undefined;
       // The year is painted behind the card, unless the squares are shown or ?plain=1 asks for the flat one.
       const plain = req.query.plain === "1" || !!days;
-      const bold = req.query.ribbons === "bold";
+      const bold = req.query.ribbons !== "quiet";
       face =
         req.query.title === "1"
           ? {
