@@ -84,10 +84,10 @@ function ribbons(days: NonNullable<Face["days"]>, w: number, h: number, from: nu
       const strength = Math.min(1, Math.sqrt(n / busy));
       if (strength < 0.08) return "";
       const ink = inks[Math.floor(k / 3) % inks.length];
-      return `<rect x="${(from + k * step).toFixed(1)}" y="-30" width="${(step * 1.6).toFixed(1)}" height="${h + 60}" fill="${ink}" opacity="${(0.1 + 0.4 * strength).toFixed(2)}"/>`;
+      return `<rect x="${(from + k * step).toFixed(1)}" y="-30" width="${(step * 1.6).toFixed(1)}" height="${h + 60}" fill="${ink}" opacity="${(0.14 + 0.56 * strength).toFixed(2)}"/>`;
     })
     .join("");
-  return `<g mask="url(#fade)"><g filter="url(#soft)">${bands}</g></g>`;
+  return `<g mask="url(#fade)" style="mix-blend-mode:screen"><g filter="url(#soft)">${bands}</g></g>`;
 }
 
 /** A small contributor card: the foil spine on the left, the title, and two numbers. */
@@ -115,8 +115,8 @@ function draw(face: Face, ink: string, inks: string[]): string {
     `<style>@font-face{font-family:"gs";src:url(data:font/woff2;base64,${BADGE_FONT}) format("woff2");}text{font-family:"gs",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:700;}</style>`,
     `<clipPath id="card"><rect width="${w}" height="${h}" rx="16"/></clipPath>`,
     `<linearGradient id="foil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a4ff"/><stop offset="0.28" stop-color="#8fe3ff"/><stop offset="0.55" stop-color="#ff9ec4"/><stop offset="0.8" stop-color="#d9f08f"/><stop offset="1" stop-color="#b8a4ff"/></linearGradient>`,
-    `<filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7 16"/></filter>`,
-    `<linearGradient id="fadeTo" x1="0" y1="0" x2="1" y2="0"><stop offset="0.55" stop-color="#000"/><stop offset="0.8" stop-color="#999"/><stop offset="1" stop-color="#fff"/></linearGradient>`,
+    `<filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4 14"/></filter>`,
+    `<linearGradient id="fadeTo" x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" stop-color="#000"/><stop offset="0.78" stop-color="#aaa"/><stop offset="1" stop-color="#fff"/></linearGradient>`,
     `<mask id="fade"><rect width="${w}" height="${h}" fill="url(#fadeTo)"/></mask>`,
     `<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a30"/><stop offset="0.45" stop-color="#15141a"/><stop offset="1" stop-color="#2a2718"/></linearGradient>`,
     `</defs>`,
