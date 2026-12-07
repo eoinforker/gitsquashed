@@ -9,12 +9,15 @@
 <a href="#what-you-get">What you get</a> ·
 <a href="#how-it-works">How it works</a> ·
 <a href="#what-is-kept">What is kept</a> ·
+<a href="#the-readme-badge">The README badge</a> ·
 <a href="#working-on-it">Working on it</a>
 </p>
 
 <p align="center"><img src="docs/examples.jpg" alt="Three share images, one per person and colour. The contributor card for posva in violet, titled Perfect Attendance Prefect, with 4,278 contributions and a 103-day streak. The back of the card for mitchellh in green, with every day of the year as a square, 337 days shown up out of 337, and a stamp for each repository. The year for natemoo-re in blue, titled Daily Driver, with 3,849 contributions and a 27-day streak." width="900"></p>
 
 <p align="center"><sub>Real 2026 numbers, as of 4 December, for <a href="https://github.com/posva">Eduardo San Martin Morote</a> (<a href="https://gitsquashed.com/posva">@posva</a>), <a href="https://github.com/mitchellh">Mitchell Hashimoto</a> (<a href="https://gitsquashed.com/mitchellh">@mitchellh</a>) and <a href="https://github.com/natemoo-re">Nate Moore</a> (<a href="https://gitsquashed.com/natemoo-re">@natemoo-re</a>). Profile pictures are their own.</sub></p>
+
+<p align="center"><a href="#the-readme-badge"><img src="https://gitsquashed.com/api/badge?username=eoinforker" alt="A gitsquashed README badge for eoinforker: a small contributor card with the year's contributions, the longest streak and a rough rank, and the year painted as ribbons down the right edge" width="440"></a><br><sub>The README badge, live for <a href="https://gitsquashed.com/eoinforker">@eoinforker</a>. <a href="#the-readme-badge">Put your own on your profile.</a></sub></p>
 
 ## What it is
 
