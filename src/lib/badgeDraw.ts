@@ -144,11 +144,8 @@ export type StampArt = { kind: "icon"; viewBox: string; inner: string } | { kind
 export interface BackStamp {
   name: string;
   commits: number;
-  /** Commits in each week of the year. */
-  weeks: number[];
-  /** The two inks its ribbons are painted in. */
-  inks: number[][];
-  seed: number;
+  /** That repository's year, painted as ribbons: an image as a data URL. */
+  field: string;
   art: StampArt;
 }
 
@@ -168,39 +165,13 @@ const PALE = "#f6f1e4";
 const DARK = "#0d0d11";
 const n1 = (n: number) => n.toFixed(1);
 
-/** The repository's year as ribbons: the weeks run up the stamp and the busy ones glow. */
-function field(weeks: number[], inks: number[][], seed: number): string {
-  const top = Math.max(1, ...weeks);
-  const a = (seed % 7) * 0.9;
-  const base = [17, 16, 21];
-  const step = (IH * 1.5) / weeks.length;
-  const bands = weeks
-    .map((_, i) => {
-      let sum = 0;
-      let weight = 0;
-      for (let d = -3; d <= 3; d++) {
-        const w = Math.exp(-(d * d) / 5);
-        sum += ((weeks[i + d] ?? 0) / top) * w;
-        weight += w;
-      }
-      const level = Math.sqrt(sum / weight);
-      const lit = (0.2 + 0.8 * level) * (0.55 + 0.45 * Math.cos(i * 0.8 + a));
-      const mix = 0.5 + 0.5 * Math.sin(i * 0.33 + a * 2);
-      const rgb = base.map((b, c) => Math.round(b + (inks[0][c] * (1 - mix) + inks[1][c] * mix - b) * lit));
-      const y = SM + IH * 1.25 - (i + 1) * step;
-      return `<rect x="${n1(-SW * 0.4)}" y="${n1(y)}" width="${n1(SW * 1.8)}" height="${n1(step + 0.6)}" fill="rgb(${rgb.join(",")})"/>`;
-    })
-    .join("");
-  const lean = -14 + (seed % 5) * 7;
-  return `<g clip-path="url(#stampIn)"><g filter="url(#stampSoft)" transform="rotate(${lean} ${SW / 2} ${SH / 2})">${bands}</g></g>`;
-}
-
 /** One postage stamp, as on the back of the card: the picture over the repository's year. */
 function stamp(s: BackStamp, i: number, x: number, y: number, scale: number): string {
   const pad = IW * 0.07;
   const value = String(s.commits);
   const name = (s.name.length > 12 ? s.name.slice(0, 11) + "." : s.name).toUpperCase();
   const shade = `stroke="${DARK}" stroke-opacity="0.6" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`;
+  const inner = `x="${n1(SM)}" y="${n1(SM)}" width="${n1(IW)}" height="${n1(IH)}"`;
   let art = "";
   let defs = "";
   if (s.art?.kind === "icon") {
@@ -220,7 +191,8 @@ function stamp(s: BackStamp, i: number, x: number, y: number, scale: number): st
     `<g transform="translate(${n1(x)} ${n1(y)}) scale(${scale.toFixed(4)})">`,
     defs,
     `<g mask="url(#stampHoles)"><rect width="${SW}" height="${SH}" fill="${PALE}"/><rect x="${n1(SM)}" y="${n1(SM)}" width="${n1(IW)}" height="${n1(IH)}" fill="${DARK}"/></g>`,
-    field(s.weeks, s.inks, s.seed),
+    `<image href="${s.field}" ${inner} preserveAspectRatio="none"/>`,
+    `<rect ${inner} filter="url(#stampGrain)" opacity="0.28"/>`,
     `<ellipse cx="${n1(SM + IW * 0.5)}" cy="${n1(SM + IH * 0.54)}" rx="${n1(IW * 0.62)}" ry="${n1(IH * 0.46)}" fill="url(#stampPool)" clip-path="url(#stampIn)"/>`,
     art,
     `<text x="${n1(SM + pad)}" y="${n1(SM + pad * 0.8 + valueSize * 0.76)}" font-size="${n1(valueSize)}" letter-spacing="-0.6" fill="${PALE}" ${shade}>${esc(value)}</text>`,
@@ -250,7 +222,8 @@ export function drawBack(back: Back, ink: string): string {
   const defs = [
     `<mask id="stampHoles" maskUnits="userSpaceOnUse" x="0" y="0" width="${SW}" height="${SH}"><rect width="${SW}" height="${SH}" fill="#fff"/><g fill="#000">${holes.join("")}</g></mask>`,
     `<clipPath id="stampIn"><rect ${inner}/></clipPath>`,
-    `<filter id="stampSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>`,
+    // the grain the card's stamps are printed with
+    `<filter id="stampGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.68"/><feComposite in2="SourceGraphic" operator="in"/></filter>`,
     `<radialGradient id="stampPool"><stop offset="0" stop-color="${DARK}" stop-opacity="0.86"/><stop offset="0.55" stop-color="${DARK}" stop-opacity="0.62"/><stop offset="1" stop-color="${DARK}" stop-opacity="0"/></radialGradient>`,
     `<linearGradient id="stampInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0.38" stop-color="${PALE}"/><stop offset="0.78" stop-color="${PALE}" stop-opacity="0"/></linearGradient>`,
     `<pattern id="stampDots" patternUnits="userSpaceOnUse" width="3" height="3"><circle cx="1.5" cy="1.5" r="1" fill="${PALE}"/></pattern>`,

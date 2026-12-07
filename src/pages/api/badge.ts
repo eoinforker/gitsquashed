@@ -4,6 +4,7 @@ import { BRAND, YEAR } from "@/lib/brand";
 import { persona } from "@/lib/persona";
 import { Back, Face, RIBBONS, StampArt, draw, drawBack } from "@/lib/badgeDraw";
 import { RIBBONS as TONES, plan } from "@/lib/stampPlan";
+import { paintStill } from "@/lib/stampPaint";
 import type { Stats } from "@/lib/stats";
 
 type Store = {
@@ -54,11 +55,11 @@ async function backOf(stats: Stats, username: string, assets: Assets | undefined
     stamps: row.map((repo, i) => ({
       name: repo.name,
       commits: repo.commits,
-      weeks: repo.weeks?.length
-        ? repo.weeks
-        : Array.from({ length: 53 }, (_, k) => 1 + Math.sin(k * 0.4 + picks[i].seed) + Math.sin(k * 0.13 + picks[i].seed * 2)),
-      inks: TONES[picks[i].tone],
-      seed: picks[i].seed,
+      field: paintStill(
+        repo.weeks?.length ? repo.weeks : Array.from({ length: 53 }, (_, k) => 1 + Math.sin(k * 0.4 + picks[i].seed) + Math.sin(k * 0.13 + picks[i].seed * 2)),
+        TONES[picks[i].tone],
+        picks[i].seed
+      ),
       art: arts[i],
     })),
   };
