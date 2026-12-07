@@ -28,6 +28,8 @@ interface Face {
   /** Label and value pairs along the bottom, or one plain line. */
   facts: [string, string][];
   line?: string;
+  /** Every day of the year, to paint as ribbons behind the card. */
+  ribbons?: { date: string; contributionCount: number }[];
   /** Every day of the year, to draw as squares in the bottom right. */
   days?: { date: string; contributionCount: number }[];
 }
@@ -36,7 +38,9 @@ interface Face {
 function strip(days: NonNullable<Face["days"]>, ink: string, right: number, top: number): string {
   if (!days.length) return "";
   const step = 3.9;
-  const busiest = Math.max(1, ...days.map((d) => d.contributionCount));
+  const counts = days.map((d) => d.contributionCount).filter((n) => n > 0).sort((a, b) => a - b);
+  // Against a busy day rather than the busiest, so one huge day does not dim the rest.
+  const busiest = Math.max(1, counts[Math.floor(counts.length * 0.9)] || 1);
   const offset = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
   const weeks = Math.ceil((offset + days.length) / 7);
   const x0 = right - weeks * step;
@@ -44,10 +48,40 @@ function strip(days: NonNullable<Face["days"]>, ink: string, right: number, top:
     .map((d, i) => {
       const at = offset + i;
       const n = d.contributionCount;
-      const opacity = n === 0 ? 0.1 : 0.3 + 0.7 * Math.sqrt(n / busiest);
+      const opacity = n === 0 ? 0.1 : Math.min(1, 0.35 + 0.65 * Math.sqrt(n / busiest));
       return `<rect x="${(x0 + Math.floor(at / 7) * step).toFixed(1)}" y="${(top + (at % 7) * step).toFixed(1)}" width="3.1" height="3.1" rx="0.8" fill="${ink}" opacity="${opacity.toFixed(2)}"/>`;
     })
     .join("");
+}
+
+/** The inks the story paints a year in. */
+const RIBBON = ["#ff5a8a", "#5fd3e6", "#b7d63c", "#7a5cfa", "#ffb627"];
+
+/**
+ * The year as ribbons of light across the right of the card: a band per week, brighter in busy
+ * weeks, leaning and blurred so they run together the way the story's backdrop does.
+ */
+function ribbons(days: NonNullable<Face["days"]>, w: number, h: number, from: number): string {
+  if (days.length < 14) return "";
+  const weeks: number[] = [];
+  days.forEach((d, i) => {
+    const k = Math.floor(i / 7);
+    weeks[k] = (weeks[k] || 0) + d.contributionCount;
+  });
+  const sorted = [...weeks].sort((a, b) => a - b);
+  // Measured against a busy week rather than the busiest, so one huge week does not dim the rest.
+  const busy = Math.max(1, sorted[Math.floor(sorted.length * 0.85)]);
+  const span = w - from + 60;
+  const step = span / weeks.length;
+  const bands = weeks
+    .map((n, k) => {
+      const strength = Math.min(1, Math.sqrt(n / busy));
+      if (strength < 0.08) return "";
+      const ink = RIBBON[Math.floor(k / 3) % RIBBON.length];
+      return `<rect x="${(from + k * step).toFixed(1)}" y="-30" width="${(step * 1.6).toFixed(1)}" height="${h + 60}" fill="${ink}" opacity="${(0.18 + 0.72 * strength).toFixed(2)}"/>`;
+    })
+    .join("");
+  return `<g mask="url(#fade)"><g filter="url(#soft)" transform="skewX(-14)">${bands}</g></g>`;
 }
 
 /** A small contributor card: the foil spine on the left, the title, and two numbers. */
@@ -75,10 +109,14 @@ function draw(face: Face, ink: string): string {
     `<style>@font-face{font-family:"gs";src:url(data:font/woff2;base64,${BADGE_FONT}) format("woff2");}text{font-family:"gs",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:700;}</style>`,
     `<clipPath id="card"><rect width="${w}" height="${h}" rx="16"/></clipPath>`,
     `<linearGradient id="foil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a4ff"/><stop offset="0.28" stop-color="#8fe3ff"/><stop offset="0.55" stop-color="#ff9ec4"/><stop offset="0.8" stop-color="#d9f08f"/><stop offset="1" stop-color="#b8a4ff"/></linearGradient>`,
+    `<filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7 16"/></filter>`,
+    `<linearGradient id="fadeTo" x1="0" y1="0" x2="1" y2="0"><stop offset="0.3" stop-color="#000"/><stop offset="0.62" stop-color="#555"/><stop offset="1" stop-color="#fff"/></linearGradient>`,
+    `<mask id="fade"><rect width="${w}" height="${h}" fill="url(#fadeTo)"/></mask>`,
     `<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a30"/><stop offset="0.45" stop-color="#15141a"/><stop offset="1" stop-color="#2a2718"/></linearGradient>`,
     `</defs>`,
     `<g clip-path="url(#card)">`,
     `<rect width="${w}" height="${h}" fill="url(#sheen)"/>`,
+    face.ribbons ? ribbons(face.ribbons, w, h, spine + 40) : "",
     `<rect width="${spine}" height="${h}" fill="url(#foil)"/>`,
     `<line x1="${spine}" y1="3" x2="${spine}" y2="${h}" stroke="#15141a" stroke-width="5" stroke-dasharray="0.1 9" stroke-linecap="round"/>`,
     `<text transform="translate(${spine / 2 + 4} 12) rotate(90)" font-size="12" fill="#15141a">${BRAND} <tspan opacity="0.6">${YEAR}</tspan></text>`,
@@ -126,6 +164,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const rank = /^top/i.test(stats.commitRank || "") ? stats.commitRank.toLowerCase() : "";
       // ?year=1 swaps the second number for the year itself, drawn as squares.
       const days = req.query.year === "1" ? stats.calendarData : undefined;
+      // The year is painted behind the card unless ?plain=1 asks for the flat one.
+      const plain = req.query.plain === "1";
       face =
         req.query.title === "1"
           ? {
@@ -133,11 +173,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               title: persona(stats).title,
               facts: days ? [["contributions", total]] : [["contributions", total], ["longest streak", streak]],
               days,
+              ribbons: plain ? undefined : stats.calendarData,
             }
           : {
               handle: `@${username} in ${YEAR}`,
               title: `${total} contributions`,
               days,
+              ribbons: plain ? undefined : stats.calendarData,
               facts: rank && !days
                 ? [
                     ["longest streak", streak],
