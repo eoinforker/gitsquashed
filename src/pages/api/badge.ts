@@ -28,6 +28,8 @@ interface Face {
   /** Label and value pairs along the bottom, or one plain line. */
   facts: [string, string][];
   line?: string;
+  /** Paint the ribbons at full strength rather than as a quiet glow. */
+  bold?: boolean;
   /** Every day of the year, to paint as ribbons behind the card. */
   ribbons?: { date: string; contributionCount: number }[];
   /** Every day of the year, to draw as squares in the bottom right. */
@@ -67,7 +69,8 @@ const RIBBONS: Record<string, string[]> = {
  * The year as ribbons of light across the right of the card: a band per week, brighter in busy
  * weeks, leaning and blurred so they run together the way the story's backdrop does.
  */
-function ribbons(days: NonNullable<Face["days"]>, w: number, h: number, from: number, inks: string[]): string {
+function ribbons(days: NonNullable<Face["days"]>, w: number, h: number, inks: string[], bold: boolean): string {
+  const from = w * (bold ? 0.5 : 0.6);
   if (days.length < 14) return "";
   const weeks: number[] = [];
   days.forEach((d, i) => {
@@ -84,10 +87,10 @@ function ribbons(days: NonNullable<Face["days"]>, w: number, h: number, from: nu
       const strength = Math.min(1, Math.sqrt(n / busy));
       if (strength < 0.08) return "";
       const ink = inks[Math.floor(k / 3) % inks.length];
-      return `<rect x="${(from + k * step).toFixed(1)}" y="-30" width="${(step * 1.6).toFixed(1)}" height="${h + 60}" fill="${ink}" opacity="${(0.08 + 0.3 * strength).toFixed(2)}"/>`;
+      return `<rect x="${(from + k * step).toFixed(1)}" y="-30" width="${(step * 1.6).toFixed(1)}" height="${h + 60}" fill="${ink}" opacity="${(bold ? 0.14 + 0.56 * strength : 0.08 + 0.3 * strength).toFixed(2)}"/>`;
     })
     .join("");
-  return `<g mask="url(#fade)" style="mix-blend-mode:screen"><g filter="url(#soft)">${bands}</g></g>`;
+  return `<g mask="url(#${bold ? "fadeBold" : "fade"})" style="mix-blend-mode:screen"><g filter="url(#${bold ? "softBold" : "soft"})">${bands}</g></g>`;
 }
 
 /** A small contributor card: the foil spine on the left, the title, and two numbers. */
@@ -118,11 +121,14 @@ function draw(face: Face, ink: string, inks: string[]): string {
     `<filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7 16"/></filter>`,
     `<linearGradient id="fadeTo" x1="0" y1="0" x2="1" y2="0"><stop offset="0.62" stop-color="#000"/><stop offset="0.86" stop-color="#999"/><stop offset="1" stop-color="#fff"/></linearGradient>`,
     `<mask id="fade"><rect width="${w}" height="${h}" fill="url(#fadeTo)"/></mask>`,
+    `<filter id="softBold" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4 14"/></filter>`,
+    `<linearGradient id="fadeToBold" x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" stop-color="#000"/><stop offset="0.78" stop-color="#aaa"/><stop offset="1" stop-color="#fff"/></linearGradient>`,
+    `<mask id="fadeBold"><rect width="${w}" height="${h}" fill="url(#fadeToBold)"/></mask>`,
     `<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a30"/><stop offset="0.45" stop-color="#15141a"/><stop offset="1" stop-color="#2a2718"/></linearGradient>`,
     `</defs>`,
     `<g clip-path="url(#card)">`,
     `<rect width="${w}" height="${h}" fill="url(#sheen)"/>`,
-    face.ribbons ? ribbons(face.ribbons, w, h, w * 0.6, inks) : "",
+    face.ribbons ? ribbons(face.ribbons, w, h, inks, !!face.bold) : "",
     `<rect width="${spine}" height="${h}" fill="url(#foil)"/>`,
     `<line x1="${spine}" y1="3" x2="${spine}" y2="${h}" stroke="#15141a" stroke-width="5" stroke-dasharray="0.1 9" stroke-linecap="round"/>`,
     `<text transform="translate(${spine / 2 + 4} 12) rotate(90)" font-size="12" fill="#15141a">${BRAND} <tspan opacity="0.6">${YEAR}</tspan></text>`,
@@ -174,6 +180,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const days = req.query.year === "1" ? stats.calendarData : undefined;
       // The year is painted behind the card, unless the squares are shown or ?plain=1 asks for the flat one.
       const plain = req.query.plain === "1" || !!days;
+      const bold = req.query.ribbons === "bold";
       face =
         req.query.title === "1"
           ? {
@@ -182,12 +189,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               facts: days ? [["contributions", total]] : [["contributions", total], ["longest streak", streak]],
               days,
               ribbons: plain ? undefined : stats.calendarData,
+              bold,
             }
           : {
               handle: `@${username} in ${YEAR}`,
               title: `${total} contributions`,
               days,
               ribbons: plain ? undefined : stats.calendarData,
+              bold,
               facts: rank && !days
                 ? [
                     ["longest streak", streak],
