@@ -2,47 +2,78 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { BRAND, YEAR } from "@/lib/brand";
 import { persona } from "@/lib/persona";
+import { BADGE_FONT } from "@/lib/badgeFont";
 import type { Stats } from "@/lib/stats";
 
 type Store = {
   prepare: (sql: string) => { bind: (...values: unknown[]) => { first: <T>() => Promise<T | null> } };
 };
 
-const THEMES: Record<string, { accent: string; on: string }> = {
-  violet: { accent: "#7a5cfa", on: "#ffffff" },
-  pink: { accent: "#ff8fbe", on: "#15143a" },
-  sun: { accent: "#ffb627", on: "#15143a" },
-  sky: { accent: "#5b9bf0", on: "#15143a" },
-  lime: { accent: "#cfe544", on: "#15143a" },
+/** The pale ink each colourway prints in, as on the cards. */
+const THEMES: Record<string, string> = {
+  violet: "#b9a6ff",
+  pink: "#ffb3d1",
+  sun: "#ffd27a",
+  sky: "#a8ccff",
+  lime: "#dff59a",
 };
 
-const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-/** A rough width for a line of text, so the badge can be sized without measuring fonts. */
-const width = (s: string, size: number, bold = false) => Math.ceil(s.length * size * (bold ? 0.6 : 0.55));
+/** Font size that keeps `text` on one line inside `room`, as the cards do. */
+const fit = (text: string, room: number, max: number) => Math.min(max, room / Math.max(1, text.length * 0.56));
 
-function draw(top: string, bottom: string, theme: { accent: string; on: string }): string {
-  const h = 56;
-  const tile = 56;
-  const pad = 14;
-  const w = tile + pad + Math.max(width(top, 14, true), width(bottom, 12)) + pad;
+interface Face {
+  handle: string;
+  title: string;
+  /** Label and value pairs along the bottom, or one plain line. */
+  facts: [string, string][];
+  line?: string;
+}
+
+/** A small contributor card: the foil spine on the left, the title, and two numbers. */
+function draw(face: Face, ink: string): string {
+  const w = 440;
+  const h = 132;
+  const spine = 36;
+  const left = spine + 22;
+  const room = w - left - 22;
+  const size = fit(face.title, room, 34);
+  const facts = face.facts
+    .map(([label, value], i) => {
+      const x = left + i * 150;
+      return (
+        `<text x="${x}" y="98" font-size="8.5" letter-spacing="1.3" fill="${ink}" opacity="0.72">${esc(label.toUpperCase())}</text>` +
+        `<text x="${x}" y="118" font-size="18" fill="${ink}">${esc(value)}</text>`
+      );
+    })
+    .join("");
+  const label = `${face.title}. ${face.facts.map(([l, v]) => `${v} ${l}`).join(", ")}`;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(`${top}. ${bottom}`)}">`,
-    `<title>${esc(`${top}. ${bottom}`)}</title>`,
-    `<clipPath id="r"><rect width="${w}" height="${h}" rx="10"/></clipPath>`,
-    `<g clip-path="url(#r)">`,
-    `<rect width="${w}" height="${h}" fill="#151419"/>`,
-    `<rect width="${tile}" height="${h}" fill="${theme.accent}"/>`,
-    `<text x="${tile / 2}" y="37" text-anchor="middle" font-family="${FONT}" font-size="26" font-weight="700" fill="${theme.on}">g<tspan opacity="0.7">.</tspan></text>`,
-    `<text x="${tile + pad}" y="24" font-family="${FONT}" font-size="14" font-weight="700" fill="#f3efe6">${esc(top)}</text>`,
-    `<text x="${tile + pad}" y="42" font-family="${FONT}" font-size="12" fill="#f3efe6" opacity="0.72">${esc(bottom)}</text>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">`,
+    `<title>${esc(label)}</title>`,
+    `<defs>`,
+    `<style>@font-face{font-family:"gs";src:url(data:font/woff2;base64,${BADGE_FONT}) format("woff2");}text{font-family:"gs",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:700;}</style>`,
+    `<clipPath id="card"><rect width="${w}" height="${h}" rx="16"/></clipPath>`,
+    `<linearGradient id="foil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a4ff"/><stop offset="0.28" stop-color="#8fe3ff"/><stop offset="0.55" stop-color="#ff9ec4"/><stop offset="0.8" stop-color="#d9f08f"/><stop offset="1" stop-color="#b8a4ff"/></linearGradient>`,
+    `<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a30"/><stop offset="0.45" stop-color="#15141a"/><stop offset="1" stop-color="#2a2718"/></linearGradient>`,
+    `</defs>`,
+    `<g clip-path="url(#card)">`,
+    `<rect width="${w}" height="${h}" fill="url(#sheen)"/>`,
+    `<rect width="${spine}" height="${h}" fill="url(#foil)"/>`,
+    `<line x1="${spine}" y1="3" x2="${spine}" y2="${h}" stroke="#15141a" stroke-width="5" stroke-dasharray="0.1 9" stroke-linecap="round"/>`,
+    `<text transform="translate(${spine / 2 + 4} 12) rotate(90)" font-size="12" fill="#15141a">${BRAND} <tspan opacity="0.6">${YEAR}</tspan></text>`,
+    `<text x="${left}" y="27" font-size="8.5" letter-spacing="1.3" fill="${ink}" opacity="0.72">${esc(face.handle.toUpperCase())}</text>`,
+    `<text x="${left}" y="${(46 + size * 0.36).toFixed(1)}" font-size="${size.toFixed(1)}" letter-spacing="-0.6" fill="${ink}">${esc(face.title)}</text>`,
+    `<rect x="${left}" y="76" width="${room}" height="1" fill="${ink}" opacity="0.4"/>`,
+    face.line ? `<text x="${left}" y="108" font-size="15" fill="${ink}" opacity="0.85">${esc(face.line)}</text>` : facts,
     `</g>`,
+    `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>`,
     `</svg>`,
   ].join("");
 }
 
 /**
- * A small picture for a profile README: the year's total and job title for one username.
+ * A small card for a profile README: the job title, the year's total and the longest streak.
  * It only reads the saved copy of a year, so it never asks GitHub for anything. A profile
  * that has not been looked up yet gets a plain badge that links to the site.
  */
@@ -65,12 +96,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     stats = null;
   }
 
-  let top = `${username}'s ${YEAR}`;
-  let bottom = `See the year on ${BRAND}`;
+  let face: Face = { handle: `@${username}`, title: `${YEAR}, squashed`, facts: [], line: `see the year on ${BRAND}.com` };
   if (stats && stats.totalCommits > 0) {
     try {
-      top = persona(stats).title;
-      bottom = `${stats.totalCommits.toLocaleString("en-GB")} contributions in ${YEAR} · ${BRAND}`;
+      face = {
+        handle: `@${username}`,
+        title: persona(stats).title,
+        facts: [
+          ["contributions", stats.totalCommits.toLocaleString("en-GB")],
+          ["longest streak", `${stats.longestStreak} days`],
+        ],
+      };
     } catch {
       // keep the plain badge
     }
@@ -79,5 +115,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=10800");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  return res.status(200).send(draw(top, bottom, theme));
+  return res.status(200).send(draw(face, theme));
 }
