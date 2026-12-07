@@ -28,6 +28,26 @@ interface Face {
   /** Label and value pairs along the bottom, or one plain line. */
   facts: [string, string][];
   line?: string;
+  /** Every day of the year, to draw as squares in the bottom right. */
+  days?: { date: string; contributionCount: number }[];
+}
+
+/** The year as a strip of squares, a column per week, brighter on busier days. */
+function strip(days: NonNullable<Face["days"]>, ink: string, right: number, top: number): string {
+  if (!days.length) return "";
+  const step = 3.9;
+  const busiest = Math.max(1, ...days.map((d) => d.contributionCount));
+  const offset = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
+  const weeks = Math.ceil((offset + days.length) / 7);
+  const x0 = right - weeks * step;
+  return days
+    .map((d, i) => {
+      const at = offset + i;
+      const n = d.contributionCount;
+      const opacity = n === 0 ? 0.1 : 0.3 + 0.7 * Math.sqrt(n / busiest);
+      return `<rect x="${(x0 + Math.floor(at / 7) * step).toFixed(1)}" y="${(top + (at % 7) * step).toFixed(1)}" width="3.1" height="3.1" rx="0.8" fill="${ink}" opacity="${opacity.toFixed(2)}"/>`;
+    })
+    .join("");
 }
 
 /** A small contributor card: the foil spine on the left, the title, and two numbers. */
@@ -66,6 +86,7 @@ function draw(face: Face, ink: string): string {
     `<text x="${left}" y="${(46 + size * 0.36).toFixed(1)}" font-size="${size.toFixed(1)}" letter-spacing="-0.6" fill="${ink}">${esc(face.title)}</text>`,
     `<rect x="${left}" y="76" width="${room}" height="1" fill="${ink}" opacity="0.4"/>`,
     face.line ? `<text x="${left}" y="108" font-size="15" fill="${ink}" opacity="0.85">${esc(face.line)}</text>` : facts,
+    face.days ? strip(face.days, ink, w - 22, 92) : "",
     `</g>`,
     `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>`,
     `</svg>`,
@@ -103,20 +124,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const total = stats.totalCommits.toLocaleString("en-GB");
       const streak = `${stats.longestStreak} days`;
       const rank = /^top/i.test(stats.commitRank || "") ? stats.commitRank.toLowerCase() : "";
+      // ?year=1 swaps the second number for the year itself, drawn as squares.
+      const days = req.query.year === "1" ? stats.calendarData : undefined;
       face =
         req.query.title === "1"
           ? {
               handle: `@${username}`,
               title: persona(stats).title,
-              facts: [
-                ["contributions", total],
-                ["longest streak", streak],
-              ],
+              facts: days ? [["contributions", total]] : [["contributions", total], ["longest streak", streak]],
+              days,
             }
           : {
               handle: `@${username} in ${YEAR}`,
               title: `${total} contributions`,
-              facts: rank
+              days,
+              facts: rank && !days
                 ? [
                     ["longest streak", streak],
                     ["of github, roughly", rank],
