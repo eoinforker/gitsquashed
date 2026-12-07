@@ -1204,3 +1204,10 @@
 .optionPost {
   text-align: left;
 }
+
+/* paused: everything on the slide holds where it is */
+.paused *,
+.paused *::before,
+.paused *::after {
+  animation-play-state: paused !important;
+}

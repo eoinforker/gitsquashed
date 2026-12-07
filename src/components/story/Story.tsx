@@ -729,7 +729,7 @@ export default function Story(props: StoryProps) {
     <div className={s.root}>
       <div
         ref={stage}
-        className={`uw-card ${s.stage} ${s["bg" + index]} ${still ? s.still : ""}`}
+        className={`uw-card ${s.stage} ${s["bg" + index]} ${still ? s.still : ""} ${paused ? s.paused : ""}`}
         data-theme={theme}
         style={vars}
         onPointerDown={onPointerDown}
@@ -752,7 +752,7 @@ export default function Story(props: StoryProps) {
               <div className={s.sheet} />
               {backdrop(i) && (
                 <div className={`${s.figure} ${s.ribbons} ${s["k_" + backdrop(i)]} ${backdrop(i) === "year" ? s["m" + i] : ""}`} aria-hidden>
-                  <LiveField kind={backdrop(i)!} inks={slideInks[i]} stats={props.stats} still={still} />
+                  <LiveField kind={backdrop(i)!} inks={slideInks[i]} stats={props.stats} still={still} paused={paused} />
                 </div>
               )}
               {tease && <div className={s.tease}>{tease}</div>}

@@ -9,11 +9,15 @@ interface Props {
   stats: Stats;
   /** Draw one frame and stop, for people who ask for less motion. */
   still?: boolean;
+  /** Hold the picture where it is until this is false again. */
+  paused?: boolean;
 }
 
 /** A moving backdrop, drawn on the graphics card so it stays smooth. */
-export default function LiveField({ kind, inks, stats, still = false }: Props) {
+export default function LiveField({ kind, inks, stats, still = false, paused = false }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const held = useRef(paused);
+  held.current = paused;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -72,10 +76,13 @@ export default function LiveField({ kind, inks, stats, still = false }: Props) {
     };
 
     let frame = 0;
-    const started = performance.now();
+    let last = performance.now();
+    let played = 0; // seconds of motion shown so far, which stops counting while held
     const draw = (now: number) => {
       size();
-      gl.uniform1f(uniform("t"), still ? 3 : (now - started) / 1000);
+      if (!held.current) played += (now - last) / 1000;
+      last = now;
+      gl.uniform1f(uniform("t"), still ? 3 : played);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!still) frame = requestAnimationFrame(draw);
     };
